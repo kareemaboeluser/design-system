@@ -117,7 +117,7 @@
 
   /* Section rhythm: 40px at 390, ~94px at 1280. Measured section paddings
      cluster at 64px (28 uses) and 72-124px on the Arabic marketing pages. */
-  --section-y: clamp(2.5rem, 1.5rem + 5.5vw, 6rem);
+  --section-y: clamp(2.5rem, 1.25rem + 4.6vw, 5rem);
 
   /* ---------------------------------------------------------- LAYOUT / GRID
      Phase 2 (95 sites): container median 1240px international, 1140px Arabic;
