@@ -22,6 +22,18 @@ scripting off or with motion reduced.
 
 **Added**
 
+- `system/cinema.js` v1.0.0 with `cinema.html`: the cinema grammar as an
+  engine instead of a page. A shot list — the same shape the rhythm checker
+  eats (name, from/to vh, cut, density) plus the choreography inside each shot
+  — drives a whole page on GSAP 3, ScrollTrigger and Lenis. The five cuts are
+  first-class transitions (`none`, `hc`, `ca`, `ds`, `mc`), sub-shot events sit
+  at percentage positions, and one pace (1.4 s per 100vh) turns every
+  millisecond in a storyboard into vh. `measure()` returns the built numbers,
+  `checkerList()` returns the list in the checker's format, and the MC cut
+  measures the pixel gap between the two anchors it swaps. The worked example
+  on `cinema.html` is five shots, four cut types, 400vh, and it prints its own
+  measurement. GSAP, ScrollTrigger and Lenis are vendored under
+  `system/vendor/` so the page works from a tag.
 - `rhythm.html`: the phase-6 yardstick as a working tool rather than a table in
   a PDF. Paste or edit a shot list (name, from/to vh, cut type, event density,
   yardstick row) and it returns a verdict per shot against the seven-row

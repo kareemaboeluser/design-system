@@ -1,0 +1,365 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>السينما · محرك لقطات يقوده جدول</title>
+<meta name="description" content="cinema.js: قائمة لقطات — نفس الصيغة التي تأكلها مسطرة الإيقاع — تُشغّل صفحة كاملة على GSAP وScrollTrigger وLenis، بأنواع القطع الخمسة وزمن محسوس واحد.">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system/bundle.css">
+<noscript><style>[data-reveal],[data-reveal-stagger]>*{opacity:1!important;transform:none!important}</style></noscript>
+<script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
+<style>
+  /* ---------- page chrome ---------- */
+  .q { font-family: var(--font-mono); font-size: var(--fs-micro); direction: ltr; unicode-bidi: isolate; color: var(--text-muted); }
+  .rule { border: 0; border-block-start: 1px solid var(--line-100); margin-block: var(--sp-6); }
+  .mono { font-family: var(--font-mono); direction: ltr; text-align: left; unicode-bidi: isolate; }
+  pre.code { background: var(--bg-sunken); border: 1px solid var(--line-100); border-radius: var(--r-2); padding: var(--sp-4); overflow: auto; font-size: 12.5px; line-height: 1.7; }
+  .doc-table td, .doc-table th { vertical-align: top; }
+
+  /* ---------- the demo stage: its own palette, nothing from the system ---------- */
+  #cinema-scroll { position: relative; background: #0B0A09; }
+  #cinema-stage { position: sticky; inset-block-start: 0; block-size: calc(var(--vh, 1vh) * 100); overflow: hidden; background: #0B0A09; color: #EDE6DA; }
+  #cinema-stage .d { position: absolute; inset: 0; }
+  .cinema-ok #cinema-stage .d { opacity: 0; visibility: hidden; }
+  .d-in { position: absolute; inset-inline: clamp(18px, 5vw, 72px); }
+  .d-kicker { font-size: 12px; letter-spacing: .04em; color: #9A9184; margin: 0 0 14px; }
+  .d-h { font-size: clamp(30px, 5.4vw, 68px); line-height: 1.06; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+  .d-p { font-size: clamp(15px, 1.7vw, 21px); line-height: 1.6; color: #C9C0B2; margin: 18px 0 0; max-width: 34ch; }
+  .d-meta { font-size: 12.5px; color: #7E766B; margin: 22px 0 0; }
+  .mask { display: block; overflow: hidden; padding-block-end: .06em; }
+  .mask > span { display: block; }
+
+  .d1 .d-in { inset-block-start: 22%; }
+  .d2 .d-in { inset-block-start: 26%; }
+  .d3 .d-in { inset-block-start: 28%; }
+  .d3 .d-ca-in { position: absolute; inset-inline: clamp(18px, 5vw, 72px); inset-block-start: 62%; font-size: clamp(22px, 3.4vw, 40px); font-weight: 700; line-height: 1.2; }
+  .d4 { background: #E9E0D1; color: #171310; }
+  .d4 .d-in { inset-block-start: 42%; }
+  /* the MC pair: identical geometry, so the number lands where the name was */
+  .d4 .d-name, .d5 .d-num { position: absolute; inset-inline-start: clamp(18px, 5vw, 72px); inset-block-start: 26%; font-size: clamp(30px, 5.2vw, 66px); font-weight: 700; line-height: 1.02; margin: 0; }
+  .d4 .d-p { color: #5F564B; }
+  .d5 .d-p { position: absolute; inset-inline-start: clamp(18px, 5vw, 72px); inset-block-start: 44%; }
+
+  .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); justify-content: space-between; padding-block: var(--sp-3); }
+  .demo-bar .live { font-size: 12.5px; color: var(--text-secondary); }
+  .demo-bar b { font-variant-numeric: tabular-nums; }
+  .measure-out { max-block-size: 22rem; overflow: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-ok #cinema-stage .d { opacity: 1; visibility: visible; }
+    #cinema-stage { position: static; block-size: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container cluster-tight">
+    <a class="brand" href="index.html">نظام التصميم</a>
+    <nav class="cluster-tight" aria-label="صفحات النظام">
+      <a href="index.html">الرئيسية</a>
+      <a href="audit.html">التدقيق</a>
+      <a href="kitchen.html">المطبخ</a>
+      <a href="motion.html">الحركة</a>
+      <a href="rhythm.html">الإيقاع</a>
+      <a href="cinema.html" aria-current="page">السينما</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="section container">
+    <p class="q">cinema.js · v1.0.0</p>
+    <h1>السينما: قائمة لقطات تُشغّل الصفحة</h1>
+    <p class="lead">
+      في المرحلة السادسة كانت القواعد ورقًا، وفي السابعة صارت صفحة واحدة مكتوبة بالكود.
+      هذا الملف هو الخطوة الثالثة: المحرك نفسه. سبع لقطات أو خمس، صفحة عيادة أو صفحة نظام،
+      الفرق يصير <b>قائمة</b> لا كودًا جديدًا.
+    </p>
+    <p>
+      القائمة هي نفسها التي تأكلها <a href="rhythm.html">مسطرة الإيقاع</a>: لكل لقطة اسم، وبداية ونهاية
+      بالـ <span class="mono">vh</span>، ونوع قطع، وكثافة أحداث. المحرك يضيف ما يحدث <em>داخل</em> اللقطة:
+      الحركات ومواضعها كنسبة من اللقطة. ومن الاثنين يبني الشريط الزمني، ويقيس ما بناه.
+    </p>
+  </section>
+
+  <section class="section container">
+    <h2>مثال عامل · خمس لقطات، أربعة أنواع قطع</h2>
+    <p class="muted">هذا الشريط كله من <code class="mono">cinema.js</code> وحده: 400vh، 5.6 ثانية محسوسة، 12 حدثًا. مرّر داخل الكادر.</p>
+  </section>
+
+  <!-- ============ the demo ============ -->
+  <div id="cinema-scroll">
+    <div id="cinema-stage" aria-label="مثال محرك السينما">
+
+      <section class="d d1" id="d1" aria-label="لقطة 1">
+        <div class="d-in">
+          <p class="d-kicker">لقطة 1 · بلا قطع · 110vh</p>
+          <h2 class="d-h"><span class="mask"><span class="l1">قائمة لقطات</span></span><span class="mask"><span class="l2">تُشغّل الصفحة</span></span></h2>
+          <p class="d-meta">الاسم · من وإلى بالـ vh · القطع · الأحداث · الكثافة</p>
+        </div>
+      </section>
+
+      <section class="d d2" id="d2" aria-label="لقطة 2">
+        <div class="d-in" data-ca-out>
+          <p class="d-kicker">لقطة 2 · قطع مباشر HC · 80vh</p>
+          <h2 class="d-h">تبديل فوري</h2>
+          <p class="d-p">لا شيء يحمل العين من اللقطة السابقة: لا عنصر مشترك، ولا تلاشٍ، ولا وقت يمر.</p>
+          <p class="d-meta">ثلاثة أحداث في 0.8 شاشة</p>
+        </div>
+      </section>
+
+      <section class="d d3" id="d3" aria-label="لقطة 3">
+        <div class="d-in">
+          <p class="d-kicker">لقطة 3 · قطع على الحركة CA · 80vh</p>
+          <h2 class="d-h">متجه واحد</h2>
+          <p class="d-p">الكتلة تصعد وتخرج من أعلى بينما السطر التالي يدخل من أسفل، بنفس السرعة والاتجاه، فالعين لا تلاحظ القطع.</p>
+        </div>
+        <p class="d-ca-in" data-ca-in>والسطر ده بيكمل الحركة</p>
+      </section>
+
+      <section class="d d4" id="d4" aria-label="لقطة 4">
+        <h2 class="d-name">تلاشٍ</h2>
+        <div class="d-in">
+          <p class="d-kicker">لقطة 4 · تلاشٍ DS · 80vh</p>
+          <p class="d-p">الكادر الجديد يظهر داخل القديم بزمن: 600ms عند سرعة الصفحة = 42.9vh من التمرير.</p>
+        </div>
+      </section>
+
+      <section class="d d5" id="d5" aria-label="لقطة 5">
+        <p class="d-num">400vh</p>
+        <p class="d-p">قطع مطابق MC: الرقم يحل في نفس موضع الاسم وبنفس حجمه، في إطار واحد.</p>
+      </section>
+
+    </div>
+  </div>
+  <!-- ============ /demo ============ -->
+
+  <section class="section container">
+    <div class="demo-bar">
+      <p class="live">اللقطة الظاهرة الآن: <b id="live-shot">1</b> · التمرير <b id="live-vh">0</b>vh من 400</p>
+      <p class="cluster-tight">
+        <button class="btn btn-sm" type="button" id="btn-measure">اقيس كما بُني</button>
+        <button class="btn btn-sm" type="button" id="btn-copy">انسخ القائمة للمسطرة</button>
+      </p>
+    </div>
+    <pre class="code measure-out" id="measure-out" aria-live="polite">—</pre>
+    <p class="muted" id="measure-note">القائمة المنسوخة هي نفس صيغة <a href="rhythm.html">مسطرة الإيقاع</a>: الصقها في مربع اللصق هناك واحكم عليها بالمسطرة لا برأيي.</p>
+  </section>
+
+  <section class="section container">
+    <h2>الصيغة</h2>
+    <p>كل لقطة كائن واحد. الحقول الأربعة الأولى هي التي تقرأها المسطرة، والباقي يخص المحرك.</p>
+    <pre class="code">{
+  name: 'الواجهة',        // اسم اللقطة، يظهر في القياس وفي المسطرة
+  from: 0, to: 110,       // بالـ vh، متصلة بلا فراغ: from = to السابقة
+  cut: 'none',            // none | hc | ca | ds | mc — القطع الداخل إلى هذه اللقطة
+  density: 2.7,           // حدث لكل 100vh (يُحسب من events إن لم يُكتب)
+  role: 1,                // صف المسطرة 1..7، اختياري
+  el: '#s1',              // طبقة اللقطة داخل الكادر
+  init: [ { target: '.ln', set: { yPercent: 110 } } ],
+  events: [
+    { label: 'السطر يصعد', at: 0.34, dur: 0.22, target: '.ln', to: { yPercent: 0 } },
+    { label: 'الباند يصعد', at: 0.40, ms: 700,   target: '.band', to: { yPercent: 0 } }
+  ],
+  intro: [                // اختياري: افتتاح بالزمن عند التحميل، لافتتاح الصفحة وحدها
+    { label: 'السطر يصعد', ms: 0, dur: 340, target: '.ln', to: { yPercent: 0 } }
+  ],
+  cutOpts: {}             // خيارات القطع: out/in للـ CA، ms للـ DS، anchorOut/anchorIn للـ MC
+}</pre>
+    <p class="muted">
+      <span class="mono">at</span> نسبة من اللقطة (0 أولها، 1 آخرها)، و<span class="mono">dur</span> نسبة منها أيضًا.
+      و<span class="mono">ms</span> للمدد التي وردت بالزمن في الستوري بورد: تُحوَّل إلى vh بمعامل الصفحة نفسه.
+    </p>
+    <p>
+      <b>لماذا <span class="mono">intro</span>؟</b> لأن الصفحة عند <span class="mono">0vh</span> لم يتحرك فيها شيء بعد،
+      فالافتتاح المربوط بالتمرير يجعل أول ما يراه الزائر سوادًا. لذلك افتتاح اللقطة الأولى يُكتب بالزمن (ms) ويُشغَّل عند التحميل،
+      وما بعده يبقى مربوطًا بالتمرير. هذا هو الفرق الوحيد بين اللقطة الأولى وبقية اللقطات.
+    </p>
+  </section>
+
+  <section class="section container">
+    <h2>أنواع القطع الخمسة</h2>
+    <table class="doc-table">
+      <thead><tr><th>الكود</th><th>ما يفعله المحرك</th><th>ما يحتاجه في القائمة</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">none</td><td>تبديل بلا انتقال؛ اللقطة تبدأ من فراغ الصفحة أو تنتهي بسكون.</td><td>—</td></tr>
+        <tr><td class="mono">hc</td><td>تبديل فوري: الطبقة الجديدة تظهر في الإطار الذي تختفي فيه القديمة، بلا عنصر مشترك.</td><td>—</td></tr>
+        <tr><td class="mono">ca</td><td>عنصر يخرج وعنصر يدخل بنفس السرعة والاتجاه عبر الحد، في نافذة قبله.</td><td class="mono">cutOpts.out / .in / .travel / .window</td></tr>
+        <tr><td class="mono">ds</td><td>الكادر الجديد يظهر داخل القديم بزمن، والأرض تنقلب معه.</td><td class="mono">cutOpts.ms (افتراضي 600)</td></tr>
+        <tr><td class="mono">mc</td><td>عنصر يحل في موضع عنصر من اللقطة السابقة وبنفس كتلته؛ المحرك يقيس الفرق بين الموضعين ويذيعه.</td><td class="mono">cutOpts.anchorOut / .anchorIn</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section container">
+    <h2>الزمن المحسوس</h2>
+    <p>
+      معامل واحد لكل صفحة: <b>1.4 ثانية لكل 100vh</b>، وهو نفسه في صفحة الجلدية وصفحة الأطفال، فالمقارنة بينهما عادلة.
+      الثواني المحسوسة ليست زمن وقوف الزائر؛ هي الزمن الذي تحتاجه حركة اللقطة لتكمل نفسها عند سرعة تمرير واحدة.
+    </p>
+  </section>
+
+  <section class="section container">
+    <h2>الواجهة البرمجية</h2>
+    <pre class="code">var cinema = Cinema.create({
+  stage: '#cinema-stage',
+  spacer: '#cinema-scroll',
+  shots: LIST,
+  pace: 1.4,
+  onReady: function (c) { /* c.measure(), c.checkerList() */ }
+});
+
+cinema.measure()       // الأطوال والأحداث والكثافة والقطع كما بُنيت
+cinema.checkerList()   // نفس القائمة بصيغة المسطرة
+cinema.jump(320)       // ينتقل إلى 320vh، للقطات الشاشة والاختبار
+cinema.currentVh()</pre>
+    <p class="muted">
+      المحرك لا يعمل عند تقليل الحركة، ولا عند غياب GSAP أو ScrollTrigger أو Lenis: في الحالتين
+      يعيد <span class="mono">null</span> ولا يضيف <span class="mono">cinema-ok</span>، فتبقى الصفحة
+      مكدسًا مقروءًا من الأقسام. هذا هو نفس شرط بقية النظام: لا شيء يعتمد على الجافاسكربت ليُقرأ.
+    </p>
+  </section>
+
+  <section class="section container">
+    <h2>مبني عليه</h2>
+    <p>
+      الصفحة المرجعية الأولى: <a href="https://kareemaboeluser.github.io/dermazone-clinic-cinema/">ديرما زون · صفحة الإيقاع</a>
+      — سبع لقطات، 675vh، 9.5 ثانية، خمسة قطع من أربعة أنواع. والسجل الثاني (عيادة أطفال، 640vh، قطع مباشر فقط)
+      يُبنى على هذا المحرك نفسه.
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <span>نظام التصميم · صفحة السينما</span>
+    <span class="q">cinema.js v1.0.0 · 5 shots · 4 cuts</span>
+  </div>
+</footer>
+
+<script src="system/vendor/gsap.min.js"></script>
+<script src="system/vendor/ScrollTrigger.min.js"></script>
+<script src="system/vendor/lenis.min.js"></script>
+<script src="system/cinema.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- the list ---------------- */
+  var LIST = [
+    {
+      name: 'الافتتاح', from: 0, to: 110, cut: 'none', role: 1,
+      el: '#d1',
+      init: [
+        { target: '.l1', set: { yPercent: 110 } },
+        { target: '.l2', set: { yPercent: 110 } },
+        { target: '.d-meta', set: { opacity: 0 } }
+      ],
+      /* الافتتاح بالزمن عند التحميل: عند 0vh لا شيء تحرّك بعد */
+      intro: [
+        { label: 'السطر الأول يصعد من القناع', ms: 0, dur: 340, target: '.l1', to: { yPercent: 0 } },
+        { label: 'السطر الثاني +80ms', ms: 80, dur: 340, target: '.l2', to: { yPercent: 0 } }
+      ],
+      events: [
+        { label: 'سطر البيانات', at: 0.35, dur: 0.12, target: '.d-meta', to: { opacity: 1 } }
+      ]
+    },
+    {
+      name: 'قطع مباشر', from: 110, to: 190, cut: 'hc', role: 2,
+      el: '#d2',
+      init: [
+        { target: '.d-h', set: { opacity: 0, y: 16 } },
+        { target: '.d-p', set: { opacity: 0, y: 16 } },
+        { target: '.d-meta', set: { opacity: 0 } }
+      ],
+      events: [
+        { label: 'العنوان', at: 0.10, dur: 0.18, target: '.d-h', to: { opacity: 1, y: 0 } },
+        { label: 'السطر', at: 0.34, dur: 0.18, target: '.d-p', to: { opacity: 1, y: 0 } },
+        { label: 'البيانات', at: 0.62, dur: 0.14, target: '.d-meta', to: { opacity: 1 } }
+      ]
+    },
+    {
+      name: 'على الحركة', from: 190, to: 270, cut: 'ca', role: 3,
+      el: '#d3',
+      cutOpts: { out: '[data-ca-out]', in: '[data-ca-in]', travel: 0.55, window: 16 },
+      init: [ { target: '.d-ca-in', set: { opacity: 0 } } ],
+      events: [
+        { label: 'السطر يدخل ويكمل الحركة', at: 0.20, dur: 0.18, target: '.d-ca-in', to: { opacity: 1 } }
+      ]
+    },
+    {
+      name: 'تلاشٍ', from: 270, to: 350, cut: 'ds', role: 4,
+      el: '#d4',
+      cutOpts: { ms: 600 },
+      init: [
+        { target: '.d-name', set: { opacity: 0, y: 14 } },
+        { target: '.d-p', set: { opacity: 0, y: 14 } }
+      ],
+      events: [
+        { label: 'الاسم عند 30%', at: 0.30, dur: 0.10, target: '.d-name', to: { opacity: 1, y: 0 } },
+        { label: 'السطر عند 60%', at: 0.60, dur: 0.10, target: '.d-p', to: { opacity: 1, y: 0 } }
+      ]
+    },
+    {
+      name: 'مطابق', from: 350, to: 400, cut: 'mc', role: 5,
+      el: '#d5',
+      cutOpts: { anchorOut: '#d4 .d-name', anchorIn: '#d5 .d-num', settleMs: 200 },
+      init: [ { target: '.d5 .d-p', set: { opacity: 0 } } ],
+      events: [
+        { label: 'الرقم يحل مكان الاسم', at: 0.0, dur: 0.02, target: '.d5 .d-p', to: { opacity: 0 } },
+        { label: 'السطر تحت الرقم', at: 0.30, dur: 0.12, target: '.d5 .d-p', to: { opacity: 1 } }
+      ]
+    }
+  ];
+
+  var cinema = window.Cinema.create({
+    stage: '#cinema-stage',
+    spacer: '#cinema-scroll',
+    shots: LIST,
+    pace: 1.4,
+    onReady: function (c) {
+      var live = document.getElementById('live-shot');
+      var liveVh = document.getElementById('live-vh');
+      function tick() {
+        var v = c.currentVh();
+        liveVh.textContent = Math.max(0, Math.round(v));
+        for (var i = c.shots.length - 1; i >= 0; i--) {
+          if (v >= c.shots[i].from) { live.textContent = c.shots[i].n + ' · ' + c.shots[i].name; break; }
+        }
+      }
+      window.addEventListener('scroll', tick, { passive: true });
+      tick();
+    }
+  });
+
+  window.demoCinema = cinema;   /* for screenshots and checks: demoCinema.jump(320) */
+
+  var out = document.getElementById('measure-out');
+  document.getElementById('btn-measure').addEventListener('click', function () {
+    if (!cinema) { out.textContent = 'المحرك لا يعمل في هذا المتصفح (تقليل حركة أو مكتبة ناقصة).'; return; }
+    out.textContent = JSON.stringify(cinema.measure(), null, 1);
+  });
+
+  document.getElementById('btn-copy').addEventListener('click', function () {
+    if (!cinema) return;
+    var txt = JSON.stringify({ pace: 1.4, shots: cinema.checkerList() }, null, 2);
+    var done = function () {
+      document.getElementById('measure-note').textContent = 'نُسخت القائمة. الصقها في مسطرة الإيقاع.';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+    function fallback() { out.textContent = txt; done(); }
+  });
+
+  /* ?measure=1 prints the built numbers on load, for screenshots and checks */
+  if (/[?&]measure=1/.test(location.search) && cinema) {
+    out.textContent = JSON.stringify(cinema.measure(), null, 1);
+  }
+})();
+</script>
+</body>
+</html>
