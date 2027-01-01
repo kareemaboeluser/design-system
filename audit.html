@@ -52,15 +52,18 @@
     <h2 class="t-h2" id="h-axe">الوصولية: قاعدة axe-core</h2>
     <p class="t-body">
       axe-core 4 على القواعد <span class="q">wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice</span>.
-      عشرون تشغيلاً: أربع صفحات (<span class="q">index</span> و<span class="q">kitchen</span> و<span class="q">proof</span> و<span class="q">audit</span>)
-      × عرضان (390 و1280) × وضعان (فاتح وداكن)، ثم أربع تشغيلات إضافية بتباين عالٍ.
+      ثلاثون تشغيلاً: خمس صفحات (<span class="q">index</span> و<span class="q">kitchen</span> و<span class="q">motion</span> و<span class="q">proof</span> و<span class="q">audit</span>)
+      × عرضان (390 و1280) × ثلاثة أوضاع (فاتح، داكن، تباين عالٍ). آخر دورة: 2 يناير 2027، مع صفحة الحركة.
     </p>
     <div class="grid grid-3" style="margin-block: var(--sp-5)">
-      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">مخالفة في 20 تشغيلاً</span></div></div>
-      <div class="card"><div class="stat"><span class="stat-value">675</span><span class="stat-label">فحصاً ناجحاً</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">مخالفة في 30 تشغيلاً</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">1,347</span><span class="stat-label">فحصاً ناجحاً</span></div></div>
       <div class="card"><div class="stat"><span class="stat-value">3</span><span class="stat-label">حالات لونية</span></div></div>
     </div>
     <p class="t-small">
+      دورة صفحة الحركة وجدت مخالفتين وأُغلقتا: صندوق الظهور المرتبط بالسكرول كان قابلاً للتمرير وغير قابل للوصول بلوحة المفاتيح
+      (أُضيف <span class="q">tabindex="0"</span> و<span class="q">role="region"</span>)، ونص خفيف على سطح مميز كان 4.45:1 في الداكن
+      (ارتفع النص خطوة إلى <span class="q">--text-secondary</span>).
       قبل هذه الدورة كانت المخالفات 33 في 15 تشغيلاً (ثلاث صفحات)، أكثرها تباين في الوضع الداكن:
       التوكنز كانت تُبدَّل، لكن الاختصارات الدلالية (<span class="q">--text</span>، <span class="q">--bg</span>، <span class="q">--border</span>)
       كانت تُحسب مرة واحدة على <span class="q">:root</span> فتحتفظ بقيمة الوضع الفاتح. الاختصارات الآن مُعاد تعريفها في كل نطاق ثيم.
@@ -78,6 +81,7 @@
           <tr><th scope="row">index.html</th><td class="num">113</td><td class="num ok">0</td></tr>
           <tr><th scope="row">kitchen.html</th><td class="num">118</td><td class="num ok">0</td></tr>
           <tr><th scope="row">proof.html</th><td class="num">112</td><td class="num ok">0</td></tr>
+          <tr><th scope="row">motion.html</th><td class="num">147</td><td class="num ok">0</td></tr>
         </tbody>
       </table>
     </div>

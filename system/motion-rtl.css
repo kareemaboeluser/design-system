@@ -128,10 +128,12 @@
 [dir="rtl"] [data-noflip],
 [dir="rtl"] [data-noflip] * { --mirror-sign: 1 !important; }
 
-/* Numerals are never mirrored, and never reordered by the line around them. */
-[dir="rtl"] [data-num],
-.num,
-.ref { direction: ltr; unicode-bidi: isolate; }
+/* Numerals are never mirrored, and never reordered by the line around them.
+   The direction itself is set where the numerals are defined, in base.css:
+   .num and .ref carry direction: ltr, so a signed value reads "+1" and not
+   "1+" inside an Arabic line. Kept out of this module so a page that drops
+   the RTL layer still sets its numbers correctly. */
+[dir="rtl"] [data-num] { direction: ltr; unicode-bidi: isolate; }
 
 /* --------------------------------------------------------------------------
    REDUCED MOTION AND NO JAVASCRIPT

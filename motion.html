@@ -27,6 +27,8 @@
   .costbar > span b { color: var(--text); font-weight: 600; }
   .bad { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
   .good { border-color: var(--success) !important; background: var(--accent-soft) !important; }
+  /* muted text on a tinted surface is 4.45:1 in dark, so the pair steps up one */
+  .demo.good .t-micro, .demo.good .spec { color: var(--text-secondary); }
   .pair { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
   @media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
   .pair .tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-micro); font-weight: 600; margin-block-end: var(--sp-2); }
@@ -50,7 +52,6 @@
   .tokenlist { border: 1px solid var(--line-100); border-radius: var(--r-lg); background: var(--paper); }
   .tokenrow { display: grid; gap: 3px; padding: var(--sp-3) var(--sp-4); border-block-end: 1px solid var(--line-100); }
   .tokenrow:last-child { border-block-end: 0; }
-  .tokenrow .num { direction: ltr; }
   .tokenrow code { font-family: var(--font-mono); font-size: var(--fs-1); font-weight: 600; color: var(--accent); white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
 </style>
 </head>
@@ -398,7 +399,7 @@ el.addEventListener('pointerdown', function (e) {
       <p class="t-body">الظهور بيتحرك مع موضع السكرول نفسه، بـ <span class="spec">animation-timeline: view()</span>: بيتنفّذ على الـ compositor، فمفيش جافاسكربت في إطار سكرول، ومفيش تقطيع وقت القفلة السريعة. المتصفح اللي مابيدعمهاش بياخد نفس الشكل عن طريق المراقب. الاتنين مابياخدوش السكرول.</p>
       <div class="demo">
         <p class="t-micro">سكرول جوّه الصندوق ده — الظهور بيتحرك مع موضع السكرول، لفوق وَلتحت.</p>
-        <div style="max-block-size: 15rem; overflow-y: auto; border-radius: var(--r-md); border: 1px solid var(--line-100); padding: var(--sp-4); background: var(--paper); margin-block-start: var(--sp-3)">
+        <div tabindex="0" role="region" aria-label="عرض الظهور المرتبط بالسكرول" style="max-block-size: 15rem; overflow-y: auto; border-radius: var(--r-md); border: 1px solid var(--line-100); padding: var(--sp-4); background: var(--paper); margin-block-start: var(--sp-3)">
           <div style="block-size: 8rem"></div>
           <div class="card" data-motion="scroll-reveal"><div class="card-title">بيبان مع السكرول</div><div class="card-text">لفوق يرجع، ولتحت يبان — مربوط بالموضع مش بالوقت.</div></div>
           <div style="block-size: 12rem"></div>
@@ -647,7 +648,7 @@ motionLibrary.vt(function () { swap(); });</pre>
         <tbody>
           <tr><th scope="row"><span class="spec">motion.css</span></th><td class="num" data-size="motion.css">2.7 KB</td><td class="num" data-gzip="motion.css">1.3 KB</td><td>داخل الحزمة</td></tr>
           <tr><th scope="row"><span class="spec">motion-presets.css</span></th><td class="num" data-size="motion-presets.css">14.4 KB</td><td class="num" data-gzip="motion-presets.css">3.9 KB</td><td>داخل الحزمة</td></tr>
-          <tr><th scope="row"><span class="spec">motion-rtl.css</span></th><td class="num" data-size="motion-rtl.css">7.1 KB</td><td class="num" data-gzip="motion-rtl.css">2.4 KB</td><td>داخل الحزمة</td></tr>
+          <tr><th scope="row"><span class="spec">motion-rtl.css</span></th><td class="num" data-size="motion-rtl.css">7.4 KB</td><td class="num" data-gzip="motion-rtl.css">2.5 KB</td><td>داخل الحزمة</td></tr>
           <tr><th scope="row"><span class="spec">motion.js</span></th><td class="num" data-size="motion.js">2.1 KB</td><td class="num" data-gzip="motion.js">1.0 KB</td><td>سكربت واحد مؤجل</td></tr>
           <tr><th scope="row"><span class="spec">motion-presets.js</span></th><td class="num" data-size="motion-presets.js">10.0 KB</td><td class="num" data-gzip="motion-presets.js">3.3 KB</td><td>سكربت واحد مؤجل</td></tr>
         </tbody>

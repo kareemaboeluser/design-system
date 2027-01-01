@@ -11,7 +11,7 @@ page or measured in a browser; where a value is a judgment call it is labelled
 - **Layers:** `base` · `components` · `forms` · `feedback` · `compositions` · `motion` · `motion-presets` · `motion-rtl` · `a11y` · `print` (print loads with `media="print"`)
 - **Pages:** [guide](index.html) · [component gallery](kitchen.html) · [motion library](motion.html) · [the measured record](audit.html) · [proof page](proof.html)
 - **Email:** [`templates/email.html`](templates/email.html)
-- **Versioning:** `main` is the working branch. Tags are the stable surface; [`CHANGELOG.md`](CHANGELOG.md) says what changed. `0.3.0` is on `main` and is not tagged yet: a tag is cut only after the audit pass (axe, focus, reduced motion, scripting off) runs on the new page. Until then, pin client sites to `v0.2.0`.
+- **Versioning:** `main` is the working branch. Tags are the stable surface; [`CHANGELOG.md`](CHANGELOG.md) says what changed. Current tag: `v0.3.0`, cut after the audit pass ran on the motion page (axe 0 violations in 30 runs, 147 focus stops all with a ring, 0 elements hidden with motion reduced or scripting off).
 
 ## Adopt it
 
@@ -41,12 +41,12 @@ the checks and publishes the result rather than asserting it.
 
 | Check | Result |
 | --- | --- |
-| axe-core, 4 pages × 2 widths × light/dark/high-contrast | **0 violations** in 20 runs |
-| Focus, by pressing Tab through each page | **453 stops, every one with a visible ring** |
+| axe-core, 5 pages × 2 widths × light/dark/high-contrast | **0 violations** in 30 runs, 1,347 checks |
+| Focus, by pressing Tab through each page | **453 stops on the first three pages, 147 on the motion page, every one with a visible ring** |
 | Focus ring contrast against the surface it is drawn on | **180 elements, all ≥ 3:1** |
-| `prefers-reduced-motion: reduce` | **0 elements animating, 0 left invisible** |
+| `prefers-reduced-motion: reduce` | **0 elements animating, 0 left invisible** (18 motion elements on the motion page) |
 | Text spacing, WCAG 1.4.12, at 390 | **0 clipped, no horizontal overflow** |
-| Scripting off | **52 reveal elements, 0 hidden** |
+| Scripting off | **52 reveal elements, 0 hidden** (motion page renders whole) |
 
 ## Type, layout and space — the original corpus
 

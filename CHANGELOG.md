@@ -51,6 +51,23 @@ scripting off or with motion reduced.
   preset to the compositor where `animation-timeline` exists.
 - `.alert`, `.banner` and `.toast` children can shrink — a `<pre>` inside an
   alert was widening the document by 145px at 500px.
+- `.num` and `.ref` carry `direction: ltr` in `base.css`, where the numerals
+  are defined, instead of in the RTL module: a page that drops the RTL layer
+  used to lose it. Measured: `+1`, `-5%`, `3.5`, `12-15`, `4:30`, `1,250` and
+  `COVID-19` all render in reading order inside an Arabic line.
+
+**Audited, then tagged v0.3.0**
+
+- axe-core 4.10.2, 30 runs (5 pages × 390 and 1280 × light, dark, high
+  contrast): **0 violations, 1,347 checks passed**.
+- Focus on the motion page: 147 stops at 1280 and 146 at 390, every one with a
+  visible ring.
+- Reduced motion: 18 motion elements, **0 animating, 0 hidden**.
+- Scripting off: the motion page renders whole.
+- Two violations the pass found and closed: the scroll-linked demo box was
+  scrollable but not reachable by keyboard (`tabindex="0"`, `role="region"`),
+  and muted text on the tinted card was 4.45:1 in dark (stepped up to
+  `--text-secondary`).
 
 ## 0.2.0 — 1 January 2027
 
