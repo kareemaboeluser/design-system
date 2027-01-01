@@ -7,6 +7,7 @@
 <meta name="description" content="عيادة جلدية وليزر: استشارة، علاج، ومتابعة. صفحة نموذجية مبنية بنظام التصميم.">
 <link rel="stylesheet" href="system/system.css">
 <script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
 <style>
   /* Page-level composition only — 38 lines. Everything else is the system. */
   .hero-proof { padding-block: clamp(2.5rem, 1.8rem + 4vw, 5.5rem) 0; }
@@ -17,7 +18,7 @@
   .band { margin-block-start: var(--sp-8); background: var(--ink-900); border-radius: var(--r-xl); overflow: hidden; }
   .band svg { inline-size: 100%; block-size: auto; display: block; }
   .band-cap { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); color: color-mix(in oklab, white 60%, black); font-size: var(--fs-micro); }
-  .svc-num { font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-size: var(--fs-1); color: var(--text-muted); direction: ltr; unicode-bidi: isolate; }
+  .svc-num { font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-size: var(--fs-1); color: var(--text-muted); unicode-bidi: isolate; }
   .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); padding-block: var(--sp-4); border-block-end: 1px solid var(--line-100); }
   .price-row:last-child { border-block-end: 0; }
   .price { font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-weight: var(--fw-bold); font-size: var(--fs-4); direction: ltr; unicode-bidi: isolate; }
@@ -40,8 +41,26 @@
       <a href="#faq">الأسئلة</a>
     </nav>
     <a class="btn btn-sm" href="#book">احجز موعداً</a>
+    <button class="nav-toggle" data-drawer-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="القائمة">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
 </header>
+<div class="drawer" id="menu" data-open="false" aria-hidden="true" aria-label="القائمة">
+  <div class="between">
+    <span class="brand">عيادة النور</span>
+    <button class="nav-toggle" data-drawer-toggle="menu" aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav aria-label="أقسام الصفحة">
+    <a href="#services">الخدمات</a>
+    <a href="#prices">الأسعار</a>
+    <a href="#doctor">الطبيب</a>
+    <a href="#faq">الأسئلة</a>
+    <a href="#book">احجز موعداً</a>
+  </nav>
+</div>
 
 <main id="main">
   <section class="hero-proof container">
