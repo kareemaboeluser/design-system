@@ -22,6 +22,15 @@ scripting off or with motion reduced.
 
 **Added**
 
+- `system/cinema.js` v1.1.0 — a shot can declare `fill: true`, and the engine
+  gives the leftover frame height to the shot's first child instead of leaving
+  it as dead space at the bottom: the image grows, the rest keeps its height,
+  the last line closes the frame. `measure()` now reports `slackPx` (space
+  between the last visible child and the frame's bottom) and `overflowPx`
+  (content past the frame) per shot, so the gap that used to be judged by eye
+  has a number. Nothing about a shot's length, event count or density changes.
+  `cinema.html` documents the contract; the pediatrics page is the first page
+  built with it.
 - `system/cinema.js` v1.0.0 with `cinema.html`: the cinema grammar as an
   engine instead of a page. A shot list — the same shape the rhythm checker
   eats (name, from/to vh, cut, density) plus the choreography inside each shot
