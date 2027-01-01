@@ -28,6 +28,8 @@
       <a href="#space">المسافات</a>
       <a href="#color">اللون</a>
       <a href="#motion">الحركة</a>
+      <a href="#patterns">التركيبات</a>
+      <a href="#timing">الوقت</a>
       <a href="kitchen.html">المكوّنات</a>
     </nav>
     <button class="nav-toggle" data-drawer-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="القائمة">
@@ -43,7 +45,7 @@
     </button>
   </div>
   <nav aria-label="أقسام">
-    <a href="#type">الخط</a><a href="#space">المسافات</a><a href="#color">اللون</a><a href="#motion">الحركة</a><a href="kitchen.html">المكوّنات</a><a href="proof.html">صفحة نموذجية</a>
+    <a href="#type">الخط</a><a href="#space">المسافات</a><a href="#color">اللون</a><a href="#motion">الحركة</a><a href="#patterns">التركيبات</a><a href="#timing">الوقت</a><a href="kitchen.html">المكوّنات</a><a href="proof.html">صفحة نموذجية</a>
   </nav>
 </div>
 
@@ -152,7 +154,46 @@
     </div>
   </section>
 
-  <section class="section section-subtle" id="adopt">
+  <section class="section" id="patterns">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">التركيبات</p>
+        <h2 class="t-h2">ما تحتاجه صفحة عمل حقيقية</h2>
+        <p class="t-body">هذه أُضيفت بعد أن بُنيت صفحتان فعليتان على النظام، وكتبتا كل واحدة منها بأيديهما. صارت الآن في النظام، وأي صفحة قادمة تأخذها بلا CSS خاص.</p>
+      </div>
+      <div class="grid grid-3" data-reveal-stagger>
+        <div class="card card-flat"><div class="card-title">هيرو بصورة</div><div class="card-text">نص وصورة بإزاحة، مع وسم صغير مثبّت على الصورة.</div></div>
+        <div class="card card-flat"><div class="card-title">باند بعرض الشاشة</div><div class="card-text">صورة كاملة مع طبقة تعتيم، والنص فوقها مقروء.</div></div>
+        <div class="card card-flat"><div class="card-title">قسم داكن</div><div class="card-text">ليس شريط دعوة فقط: قسم كامل بخلفية داكنة وبطاقاته.</div></div>
+        <div class="card card-flat"><div class="card-title">قائمة أسعار بنقاط</div><div class="card-text">الاسم، ثم نقاط تقود إلى السعر، والسعر بخط جدولي.</div></div>
+        <div class="card card-flat"><div class="card-title">بطاقة خطوة مرقّمة</div><div class="card-text">رقم في دائرة، وعنوان، وشرح — للخطوات والمراحل.</div></div>
+        <div class="card card-flat"><div class="card-title">شريط إجراء للجوال</div><div class="card-text">ثابت أسفل الشاشة، مع احترام منطقة الأمان في الآيفون.</div></div>
+        <div class="card card-flat"><div class="card-title">زر باللون المميز</div><div class="card-text">btn-accent، لأن الزر الافتراضي حِبري.</div></div>
+        <div class="card card-flat"><div class="card-title">جدول برأس صف</div><div class="card-text">th[scope=row] بلا تظليل وبلا منع التفاف، لجدول مواعيد.</div></div>
+        <div class="card card-flat"><div class="card-title">نسبة صورة للبطاقة</div><div class="card-text">4/3 للأطباق، 3/4 للبورتريه، مع نقطة تركيز للقص.</div></div>
+      </div>
+      <div class="prose" style="margin-block-start: var(--sp-6)">
+        <p><strong>ملاحظة للفحص:</strong> عناصر <span class="spec">data-reveal</span> تكون شفافة حتى تدخل الشاشة، فلقطة الشاشة الكاملة بدون تمرير تُظهر الصفحة ناقصة. أضف <span class="spec">?static=1</span> إلى الرابط فتُظهر كل شيء فوراً — هذا للفحص والطباعة فقط.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="timing">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">ما يوفره فعلاً</p>
+        <h2 class="t-h2">الرقم الحقيقي، لا الوعد</h2>
+        <p class="t-body">بُنيت صفحتان فعليتان على النظام. الأولى استغرقت نحو 7 دقائق بناءً وفحصاً بعد البحث، والثانية نحو 4 دقائق، أي أسرع بنحو 40-45%. والصفحة الثانية أصغر من الأولى، فالنسبة ليست كلها فضل النظام.</p>
+      </div>
+      <div class="grid grid-3" data-reveal-stagger>
+        <div class="card"><div class="stat"><span class="stat-value">7</span><span class="stat-label">دقائق للصفحة الأولى</span></div></div>
+        <div class="card"><div class="stat"><span class="stat-value">4</span><span class="stat-label">دقائق للصفحة الثانية</span></div></div>
+        <div class="card"><div class="stat"><span class="stat-value">40-45%</span><span class="stat-label">أسرع، على صفحة أصغر</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="adopt">
     <div class="container">
       <div class="section-head">
         <p class="t-eyebrow">الاستخدام</p>
