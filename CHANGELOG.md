@@ -20,6 +20,26 @@ scripting off or with motion reduced.
 
 ## Unreleased
 
+**Added**
+
+- `system/cinema.js` v1.2.0 — the boundary is played, not swapped. A shot
+  takes a `seam` block and `buildSeam()` plays its cut with four mechanisms,
+  each switchable per seam: **overlap** (both layers on screen for a window
+  around the cut, in `through`, `dissolve` or `push` mode), **velocity
+  matching** (both layers travel the same distance per frame, sampled one
+  frame either side of the boundary in px per frame), **carry** (one element
+  is cloned from its live rect at the moment the window opens, holds across
+  the cut and releases into the incoming shot, optionally animating onto a
+  matching element there) and **easing at the seam** (`soft`: outgoing
+  decelerates in, incoming accelerates out; `stream`: constant velocity).
+  `tail` moves the window relative to the cut, so the outgoing can stay on
+  screen until the incoming shot's own first event has landed. The carry
+  clone is placed from the live rect and the source is hidden at that same
+  instant: one copy on screen, never two. `measure(true)` returns per seam
+  its mode, window in ms, travel in px, ease, carried count, the mechanisms
+  used, and `vOut`/`vIn`/`delta`/`continuous`. No shot length, event count or
+  density changes: the seam plays the boundary, it does not lengthen a shot.
+
 **Fixed**
 
 - `system/cinema.js` v1.1.1 — `fill` now lands on the box that actually holds

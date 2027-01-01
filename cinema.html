@@ -213,6 +213,31 @@
   </section>
 
   <section class="section container">
+    <h2>الحد بين لقطتين · أربع آليات</h2>
+    <p>
+      القطع قبل <span class="mono">1.2.0</span> كان لحظة: الطبقة القديمة تختفي والجديدة تظهر في الإطار نفسه.
+      الآن الحد نفسه له زمن، واللقطة تعلن كيف يُلعب لا متى يقع فقط.
+    </p>
+    <pre class="code">{
+  name: 'الخوف', from: 110, to: 190, cut: 'hc',
+  seam: { ms: 440, mode: 'through', ease: 'soft', travel: 0.26, tail: 0.7 }
+}</pre>
+    <ul>
+      <li><b>التداخل</b> — الطبقتان على الشاشة في نافذة حول الحد: <span class="mono">through</span> (الخارجة تتلاشى والداخلة تظهر)، <span class="mono">dissolve</span>، <span class="mono">push</span>.</li>
+      <li><b>تماثل السرعة</b> — الكادران يقطعون المسافة نفسها في الإطار نفسه، فلا تسارع ولا تباطؤ عند الحد.</li>
+      <li><b>الحمل</b> — عنصر واحد يُستنسخ من موضعه الحقيقي لحظة فتح النافذة، يعبر الحد ويُسلَّم للقطة الداخلة. نسخة واحدة على الشاشة، لا اثنتان.</li>
+      <li><b>التخفيف</b> — <span class="mono">soft</span>: الخارجة تتباطأ والداخلة تتسارع؛ <span class="mono">stream</span>: سرعة ثابتة.</li>
+    </ul>
+    <p class="muted">
+      <span class="mono">tail</span> يحرّك النافذة بالنسبة للحد: <span class="mono">0.5</span> في الوسط، وأكبر من ذلك يُبقي
+      الخارجة على الشاشة حتى يصل أول حدث في اللقطة الداخلة، فلا يبقى إطار فيه كتابة باهتة وحدها.
+      والقياس يعطي لكل حد <span class="mono">vOut</span> و<span class="mono">vIn</span> بالبكسل في الإطار
+      و<span class="mono">delta</span> بينهما، فلا تُوصف النعومة بصفة. ولا يتغير طول لقطة ولا عدد أحداث ولا كثافة:
+      الحد يُلعب، واللقطة تبقى كما كتبها الستوري بورد.
+    </p>
+  </section>
+
+  <section class="section container">
     <h2>أنواع القطع الخمسة</h2>
     <table class="doc-table">
       <thead><tr><th>الكود</th><th>ما يفعله المحرك</th><th>ما يحتاجه في القائمة</th></tr></thead>
