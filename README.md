@@ -73,12 +73,18 @@ Elevation in the corpus is a hairline plus one soft shadow. No glows, no large b
 
 | Token | Value | Evidence |
 | --- | --- | --- |
-| `--dur-3` | 200ms | most frequent duration in the library (15 of 45 references), tied with 300ms |
-| `--dur-1` … `--dur-7` | 100 150 200 300 500 600 1000 | counted from the library: 200 (15), 300 (15), 1000 (9), 150 (8), 500 (5), 100 (5), 600 (4) |
-| `--ease-standard` | `ease` | named as the easing on 10 of 45 references |
+| `--dur-3` | 200ms | 21.8% of 4,424 transition declarations (phase 5); 15 of 45 references in the library |
+| `--dur-1` … `--dur-7` | 100 150 200 300 400 600 1000 | phase 5 counts: 150 + 200 + 300 are 60.6% of all transitions, 400 is 10.2%; 400 is the reveal |
+| `--ease-standard` | `ease` | 32.6% of declarations (phase 5) |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | 12.2% of declarations — the most used hand-written curve in the corpus |
+| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | leaves accelerating; `ease-in` was a guess |
 | `--ease-emphasis` | `cubic-bezier(0.26, 0.88, 0.57, 0.9)` | measured verbatim on one reference |
+| `--reveal-y` | 12px | distances measured 10–17px where keyframes carried one; 24px is the ceiling |
+| `--reveal-stagger` | 60ms / 80ms | 80ms is 29% of all positive delays in the corpus; both cap at 8 steps |
 
-The layer uses three durations (hover 150ms, state 200ms, reveal 500ms). Phase 2 measured designed sites at a median of 5 distinct durations per page and generic sites at 7: fewer durations, used deliberately, is the pattern that reads as designed.
+The layer uses four durations (press 100ms, hover 150ms, state 200ms, reveal 400ms). Phase 2 measured designed sites at a median of 5 distinct durations per page and generic sites at 7: fewer durations, used deliberately, is the pattern that reads as designed. Phase 5 re-read motion as built, at 390x844 in Chrome, on 24 sites: 33,000 sampled elements, every animation started during the scroll, frame pacing while scrolling, and one forced-layout cost per page. It corrected the reveal from 500ms to 400ms, replaced the `[taste]` entrance curve with the corpus's own, added an exit curve and a press rule, and moved the performance rule off a property list and onto the page's measured layout cost.
+
+What the numbers forbid, in order of how often the corpus breaks them: animating a layout property (18% of declarations do), `transition: all` (503 elements), a permanent `will-change` (440 elements), taking the scroll (the one page that did dropped to a 78.6ms median frame), and hiding content until JavaScript reveals it (4,672 elements across the corpus started invisible, 891 of them carrying text).
 
 ### Colour
 

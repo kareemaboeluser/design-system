@@ -2,9 +2,18 @@
    motion.css — the motion layer
    Rule the corpus supports: few durations, used deliberately (phase 2:
    designed sites keep a median of 5 distinct durations; generic ones 7).
-   This layer uses 3: --dur-2 hover, --dur-3 state, --dur-5 reveal.
+   Phase 5, re-read as built on 24 sites at 390x844: 150/200/300ms are 60.6%
+   of 4,424 transitions, reveals run 400ms (median 475), positive delays
+   cluster at 80ms, and 18% of transition declarations animate a layout
+   property by mistake.
+   This layer uses 4: --dur-1 press, --dur-2 hover, --dur-3 state, --dur-5 reveal.
    Everything else is deliberately still — see README "What does not move".
    ========================================================================== */
+
+/* Press: shorter than hover, and no curve — the finger sees the answer before
+   it lifts. Scale, never a layout property. */
+[data-press] { transition: transform var(--dur-1) linear; }
+[data-press]:active { transform: scale(.98); }
 
 /* Reveal: one behaviour, one distance, one duration. */
 [data-reveal] {
@@ -31,6 +40,17 @@
 [data-reveal-stagger].is-in > :nth-child(7) { transition-delay: calc(var(--reveal-stagger) * 6); }
 [data-reveal-stagger].is-in > :nth-child(n+8) { transition-delay: calc(var(--reveal-stagger) * 7); }
 
+/* Cards get the corpus's most common positive delay, 80ms, still capped at 8:
+   past 8 the last card waits a second and the page reads as slow, not paced. */
+[data-reveal-stagger="wide"].is-in > :nth-child(1) { transition-delay: calc(var(--reveal-stagger-wide) * 0); }
+[data-reveal-stagger="wide"].is-in > :nth-child(2) { transition-delay: calc(var(--reveal-stagger-wide) * 1); }
+[data-reveal-stagger="wide"].is-in > :nth-child(3) { transition-delay: calc(var(--reveal-stagger-wide) * 2); }
+[data-reveal-stagger="wide"].is-in > :nth-child(4) { transition-delay: calc(var(--reveal-stagger-wide) * 3); }
+[data-reveal-stagger="wide"].is-in > :nth-child(5) { transition-delay: calc(var(--reveal-stagger-wide) * 4); }
+[data-reveal-stagger="wide"].is-in > :nth-child(6) { transition-delay: calc(var(--reveal-stagger-wide) * 5); }
+[data-reveal-stagger="wide"].is-in > :nth-child(7) { transition-delay: calc(var(--reveal-stagger-wide) * 6); }
+[data-reveal-stagger="wide"].is-in > :nth-child(n+8) { transition-delay: calc(var(--reveal-stagger-wide) * 7); }
+
 /* Progress: fills from the inline start, so it fills right-to-left in Arabic. */
 .progress { block-size: 4px; border-radius: var(--r-full); background: var(--surface-100); overflow: hidden; }
 .progress > span {
@@ -46,10 +66,15 @@
 .rail { display: flex; gap: var(--sp-4); overflow-x: auto; scroll-snap-type: x mandatory; padding-block-end: var(--sp-2); scrollbar-width: thin; }
 .rail > * { scroll-snap-align: start; flex: 0 0 auto; }
 
+/* Leaving: an element removed or swapped out accelerates away on --ease-exit.
+   It never waits for a 400ms entrance to play backwards. */
+[data-leave] { transition: opacity var(--dur-3) var(--ease-exit), transform var(--dur-3) var(--ease-exit); }
+[data-leave].is-out { opacity: 0; transform: translateY(calc(var(--reveal-y) * -0.5)); }
+
 /* Reduced motion: nothing translates, nothing fades in late. Content is
    visible immediately — this is the state the page must be usable in. */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal], [data-reveal-stagger] > * { opacity: 1 !important; transform: none !important; transition: none !important; }
+  [data-reveal], [data-reveal-stagger] > *, [data-leave] { opacity: 1 !important; transform: none !important; transition: none !important; }
   .skeleton { animation: none; }
 }
 
