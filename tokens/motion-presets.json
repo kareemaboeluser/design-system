@@ -50,8 +50,8 @@
   "page-transition": {
     "css": 456,
     "js": 161,
-    "ms": 0.004,
-    "frames": 60
+    "ms": null,
+    "frames": null
   },
   "reveal-inline": {
     "css": 387,

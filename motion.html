@@ -49,6 +49,7 @@
   .tokenlist { border: 1px solid var(--line-100); border-radius: var(--r-lg); background: var(--paper); }
   .tokenrow { display: grid; gap: 3px; padding: var(--sp-3) var(--sp-4); border-block-end: 1px solid var(--line-100); }
   .tokenrow:last-child { border-block-end: 0; }
+  .tokenrow .num { direction: ltr; }
   .tokenrow code { font-family: var(--font-mono); font-size: var(--fs-1); font-weight: 600; color: var(--accent); white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
 </style>
 </head>
@@ -450,7 +451,7 @@ el.addEventListener('pointerdown', function (e) {
           <span>بيحرك <b>snapshot</b></span>
           <span>الخيط <b>compositor</b></span>
           <span>المدة <b>300ms</b></span>
-          <span>قياس <b data-cost="page-transition.ms">0.004</b> مللي/حدث</span>
+          <span>في الإطار <b>لقطة واحدة</b></span>
         </div>
       </div>
       <pre class="snip" tabindex="0" role="region" aria-label="كود انتقال الصفحة">@view-transition { navigation: auto; }   /* between documents */
