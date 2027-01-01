@@ -202,8 +202,34 @@
      reads as the element arriving, not flying in. Provisional until measured. */
   --reveal-y: 12px;        /* phase 5: distances measured 10-17px where keyframes carried
                               one; 12px kept, 24px is the ceiling */
+  --reveal-x: 16px;        /* inline-axis reveal. Larger than --reveal-y because the
+                              inline axis is the reading axis: 12px there reads as
+                              a nudge, 16 as an arrival */
   --reveal-stagger: 60ms;  /* dense rows */
   --reveal-stagger-wide: 80ms; /* cards — phase 5: 80ms is the most common positive delay */
+  --stagger-max: 8;        /* past 8 the last item waits a second and the page reads slow */
+  --press-scale: .97;      /* 100ms press. .98-.97 is the whole measured range; below .95
+                              a button looks like it is collapsing */
+
+  /* Pointer-driven presets. These are the numbers a magnetic button, a tilt and
+     a drag are allowed to reach; they are capped here so no page invents its own
+     and no element travels further than the layout can absorb. */
+  --magnetic-range: 10px;  /* maximum travel of a magnetic button */
+  --tilt-max: 6deg;        /* past 6deg a card reads as a toy, not as depth */
+  --tilt-perspective: 800px;
+  --tilt-lift: 14px;       /* how far the content of a tilted card sits above it */
+  --drag-limit: 96px;      /* rubber-band ceiling on one drag */
+  --drag-decay: .92;       /* per-frame momentum decay after release */
+
+  /* Direction. --dir-sign is the only thing that changes between LTR and RTL
+     for inline-axis motion (+1 / -1); --mirror-sign is the only thing that ever
+     flips a glyph (1 always, -1 on .icon-flip in RTL); --origin-inline is the
+     inline start as a transform-origin pair, because transform-origin has no
+     logical keywords in any shipping engine. */
+  --dir-sign: 1;
+  --mirror-sign: 1;
+  --origin-inline: 0% 50%;
+  --marquee-dir: normal;
 
   --z-header: 100;
   --z-drawer: 200;
@@ -216,7 +242,9 @@
   :root {
     --dur-1: 1ms; --dur-2: 1ms; --dur-3: 1ms; --dur-4: 1ms;
     --dur-5: 1ms; --dur-6: 1ms; --dur-7: 1ms;
-    --reveal-y: 0px; --reveal-stagger: 0ms;
+    --reveal-y: 0px; --reveal-x: 0px; --reveal-stagger: 0ms;
+    --press-scale: 1; --magnetic-range: 0px; --tilt-max: 0deg;
+    --tilt-lift: 0px; --drag-limit: 0px;
   }
 }
 

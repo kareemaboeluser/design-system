@@ -8,10 +8,10 @@ page or measured in a browser; where a value is a judgment call it is labelled
 - **One stylesheet for reading:** [`system/system.css`](system/system.css) — the same layers as `@import`s, so a layer can be edited without a build.
 - **Above the fold:** [`tokens/critical.css`](tokens/critical.css) — inline it, then load the bundle non-blocking. Check it against the tokens with `node tools/check-critical.mjs`.
 - **Tokens:** [`tokens/tokens.css`](tokens/tokens.css) (CSS) · [`tokens/tokens.json`](tokens/tokens.json) (machine-readable)
-- **Layers:** `base` · `components` · `forms` · `feedback` · `compositions` · `motion` · `a11y` · `print` (print loads with `media="print"`)
-- **Pages:** [guide](index.html) · [component gallery](kitchen.html) · [the measured record](audit.html) · [proof page](proof.html)
+- **Layers:** `base` · `components` · `forms` · `feedback` · `compositions` · `motion` · `motion-presets` · `motion-rtl` · `a11y` · `print` (print loads with `media="print"`)
+- **Pages:** [guide](index.html) · [component gallery](kitchen.html) · [motion library](motion.html) · [the measured record](audit.html) · [proof page](proof.html)
 - **Email:** [`templates/email.html`](templates/email.html)
-- **Versioning:** `main` is the working branch. Tags are the stable surface; [`CHANGELOG.md`](CHANGELOG.md) says what changed. Current tag: `v0.2.0`.
+- **Versioning:** `main` is the working branch. Tags are the stable surface; [`CHANGELOG.md`](CHANGELOG.md) says what changed. `0.3.0` is on `main` and is not tagged yet: a tag is cut only after the audit pass (axe, focus, reduced motion, scripting off) runs on the new page. Until then, pin client sites to `v0.2.0`.
 
 ## Adopt it
 
@@ -183,6 +183,70 @@ region side, the progress fill origin, the marquee, tab arrow keys. Never flips:
 checkmarks, clocks, play/pause, plus/minus, media, logos, photos, map north,
 Arabic-Indic digits, emoji. Classes: `.icon-flip` and `.icon-noflip`.
 
+## The motion library
+
+Nine named presets, one behaviour each, all built on the phase-5 measurements.
+[`motion.html`](motion.html) shows every one of them running, with its real
+byte cost, and the RTL module running in Arabic.
+
+| Preset | Attribute | Duration / curve | Animates | Thread | CSS | JS |
+| --- | --- | --- | --- | --- | --- | --- |
+| reveal | `data-motion="reveal"` | 400ms, `--ease-out` | opacity, transform | compositor | 386 B | 0 |
+| stagger-line | `data-motion="stagger-line"` | 400ms + 60ms steps, cap 8 | opacity, transform | compositor | 2.3 KB | 0 |
+| stagger-card | `data-motion="stagger-card"` | 400ms + 80ms steps, cap 8 | opacity, transform | compositor | (same block) | 0 |
+| press | `data-motion="press"` | 100ms, linear | transform | compositor | 220 B | 0 |
+| leave | `data-motion="leave"` | 200ms, `--ease-exit` | opacity, transform | compositor | 264 B | ~0.2 KB |
+| magnetic | `data-motion="magnetic"` | 60ms tracking / 200ms return | transform, ≤10px | main, one rAF | 301 B | 1.2 KB |
+| drag | `data-motion="drag"` | 300ms settle | transform, ≤96px | main, one rAF | 435 B | 2.8 KB |
+| tilt | `data-motion="tilt"` | 60ms tracking / 300ms return | transform, ≤6deg | main, one rAF | 442 B | 1.1 KB |
+| scroll-reveal | `data-motion="scroll-reveal"` | scroll position, not time | opacity, transform | compositor | 1.4 KB | 0 |
+| page-transition | `data-motion="page-transition"` | 300ms, `--ease-out` | snapshot | compositor | 456 B | 161 B |
+
+The old attributes (`[data-reveal]`, `[data-reveal-stagger]`, `[data-press]`,
+`[data-leave]`, `[data-reveal-scroll]`) are the same rules, so every page
+already published keeps working.
+
+**Two ways to use one:** the attribute (with `motion.js` + `motion-presets.js`)
+or the snippet copied into the page's own CSS. Both read the same tokens, so
+they cannot drift.
+
+**What it costs:** 36 KB of source across five files, 9.6 KB gzipped, two
+deferred scripts, no animation library. Measured handler cost per pointer
+event: magnetic 0.003 ms, tilt 0.002 ms, drag 0.003 ms — one rAF per frame,
+transform only.
+
+**What it never does:** take the scroll. No `preventDefault`, no scroll
+listener, no `scrollY` read per frame, no smooth-scroll library. Phase 5: 2 of
+24 sites use native scroll-driven CSS, and the sites that hijack the scroll are
+the ones that jank.
+
+## Direction in motion — the RTL module
+
+`system/motion-rtl.css` is the only place that decides direction. Three tokens
+carry it:
+
+| Token | LTR | RTL | Controls |
+| --- | --- | --- | --- |
+| `--dir-sign` | `1` | `-1` | any distance travelled on the inline axis |
+| `--origin-inline` | `0% 50%` | `100% 50%` | the inline start as a `transform-origin` pair |
+| `--mirror-sign` | `1` | `1`, `-1` on `.icon-flip` only | flipping a glyph |
+
+`transform-origin` has no logical keywords in any shipping engine, which is why
+`--origin-inline` exists. A fill or a sweep changes its origin; it does not
+mirror the bar, because mirroring also mirrors the label, the caps and the
+percentage.
+
+**Never mirrored:** clocks and time displays, checkmarks, numerals (Latin and
+Arabic-Indic), logos, photographs, QR codes, maps, play/pause, plus/minus, and
+any label inside a container that holds an arrow. **What replaces a mirror:**
+a signed `translateX` for an entrance, `transform-origin` for a fill,
+`.icon-flip` for a direction glyph, `rotate()` for a clock hand,
+`stroke-dashoffset` for a checkmark draw, `.num` for a number.
+
+`motionLibrary.mirrorAudit()` scans any page and returns every element whose
+computed transform has a negative determinant and is not `.icon-flip` — a
+mirrored clock is now a bug you can count. `motion.html` runs it live.
+
 ## Licences
 
 Code and tokens: MIT. Fonts: IBM Plex Sans Arabic, SIL Open Font License 1.1 —
@@ -198,6 +262,9 @@ Each of these was found by a real page built on it, and each is now a rule:
   screen to 1800px wide — every layout container lets its children shrink.
 - A media query adds no specificity, so a desktop rule placed above a base rule
   loses to it.
+- A flex child refuses to shrink below its content, so a `<pre>` inside
+  `.alert` pushed a 500px page to 645px. `.alert`, `.banner` and `.toast` are
+  now in the `min-inline-size: 0` list with the other layout containers.
 - A custom property resolves where it is declared, so theme scopes must
   re-declare their aliases.
 - The focus ring is drawn outside the border box, so its contrast is against the

@@ -1,0 +1,160 @@
+/* ==========================================================================
+   motion-rtl.css — the RTL module
+   The one place that decides what moves on the inline axis in Arabic, which
+   way it moves, and what may never mirror.
+
+   WHY THIS FILE EXISTS
+   Arabic sites animate on the inline axis in two ways, and both are wrong:
+   they animate nothing there (so a card that slides in from the side slides
+   in from the left, behind the reading eye), or they flip the whole thing
+   with scaleX(-1), which turns clocks backwards, mirrors checkmarks into
+   backwards ticks, and renders numerals unreadable.
+
+   THE RULE
+   Three properties carry direction. Nothing else in the system reads `dir`.
+     --dir-sign       +1 in LTR, -1 in RTL. Multiply any inline-axis distance
+                      by it. This is the only sign that changes.
+     --origin-inline  0% 50% in LTR, 100% 50% in RTL: the inline start as a
+                      transform-origin pair. transform-origin has no logical
+                      keywords in any shipping engine, so this is the token
+                      that stands in for one.
+     --mirror-sign    1 always, -1 only on .icon-flip inside [dir="rtl"].
+                      A glyph flips through this and nothing else, so a
+                      mirrored clock is a bug you can grep for.
+
+   WHAT MOVES ON THE INLINE AXIS, AND WHICH WAY
+     entrance from the inline start  ->  starts offset toward the inline
+                                         start, travels to zero
+     exit to the inline end          ->  travels toward the inline end
+     progress / fill / sweep         ->  grows from the inline start
+     drawer, toast, sheet            ->  enters from the inline end
+     marquee, ticker                 ->  enters from the inline end
+     next / previous / back          ->  glyph flips, the button does not
+     carousel, rail, tabs            ->  order is unchanged; the scroll
+                                         origin is the inline start
+
+   WHAT MAY NEVER MIRROR
+     clocks and any time display (a mirrored clock runs counter-clockwise)
+     checkmarks (a mirrored tick is a backwards tick, and it means "wrong")
+     numerals, Latin and Arabic-Indic alike (mirrored digits are not digits)
+     logos and brand marks (a reversed logo is a different logo)
+     photographs, faces, QR codes, maps, north arrows
+     play / pause, plus / minus, and any icon whose meaning is not directional
+     text of any kind, including a label inside a button that also holds an
+     arrow: mirror the glyph, never the container.
+
+   WHAT REPLACES THE MIRROR
+     an entrance        ->  translateX(calc(-1 * var(--reveal-x) * var(--dir-sign)))
+     a fill or a sweep  ->  transform-origin: var(--origin-inline)
+     a direction glyph  ->  .icon-flip (--mirror-sign), on the glyph alone
+     a drawer side      ->  inset-inline-end, already logical in base.css
+     a clock hand       ->  rotate(), which is direction-neutral
+     a checkmark draw   ->  stroke-dashoffset, which is direction-neutral
+     a stat's number    ->  .num (direction: ltr, unicode-bidi: isolate)
+
+   Verified on motion.html: the mirror audit in motion-presets.js scans the
+   document for a scaleX(-1) outside .icon-flip and reports the count.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   THE THREE DIRECTION TOKENS
+   -------------------------------------------------------------------------- */
+[dir="rtl"] {
+  --dir-sign: -1;
+  --origin-inline: 100% 50%;
+  --marquee-dir: reverse;
+}
+
+/* --------------------------------------------------------------------------
+   INLINE-AXIS ENTRANCE
+   The element starts offset toward the inline start and travels to zero, so
+   in Arabic it enters from the right and in English from the left, with one
+   declaration and no second stylesheet.
+   -------------------------------------------------------------------------- */
+/* @preset reveal-inline */
+[data-reveal="inline"],
+[data-motion="reveal-inline"] {
+  opacity: 0;
+  transform: translateX(calc(var(--reveal-x) * -1 * var(--dir-sign)));
+  transition:
+    opacity var(--dur-5) var(--ease-out),
+    transform var(--dur-5) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="inline"].is-in,
+[data-motion="reveal-inline"].is-in { opacity: 1; transform: none; }
+/* @end */
+
+/* The exit that belongs to it: out toward the inline end, accelerating. */
+[data-motion="leave-inline"].is-out {
+  opacity: 0;
+  transform: translateX(calc(var(--reveal-x) * var(--dir-sign)));
+}
+
+/* A panel that arrives from the inline end — a sheet, a toast, a callout. */
+[data-motion="slide-inline-end"] {
+  opacity: 0;
+  transform: translateX(calc(var(--reveal-x) * 2 * var(--dir-sign)));
+  transition:
+    opacity var(--dur-4) var(--ease-out),
+    transform var(--dur-4) var(--ease-out);
+}
+[data-motion="slide-inline-end"].is-in { opacity: 1; transform: none; }
+
+/* --------------------------------------------------------------------------
+   FILLS AND SWEEPS GROW FROM THE INLINE START
+   A progress bar that fills from the left in Arabic fills from the end of the
+   line. Changing the origin is one property; mirroring the bar with
+   scaleX(-1) mirrors its label, its rounded caps and its percentage too.
+   -------------------------------------------------------------------------- */
+.origin-inline,
+.progress > span {
+  transform-origin: var(--origin-inline);
+}
+/* The rail and the marquee start where the line starts. */
+.marquee-track { animation-direction: var(--marquee-dir); }
+
+/* --------------------------------------------------------------------------
+   THE ONE MIRROR IN THE SYSTEM
+   A direction glyph flips through --mirror-sign, and only there. Anything
+   that must never flip is caught two ways: the class on the glyph itself, or
+   data-noflip on any ancestor, which pins the whole subtree.
+   -------------------------------------------------------------------------- */
+[dir="rtl"] .icon-flip {
+  --mirror-sign: -1;
+  transform: scaleX(var(--mirror-sign));
+}
+[dir="rtl"] .icon-flip.no-mirror { --mirror-sign: 1; }
+[dir="rtl"] [data-noflip],
+[dir="rtl"] [data-noflip] * { --mirror-sign: 1 !important; }
+
+/* Numerals are never mirrored, and never reordered by the line around them. */
+[dir="rtl"] [data-num],
+.num,
+.ref { direction: ltr; unicode-bidi: isolate; }
+
+/* --------------------------------------------------------------------------
+   REDUCED MOTION AND NO JAVASCRIPT
+   The RTL presets obey the same two states as the rest of the library: with
+   motion reduced nothing travels, and with scripting off everything that
+   starts hidden is shown.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="inline"],
+  [data-motion="reveal-inline"],
+  [data-motion="leave-inline"],
+  [data-motion="slide-inline-end"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+@media (scripting: none) {
+  [data-reveal="inline"],
+  [data-motion="reveal-inline"],
+  [data-motion="slide-inline-end"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

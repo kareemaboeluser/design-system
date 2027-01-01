@@ -1,0 +1,359 @@
+/* ==========================================================================
+   motion-presets.css — the named motion library
+   Every preset here is one name, one behaviour, and one set of tokens.
+   Nothing in this file invents a duration, a curve or a distance: each reads
+   --dur-*, --ease-*, --reveal-*, --press-scale, --magnetic-range, --tilt-*,
+   --drag-*, all measured in phase 5 and capped in tokens.css.
+
+   TWO WAYS TO USE A PRESET
+     1. The attribute. <div data-motion="reveal"> — needs motion.js and
+        motion-presets.js on the page. One line, and the behaviour is the
+        library's to keep correct.
+     2. The snippet. Copy the block you need into the page's own CSS. No
+        script, no dependency, same tokens, so it cannot drift from the rest
+        of the system.
+
+   The old attribute names ([data-reveal], [data-reveal-stagger], [data-press],
+   [data-leave], [data-reveal-scroll]) still work and are the same rules — the
+   pages already published must not break. The named form is the new surface.
+
+   The @preset markers are read by tools/build-motion-costs.mjs, which prints
+   the real byte cost of each block on motion.html. Do not rename them.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. REVEAL — an element arrives once, when it first enters the viewport.
+   One distance, one duration, one curve. It never plays again, and it never
+   plays for anything already in view when the page loads.
+   -------------------------------------------------------------------------- */
+/* @preset reveal */
+[data-reveal],
+[data-motion="reveal"] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  transition:
+    opacity var(--dur-5) var(--ease-out),
+    transform var(--dur-5) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal].is-in,
+[data-motion="reveal"].is-in {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+/* @end */
+
+/* --------------------------------------------------------------------------
+   2. STAGGER — children arrive in reading order.
+   Lines 60ms apart, cards 80ms apart (the corpus's most common positive
+   delay), and the cap is --stagger-max: past the eighth child everything
+   arrives together, because a 20-card grid on a 60ms step ends a second and
+   a half late and reads as a slow page, not a paced one.
+   -------------------------------------------------------------------------- */
+/* @preset stagger */
+[data-reveal-stagger],
+[data-motion="stagger-line"],
+[data-motion="stagger-card"] {
+  --stagger-step: var(--reveal-stagger);
+}
+[data-reveal-stagger="wide"],
+[data-motion="stagger-card"] { --stagger-step: var(--reveal-stagger-wide); }
+
+[data-reveal-stagger] > *,
+[data-motion="stagger-line"] > *,
+[data-motion="stagger-card"] > * {
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  transition:
+    opacity var(--dur-5) var(--ease-out),
+    transform var(--dur-5) var(--ease-out);
+  will-change: opacity, transform;
+}
+[data-reveal-stagger].is-in > *,
+[data-motion="stagger-line"].is-in > *,
+[data-motion="stagger-card"].is-in > * {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+[data-reveal-stagger].is-in > :nth-child(1),
+[data-motion="stagger-line"].is-in > :nth-child(1),
+[data-motion="stagger-card"].is-in > :nth-child(1) { transition-delay: calc(var(--stagger-step) * 0); }
+[data-reveal-stagger].is-in > :nth-child(2),
+[data-motion="stagger-line"].is-in > :nth-child(2),
+[data-motion="stagger-card"].is-in > :nth-child(2) { transition-delay: calc(var(--stagger-step) * 1); }
+[data-reveal-stagger].is-in > :nth-child(3),
+[data-motion="stagger-line"].is-in > :nth-child(3),
+[data-motion="stagger-card"].is-in > :nth-child(3) { transition-delay: calc(var(--stagger-step) * 2); }
+[data-reveal-stagger].is-in > :nth-child(4),
+[data-motion="stagger-line"].is-in > :nth-child(4),
+[data-motion="stagger-card"].is-in > :nth-child(4) { transition-delay: calc(var(--stagger-step) * 3); }
+[data-reveal-stagger].is-in > :nth-child(5),
+[data-motion="stagger-line"].is-in > :nth-child(5),
+[data-motion="stagger-card"].is-in > :nth-child(5) { transition-delay: calc(var(--stagger-step) * 4); }
+[data-reveal-stagger].is-in > :nth-child(6),
+[data-motion="stagger-line"].is-in > :nth-child(6),
+[data-motion="stagger-card"].is-in > :nth-child(6) { transition-delay: calc(var(--stagger-step) * 5); }
+[data-reveal-stagger].is-in > :nth-child(7),
+[data-motion="stagger-line"].is-in > :nth-child(7),
+[data-motion="stagger-card"].is-in > :nth-child(7) { transition-delay: calc(var(--stagger-step) * 6); }
+[data-reveal-stagger].is-in > :nth-child(n+8),
+[data-motion="stagger-line"].is-in > :nth-child(n+8),
+[data-motion="stagger-card"].is-in > :nth-child(n+8) { transition-delay: calc(var(--stagger-step) * 7); }
+/* @end */
+
+/* --------------------------------------------------------------------------
+   3. PRESS — the finger sees the answer before it lifts.
+   100ms, linear (a curve on a 100ms press is not perceptible and only delays
+   the release), scale only. No layout property is touched, so nothing under
+   the finger reflows mid-tap.
+   -------------------------------------------------------------------------- */
+/* @preset press */
+[data-press],
+[data-motion="press"] {
+  transition: transform var(--dur-1) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-press]:active,
+[data-motion="press"]:active { transform: scale(var(--press-scale)); }
+/* @end */
+
+/* --------------------------------------------------------------------------
+   4. LEAVE — an element being removed gets out of the way.
+   Accelerating curve (--ease-exit): it leaves faster the further it goes, so
+   it is gone before the eye follows it. It never replays a 400ms entrance
+   backwards, which is what makes a delete feel broken.
+   -------------------------------------------------------------------------- */
+/* @preset leave */
+[data-leave],
+[data-motion="leave"] {
+  transition:
+    opacity var(--dur-3) var(--ease-exit),
+    transform var(--dur-3) var(--ease-exit);
+}
+[data-leave].is-out,
+[data-motion="leave"].is-out {
+  opacity: 0;
+  transform: translateY(calc(var(--reveal-y) * -0.5));
+}
+/* @end */
+
+/* --------------------------------------------------------------------------
+   5. MAGNETIC — a control leans toward the pointer.
+   Capped at --magnetic-range (10px) and only while the pointer is inside the
+   element's own box plus that range. Transform only, one rAF, and no listener
+   at all when motion is reduced or the preset is off. On touch it answers a
+   finger that is already on it and never intercepts the scroll (touch-action
+   stays the default; the preset only listens to pointermove).
+   -------------------------------------------------------------------------- */
+/* @preset magnetic */
+[data-motion="magnetic"] {
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition: transform var(--dur-3) var(--ease-out);
+  will-change: transform;
+}
+[data-motion="magnetic"].is-near {
+  transition-duration: 60ms;
+  transition-timing-function: linear;
+}
+/* @end */
+
+/* --------------------------------------------------------------------------
+   6. DRAG — a card follows a finger, then settles back.
+   The horizontal axis is the preset's; the vertical axis stays the page's
+   (touch-action: pan-y), so a drag never takes the scroll and the page can
+   still be flicked with the same finger. Rubber-banded at --drag-limit, and
+   the release runs one short momentum decay on the compositor.
+   -------------------------------------------------------------------------- */
+/* @preset drag */
+[data-motion="drag"] {
+  --drag-x: 0px;
+  --drag-y: 0px;
+  transform: translate3d(var(--drag-x), var(--drag-y), 0);
+  transition: transform var(--dur-4) var(--ease-out);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+[data-motion="drag"].is-dragging {
+  transition: none;
+  cursor: grabbing;
+}
+[data-motion="drag"].is-settling { transition-duration: var(--dur-4); }
+/* @end */
+
+/* --------------------------------------------------------------------------
+   7. TILT — a surface turns toward the pointer, as an object with depth.
+   6deg maximum on both axes, one perspective, and the content lifted inside
+   it so the card reads as a plane and not as a skewed box. Pointer only, one
+   rAF per frame, transform only.
+   -------------------------------------------------------------------------- */
+/* @preset tilt */
+[data-motion="tilt"] {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(var(--tilt-perspective)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform var(--dur-4) var(--ease-out);
+  will-change: transform;
+}
+[data-motion="tilt"].is-tilting {
+  transition-duration: 60ms;
+  transition-timing-function: linear;
+}
+[data-motion="tilt"] > * { transform: translateZ(var(--tilt-lift)); }
+/* @end */
+
+/* --------------------------------------------------------------------------
+   8. SCROLL-LINKED REVEAL — the reveal is driven by the scroll position.
+   CSS scroll-driven animations run on the compositor: no JavaScript on a
+   scroll frame, so a momentum fling cannot stutter them, and they cost
+   nothing while the finger is down. Where animation-timeline is missing,
+   motion.js's observer adds .is-in at the same range — the picture is the
+   same, the cost is not.
+
+   NEITHER PATH TAKES THE SCROLL. No preventDefault, no scroll listener, no
+   virtual scroll container, no lerp of window.scrollY. Phase 5: 2 of 24
+   sites use native scroll-driven CSS, and the sites that hijack the scroll
+   are the ones that jank.
+   -------------------------------------------------------------------------- */
+/* @preset scroll-reveal */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal-scroll],
+    [data-motion="scroll-reveal"] {
+      animation: reveal-scroll linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 30%;
+    }
+    @keyframes reveal-scroll {
+      from { opacity: 0; transform: translateY(var(--reveal-y)); }
+      to { opacity: 1; transform: none; }
+    }
+    [data-parallax] > img {
+      animation: parallax-y linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+      will-change: transform;
+    }
+    @keyframes parallax-y {
+      from { transform: translateY(-2%); }
+      to { transform: translateY(2%); }
+    }
+  }
+}
+
+/* Where the browser has no animation-timeline, the same reveal runs off the
+   observer's class instead. One picture, two costs, and the page is readable
+   in both. */
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal-scroll],
+    [data-motion="scroll-reveal"] {
+      opacity: 0;
+      transform: translateY(var(--reveal-y));
+      transition:
+        opacity var(--dur-5) var(--ease-out),
+        transform var(--dur-5) var(--ease-out);
+    }
+    [data-reveal-scroll].is-in,
+    [data-motion="scroll-reveal"].is-in { opacity: 1; transform: none; }
+  }
+}
+/* @end */
+
+/* --------------------------------------------------------------------------
+   9. PAGE TRANSITION — one page becomes another.
+   Same-document (a tab, a filter, a step) and cross-document (a link to
+   another page of the same site) both use the platform's View Transitions.
+   The header is named so it does not appear to reload; everything else
+   cross-fades and rises by --reveal-y in --dur-4. No framework, no
+   interception of the link, and an instant swap where unsupported.
+   -------------------------------------------------------------------------- */
+/* @preset page-transition */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-4);
+  animation-timing-function: var(--ease-out);
+}
+.site-header { view-transition-name: site-header; }
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+.page-content { view-transition-name: page-content; }
+::view-transition-group(page-content) { animation-duration: var(--dur-4); }
+/* @end */
+
+/* ==========================================================================
+   THE TWO STATES THE LIBRARY MUST SURVIVE
+   Both are states of the system, not per-page fixes: a page that adds a
+   preset gets them without writing anything.
+   ========================================================================== */
+
+/* Reduced motion: nothing translates, nothing fades in late, nothing is left
+   invisible. Pointer presets are switched off at the token level, so their
+   handlers compute a zero offset and the element stays put. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal-stagger] > *,
+  [data-motion="reveal"],
+  [data-motion="stagger-line"] > *,
+  [data-motion="stagger-card"] > *,
+  [data-motion="leave"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  [data-motion="magnetic"],
+  [data-motion="tilt"],
+  [data-motion="drag"] {
+    transform: none !important;
+    transition: none !important;
+  }
+  [data-motion="magnetic"] > *,
+  [data-motion="tilt"] > * { transform: none !important; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+  .skeleton { animation: none; }
+}
+
+/* No JavaScript: every preset that starts hidden is shown. The system answers
+   @media (scripting: none) itself instead of making each page add a <noscript>
+   block; the one-line <noscript> in the page head covers engines older than
+   the feature. */
+@media (scripting: none) {
+  [data-reveal],
+  [data-reveal-stagger] > *,
+  [data-reveal-scroll],
+  [data-motion="reveal"],
+  [data-motion="stagger-line"] > *,
+  [data-motion="stagger-card"] > *,
+  [data-motion="scroll-reveal"],
+  [data-parallax] > img {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The screenshot and print switch, unchanged: ?static=1 or data-motion-off on
+   <html> shows everything at once, so a full-page capture is not a page with
+   its reveals still invisible. */
+[data-motion-off] [data-reveal],
+[data-motion-off] [data-reveal-stagger] > *,
+[data-motion-off] [data-motion="reveal"],
+[data-motion-off] [data-motion="stagger-line"] > *,
+[data-motion-off] [data-motion="stagger-card"] > * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}

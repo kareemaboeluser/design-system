@@ -18,6 +18,40 @@ page at 390 and 1280 in light, dark and high contrast; every focusable element
 carries a visible ring measured by Tab; nothing is left invisible with
 scripting off or with motion reduced.
 
+## 0.3.0 — 1 January 2027
+
+**Added**
+
+- `system/motion-presets.css`: nine named presets — reveal, stagger (line and
+  card), press, leave, magnetic, drag, tilt, scroll-linked reveal, page
+  transition. Every one reads the phase-5 tokens; none invents a duration.
+- `system/motion-rtl.css`: the RTL module. `--dir-sign`, `--origin-inline` and
+  `--mirror-sign` are the only three properties that know about direction, the
+  never-mirror list is written as rules, and every mirror has a named
+  replacement.
+- `system/motion-presets.js`: the pointer half — magnetic, tilt, drag — plus
+  `motionLibrary.vt()` and `motionLibrary.mirrorAudit()`. No dependency.
+- `motion.html`: every preset running, with its real byte cost, the RTL module
+  running in Arabic, and a live mirror audit.
+- `tools/build-motion-costs.mjs`: reads the `@preset` markers and writes the
+  real numbers into `motion.html` and `tokens/motion-presets.json`.
+- Motion tokens: `--reveal-x`, `--press-scale`, `--stagger-max`,
+  `--magnetic-range`, `--tilt-max`, `--tilt-perspective`, `--tilt-lift`,
+  `--drag-limit`, `--drag-decay`, `--dir-sign`, `--mirror-sign`,
+  `--origin-inline`, `--marquee-dir`. All of them collapse under
+  `prefers-reduced-motion`.
+
+**Changed**
+
+- `system/motion.css` is now the foundation only: the evidence, the four
+  durations, progress and rail. The presets moved out of it, and the old
+  attributes are the same rules under their new names, so published pages did
+  not change.
+- `motion.js` observes the named attributes too, and leaves the scroll-linked
+  preset to the compositor where `animation-timeline` exists.
+- `.alert`, `.banner` and `.toast` children can shrink — a `<pre>` inside an
+  alert was widening the document by 145px at 500px.
+
 ## 0.2.0 — 1 January 2027
 
 **Added**

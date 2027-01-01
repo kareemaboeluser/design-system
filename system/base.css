@@ -199,7 +199,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    the phone (measured: 390px viewport, 1800px document, on a flex row with a
    long Latin code inside Arabic). Every layout container in this system lets
    its children shrink; the text inside them wraps or breaks. */
-:where(.cluster, .cluster-tight, .between, .grid, .split, .hero-media, .form-nav, .card, .stepper, .choice-grid, .field-row, .app, .tray, .step) > * { min-inline-size: 0; }
+:where(.cluster, .cluster-tight, .between, .grid, .split, .hero-media, .form-nav, .card, .stepper, .choice-grid, .field-row, .app, .tray, .step, .alert, .banner, .toast) > * { min-inline-size: 0; }
 
 /* Latin that must read as Latin inside an Arabic line: a code, an email, a
    reference number, a URL. dir="ltr" alone moves it; isolate also stops it

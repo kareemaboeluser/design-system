@@ -1,0 +1,62 @@
+{
+  "reveal": {
+    "css": 386,
+    "js": 0,
+    "ms": 0,
+    "frames": null
+  },
+  "stagger": {
+    "css": 2307,
+    "js": 0,
+    "ms": 0,
+    "frames": null
+  },
+  "press": {
+    "css": 220,
+    "js": 0,
+    "ms": 0,
+    "frames": null
+  },
+  "leave": {
+    "css": 264,
+    "js": 0,
+    "ms": 0,
+    "frames": null
+  },
+  "magnetic": {
+    "css": 301,
+    "js": 1164,
+    "ms": 0.003,
+    "frames": 60
+  },
+  "drag": {
+    "css": 435,
+    "js": 2843,
+    "ms": 0.003,
+    "frames": 60
+  },
+  "tilt": {
+    "css": 442,
+    "js": 1114,
+    "ms": 0.002,
+    "frames": 60
+  },
+  "scroll-reveal": {
+    "css": 1354,
+    "js": 0,
+    "ms": 0,
+    "frames": null
+  },
+  "page-transition": {
+    "css": 456,
+    "js": 161,
+    "ms": 0.004,
+    "frames": 60
+  },
+  "reveal-inline": {
+    "css": 387,
+    "js": 0,
+    "ms": 0,
+    "frames": null
+  }
+}

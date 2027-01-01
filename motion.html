@@ -1,0 +1,787 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الحركة — كل حركة باسمها</title>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system/bundle.css">
+<noscript><style>[data-reveal],[data-reveal-stagger]>*,[data-reveal-scroll],[data-motion="reveal"],[data-motion="stagger-line"]>*,[data-motion="stagger-card"]>*,[data-motion="scroll-reveal"],[data-motion="reveal-inline"],[data-motion="slide-inline-end"]{opacity:1!important;transform:none!important;animation:none!important}</style></noscript>
+
+<script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
+<script src="system/motion-presets.js" defer></script>
+<style>
+  /* Page chrome only. Nothing here is part of the system. */
+  .spec { font-family: var(--font-mono); font-size: var(--fs-micro); direction: ltr; unicode-bidi: isolate; color: var(--text-muted); }
+  .preset { border-block-start: 1px solid var(--line-200); padding-block: var(--sp-6); }
+  .preset:first-of-type { border-block-start: 0; padding-block-start: 0; }
+  .preset-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-3); margin-block-end: var(--sp-2); }
+  .preset-name { font-family: var(--font-mono); font-size: var(--fs-1); direction: ltr; unicode-bidi: isolate; color: var(--accent); font-weight: 600; }
+  .demo { border: 1px solid var(--line-100); border-radius: var(--r-lg); padding: var(--sp-4); background: var(--bg-subtle); overflow: hidden; }
+  .demo + .costbar { margin-block-start: var(--sp-3); }
+  .demo-stage { display: grid; gap: var(--sp-3); }
+  .snip { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.65; direction: ltr; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; background: var(--surface-100); border: 1px solid var(--line-100); border-radius: var(--r-md); padding: var(--sp-3); margin-block-start: var(--sp-3); }
+  .costbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .costbar > span { font-family: var(--font-mono); font-size: 11px; line-height: 1.6; border: 1px solid var(--line-100); border-radius: var(--r-full); padding: 1px 9px; color: var(--text-secondary); white-space: nowrap; }
+  .costbar > span b { color: var(--text); font-weight: 600; }
+  .bad { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
+  .good { border-color: var(--success) !important; background: var(--accent-soft) !important; }
+  .pair { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .pair .tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-micro); font-weight: 600; margin-block-end: var(--sp-2); }
+  .tag-x { color: var(--danger); }
+  .tag-v { color: var(--success); }
+  .clock { inline-size: 84px; block-size: 84px; }
+  .clock .hand { transform-origin: 50px 50px; animation: clock-spin 24s linear infinite; }
+  @keyframes clock-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .mirrored { transform: scaleX(-1); }
+  .mini { display: grid; gap: var(--sp-2); }
+  .mini > div { border: 1px solid var(--line-100); border-radius: var(--r-md); background: var(--paper); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-1); }
+  .magnet-btn { display: inline-flex; align-items: center; gap: var(--sp-2); }
+  .tilt-card { max-inline-size: 22rem; }
+  .drag-card { inline-size: 15rem; }
+  .rtl-toggle { margin-block-start: var(--sp-3); }
+  .measure { font-family: var(--font-mono); font-size: 11px; direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">نظام التصميم</a>
+    <nav class="nav" aria-label="أقسام">
+      <a href="index.html">الدليل</a>
+      <a href="kitchen.html">المكوّنات</a>
+      <a href="motion.html" aria-current="page">الحركة</a>
+      <a href="audit.html">القياس</a>
+      <a href="proof.html">صفحة نموذجية</a>
+    </nav>
+    <div class="cluster-tight">
+      <button class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false">الوضع الداكن</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container section">
+
+  <div class="section-head">
+    <p class="t-eyebrow">مكتبة الحركة · إضافة على المرحلة 5</p>
+    <h1 class="t-h1">كل حركة، باسمها، وكودها.</h1>
+    <p class="t-lede">
+      تسع حركات، كل واحدة معرّفة مرة واحدة، وكل واحدة تشتغل على الصفحة دي الآن.
+      مفيش مكتبة حركة على الصفحة، ومفيش سطر بياخد السكرول من الإصبع.
+      الأرقام كلها من قياس المرحلة 5: 24 موقع، 33,000 عنصر، 4,424 انتقالاً.
+    </p>
+  </div>
+
+  <div class="grid grid-4" data-reveal-stagger>
+    <div class="card card-flat"><div class="stat"><span class="stat-value">400<span style="font-size:1rem">ms</span></span><span class="stat-label">الظهور، والوسيط المقيس 475</span></div></div>
+    <div class="card card-flat"><div class="stat"><span class="stat-value">60.6<span style="font-size:1rem">%</span></span><span class="stat-label">من الحركة في 150/200/300</span></div></div>
+    <div class="card card-flat"><div class="stat"><span class="stat-value">80<span style="font-size:1rem">ms</span></span><span class="stat-label">تأخير البطاقات، والخطوط 60</span></div></div>
+    <div class="card card-flat"><div class="stat"><span class="stat-value">2<span style="font-size:1rem">/24</span></span><span class="stat-label">مواقع تستخدم سكرول CSS الأصلي</span></div></div>
+  </div>
+
+  <div class="prose" style="margin-block-start: var(--sp-6)">
+    <p>
+      طريقتان لاستخدام أي حركة: <strong>السمة</strong>، سطر واحد في الـ HTML والسلوك مسؤولية النظام؛
+      أو <strong>الكود المنسوخ</strong>، نفس القاعدة في CSS الصفحة بلا أي سكربت.
+      الاثنان يقرآن نفس التوكنز، فمستحيل يختلفوا عن بعض.
+    </p>
+  </div>
+
+  <pre class="snip" tabindex="0" role="region" aria-label="طريقتا الاستخدام">&lt;!-- 1. the attribute: one line --&gt;
+&lt;div data-motion="reveal"&gt;…&lt;/div&gt;
+
+&lt;!-- 2. the snippet: same rule, no script --&gt;
+&lt;style&gt;
+  .my-card { opacity: 0; transform: translateY(var(--reveal-y));
+             transition: opacity var(--dur-5) var(--ease-out),
+                         transform var(--dur-5) var(--ease-out); }
+  .my-card.is-in { opacity: 1; transform: none; }
+&lt;/style&gt;</pre>
+
+  <div class="alert" style="margin-block-start: var(--sp-6)">
+    <div>
+      <div class="alert-title">القاعدة اللي بتحكم كل اللي جاي</div>
+      <div>الصفحة مالهاش سكرول خاص. مفيش <span class="spec">preventDefault</span> على عجلة أو لمسة، ومفيش <span class="spec">scrollY</span> بيتقرأ كل إطار، ومفيش مكتبة. اللي بيستخدم سكرول مخصص في المواقع الـ24 المقيسة هو نفسه اللي بيتقطّع.</div>
+    </div>
+  </div>
+
+  <!-- ============================================================ PRESETS -->
+  <section id="presets" style="margin-block-start: var(--sp-9)">
+    <div class="section-head">
+      <p class="t-eyebrow">الحركات</p>
+      <h2 class="t-h2">تسع حركات، كل واحدة شغالة تحت</h2>
+      <p class="t-body">كل صف: الحركة، ثم هي بتعمل إيه وامتى، ثم هي شغالة، ثم تكلفتها الحقيقية بالبايت وبالخيط اللي بتشتغل عليه، ثم الكود.</p>
+    </div>
+
+    <!-- 1 ------------------------------------------------------------ -->
+    <article class="preset" id="reveal">
+      <div class="preset-head">
+        <span class="preset-name">reveal</span>
+        <h3 class="t-h3">الظهور</h3>
+      </div>
+      <p class="t-body">العنصر بيوصل مرة واحدة لما يدخل الشاشة: شفافية من 0 إلى 1، و12 بكسل من تحت لفوق، في 400 مللي بمنحنى <span class="spec">cubic-bezier(.23,1,.32,1)</span>. مابيتكررش، واللي ظاهر أصلاً وقت التحميل مابيتحركش.</p>
+      <div class="demo">
+        <div class="demo-stage">
+          <div class="card" data-motion="reveal" id="rv1">
+            <div class="card-title">بطاقة بتوصل لما تبان</div>
+            <div class="card-text">سكرول لتحت وشوفها، أو دوس «أعد التشغيل».</div>
+          </div>
+        </div>
+        <div class="cluster-tight" style="margin-block-start: var(--sp-3)">
+          <button class="btn btn-secondary btn-sm" data-replay="rv1">أعد التشغيل</button>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="reveal.css">386</b> بايت</span>
+          <span>JS <b>0</b> بايت في الحركة نفسها</span>
+          <span>بيحرك <b>opacity + transform</b></span>
+          <span>الخيط <b>compositor</b></span>
+          <span>مشاهدة <b>60 إطار/ثانية</b></span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود الظهور">[data-motion="reveal"] {
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  transition: opacity var(--dur-5) var(--ease-out),
+              transform var(--dur-5) var(--ease-out);
+}
+[data-motion="reveal"].is-in { opacity: 1; transform: none; }
+
+/* once only; anything already in view gets is-in at load */
+new IntersectionObserver(function (es) {
+  es.forEach(function (e) {
+    if (e.isIntersecting) e.target.classList.add('is-in');
+  });
+}, { threshold: .12 }).observe(el);</pre>
+    </article>
+
+    <!-- 2 ------------------------------------------------------------ -->
+    <article class="preset" id="stagger">
+      <div class="preset-head">
+        <span class="preset-name">stagger-line</span>
+        <span class="preset-name">stagger-card</span>
+        <h3 class="t-h3">التتابع</h3>
+      </div>
+      <p class="t-body">العناصر بتوصل بترتيب القراءة، 60 مللي بين السطور و80 بين البطاقات، والسقف 8 خطوات. بعد الثامن الكل بيوصل مع بعض، لأن شبكة 20 بطاقة على 60 مللي بتخلص متأخرة ثانية ونص وبتتقري صفحة بطيئة.</p>
+      <div class="demo">
+        <p class="t-eyebrow">سطور — 60ms</p>
+        <div class="mini" data-motion="stagger-line" id="st1">
+          <div>أول سطر: رقم الملف واسم المريض.</div>
+          <div>تاني سطر: التاريخ والوقت.</div>
+          <div>تالت سطر: الطبيب المسؤول.</div>
+          <div>رابع سطر: الملاحظات.</div>
+          <div>خامس سطر: الإجراء التالي.</div>
+        </div>
+        <p class="t-eyebrow" style="margin-block: var(--sp-4) var(--sp-2)">بطاقات — 80ms</p>
+        <div class="grid grid-4" data-motion="stagger-card" id="st2">
+          <div class="card card-flat"><div class="card-title">أ</div><div class="card-text">بطاقة</div></div>
+          <div class="card card-flat"><div class="card-title">ب</div><div class="card-text">بطاقة</div></div>
+          <div class="card card-flat"><div class="card-title">ج</div><div class="card-text">بطاقة</div></div>
+          <div class="card card-flat"><div class="card-title">د</div><div class="card-text">بطاقة</div></div>
+        </div>
+        <div class="cluster-tight" style="margin-block-start: var(--sp-3)">
+          <button class="btn btn-secondary btn-sm" data-replay="st1,st2">أعد التشغيل</button>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="stagger.css">2,307</b> بايت</span>
+          <span>JS <b>0</b> بايت إضافي — نفس المراقب</span>
+          <span>بيحرك <b>opacity + transform</b></span>
+          <span>الخيط <b>compositor</b></span>
+          <span>السقف <b>8 خطوات</b></span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود التتابع">[data-motion="stagger-card"] > * {
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  transition: opacity var(--dur-5) var(--ease-out),
+              transform var(--dur-5) var(--ease-out);
+}
+[data-motion="stagger-card"] { --stagger-step: var(--reveal-stagger-wide); }
+[data-motion="stagger-card"].is-in > * { opacity: 1; transform: none; }
+[data-motion="stagger-card"].is-in > :nth-child(1) { transition-delay: calc(var(--stagger-step) * 0); }
+[data-motion="stagger-card"].is-in > :nth-child(2) { transition-delay: calc(var(--stagger-step) * 1); }
+/* ... through the eighth, then the cap */
+[data-motion="stagger-card"].is-in > :nth-child(n+8) { transition-delay: calc(var(--stagger-step) * 7); }</pre>
+    </article>
+
+    <!-- 3 ------------------------------------------------------------ -->
+    <article class="preset" id="press">
+      <div class="preset-head">
+        <span class="preset-name">press</span>
+        <h3 class="t-h3">الضغط</h3>
+      </div>
+      <p class="t-body">100 مللي، خطي، وتحجيم فقط. الصباع بيشوف الرد قبل ما يترفع. مفيش خاصية تخطيط بتتلمس، فمفيش حاجة تحت الصباع بتتحرك من مكانها.</p>
+      <div class="demo">
+        <div class="cluster">
+          <button class="btn" data-motion="press">دوس هنا</button>
+          <button class="btn btn-accent" data-motion="press">زرار ملوّن</button>
+          <a class="btn btn-secondary" href="#press" data-motion="press">رابط بشكل زرار</a>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="press.css">220</b> بايت</span>
+          <span>JS <b>0</b> بايت</span>
+          <span>بيحرك <b>transform</b></span>
+          <span>الخيط <b>compositor</b></span>
+          <span>المدة <b>100ms</b></span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود الضغط">[data-motion="press"] {
+  transition: transform var(--dur-1) linear;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-motion="press"]:active { transform: scale(var(--press-scale)); }
+/* --press-scale: .97 */</pre>
+    </article>
+
+    <!-- 4 ------------------------------------------------------------ -->
+    <article class="preset" id="leave">
+      <div class="preset-head">
+        <span class="preset-name">leave</span>
+        <h3 class="t-h3">الخروج</h3>
+      </div>
+      <p class="t-body">العنصر اللي بيتشال بيمشي بسرعة متزايدة على <span class="spec">cubic-bezier(.4,0,1,1)</span>: بيختفي قبل ما العين تلحقه. ماهواش بيعيد تشغيل دخول 400 مللي بالعكس، وده اللي بيخلي الحذف يبان مكسور.</p>
+      <div class="demo">
+        <div class="mini" id="lv1">
+          <div data-motion="leave" id="lv1-item">
+            <div class="between">
+              <span>موعد الثلاثاء — 4:30 م</span>
+              <button class="btn btn-ghost btn-sm" data-demo-leave="lv1-item">احذف</button>
+            </div>
+          </div>
+          <div>
+            <div class="between">
+              <span>موعد الأربعاء — 11:00 ص</span>
+              <span class="t-micro">ثابت</span>
+            </div>
+          </div>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="leave.css">264</b> بايت</span>
+          <span>JS <b>~0.2</b> كيلو — كلاس واحد</span>
+          <span>بيحرك <b>opacity + transform</b></span>
+          <span>الخيط <b>compositor</b></span>
+          <span>المدة <b>200ms</b></span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود الخروج">[data-motion="leave"] {
+  transition: opacity var(--dur-3) var(--ease-exit),
+              transform var(--dur-3) var(--ease-exit);
+}
+[data-motion="leave"].is-out {
+  opacity: 0;
+  transform: translateY(calc(var(--reveal-y) * -0.5));
+}
+/* then remove the element from the DOM after --dur-3 */</pre>
+    </article>
+
+    <!-- 5 ------------------------------------------------------------ -->
+    <article class="preset" id="magnetic">
+      <div class="preset-head">
+        <span class="preset-name">magnetic</span>
+        <h3 class="t-h3">الزرار المغناطيسي</h3>
+      </div>
+      <p class="t-body">الزرار بيميل ناحية الصباع، بحد أقصى 10 بكسل، والشد بيزيد مع المسافة من المركز. تحويل فقط، وطلب إطار واحد لكل حركة، ومفيش أي مستمع أصلاً لما الحركة تكون مقلّلة. حرّك صباعك فوقه.</p>
+      <div class="demo">
+        <div class="cluster">
+          <button class="btn btn-accent magnet-btn" data-motion="magnetic">احجز الموعد</button>
+          <button class="btn btn-secondary magnet-btn" data-motion="magnetic">اتصل</button>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="magnetic.css">301</b> بايت</span>
+          <span>JS <b data-cost="magnetic.js">1,164</b> بايت</span>
+          <span>بيحرك <b>transform</b></span>
+          <span>الخيط <b>main ← rAF واحد</b></span>
+          <span>أقصى إزاحة <b>10px</b></span>
+          <span>قياس <b data-cost="magnetic.ms">0.003</b> مللي/حدث</span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود المغناطيسي">[data-motion="magnetic"] {
+  --mag-x: 0px; --mag-y: 0px;
+  transform: translate3d(var(--mag-x), var(--mag-y), 0);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+/* while tracking: 60ms linear, so it follows instead of lagging */
+[data-motion="magnetic"].is-near { transition: transform 60ms linear; }
+
+el.addEventListener('pointermove', function (e) {
+  var r = el.getBoundingClientRect();
+  var k = range / (Math.max(r.width, r.height) / 2 + range);
+  el.style.setProperty('--mag-x', clamp((e.clientX - r.left - r.width / 2) * k * 2, range));
+});</pre>
+    </article>
+
+    <!-- 6 ------------------------------------------------------------ -->
+    <article class="preset" id="drag">
+      <div class="preset-head">
+        <span class="preset-name">drag</span>
+        <h3 class="t-h3">السحب</h3>
+      </div>
+      <p class="t-body">البطاقة بتمشي مع الصباع أفقياً وترجع لمكانها. المحور الرأسي يفضل للصفحة (<span class="spec">touch-action: pan-y</span>)، فالسحب مابياخدش السكرول أبداً، والصفحة بتتكمل عادي بنفس الصباع. السحب محدود بـ 96 بكسل، والزخم بعد الرفع بيتلاشى في إطارات قليلة.</p>
+      <div class="demo">
+        <div class="card drag-card" data-motion="drag">
+          <div class="card-title">اسحبني</div>
+          <div class="card-text">أفقياً، وسيبني.</div>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="drag.css">435</b> بايت</span>
+          <span>JS <b data-cost="drag.js">2,843</b> بايت</span>
+          <span>بيحرك <b>transform</b></span>
+          <span>الخيط <b>main ← rAF واحد</b></span>
+          <span>بياخد السكرول؟ <b>لأ</b></span>
+          <span>قياس <b data-cost="drag.ms">0.003</b> مللي/حدث</span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود السحب">[data-motion="drag"] {
+  --drag-x: 0px; --drag-y: 0px;
+  transform: translate3d(var(--drag-x), var(--drag-y), 0);
+  transition: transform var(--dur-4) var(--ease-out);
+  touch-action: pan-y;     /* the vertical axis stays the page's */
+  cursor: grab;
+}
+[data-motion="drag"].is-dragging { transition: none; cursor: grabbing; }
+
+el.addEventListener('pointerdown', function (e) {
+  el.setPointerCapture(e.pointerId);
+  startX = e.clientX - x;
+});</pre>
+    </article>
+
+    <!-- 7 ------------------------------------------------------------ -->
+    <article class="preset" id="tilt">
+      <div class="preset-head">
+        <span class="preset-name">tilt</span>
+        <h3 class="t-h3">الميل</h3>
+      </div>
+      <p class="t-body">السطح بيلف ناحية المؤشر كجسم له عمق: 6 درجات أقصى على المحورين، ومحتواه مرفوع 14 بكسل جواه عشان يتقري كمستوى مش كصندوق مِتلوّى. الحركة دي مابتنعكسش في العربي: هي إشارة إضاءة، مش إشارة قراءة.</p>
+      <div class="demo">
+        <div class="card tilt-card" data-motion="tilt">
+          <div class="card-title">بطاقة بعمق</div>
+          <div class="card-text">حرّك صباعك فوقها، أو اسحب عليه.</div>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="tilt.css">442</b> بايت</span>
+          <span>JS <b data-cost="tilt.js">1,114</b> بايت</span>
+          <span>بيحرك <b>transform</b></span>
+          <span>الخيط <b>main ← rAF واحد</b></span>
+          <span>أقصى ميل <b>6deg</b></span>
+          <span>قياس <b data-cost="tilt.ms">0.002</b> مللي/حدث</span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود الميل">[data-motion="tilt"] {
+  --tilt-x: 0deg; --tilt-y: 0deg;
+  transform: perspective(var(--tilt-perspective))
+             rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform var(--dur-4) var(--ease-out);
+}
+[data-motion="tilt"] > * { transform: translateZ(var(--tilt-lift)); }</pre>
+    </article>
+
+    <!-- 8 ------------------------------------------------------------ -->
+    <article class="preset" id="scroll-reveal">
+      <div class="preset-head">
+        <span class="preset-name">scroll-reveal</span>
+        <h3 class="t-h3">الظهور المرتبط بالسكرول</h3>
+      </div>
+      <p class="t-body">الظهور بيتحرك مع موضع السكرول نفسه، بـ <span class="spec">animation-timeline: view()</span>: بيتنفّذ على الـ compositor، فمفيش جافاسكربت في إطار سكرول، ومفيش تقطيع وقت القفلة السريعة. المتصفح اللي مابيدعمهاش بياخد نفس الشكل عن طريق المراقب. الاتنين مابياخدوش السكرول.</p>
+      <div class="demo">
+        <p class="t-micro">سكرول جوّه الصندوق ده — الظهور بيتحرك مع موضع السكرول، لفوق وَلتحت.</p>
+        <div style="max-block-size: 15rem; overflow-y: auto; border-radius: var(--r-md); border: 1px solid var(--line-100); padding: var(--sp-4); background: var(--paper); margin-block-start: var(--sp-3)">
+          <div style="block-size: 8rem"></div>
+          <div class="card" data-motion="scroll-reveal"><div class="card-title">بيبان مع السكرول</div><div class="card-text">لفوق يرجع، ولتحت يبان — مربوط بالموضع مش بالوقت.</div></div>
+          <div style="block-size: 12rem"></div>
+          <div class="card" data-motion="scroll-reveal"><div class="card-title">والتاني كمان</div><div class="card-text">كل واحد بنطاقه الخاص.</div></div>
+          <div style="block-size: 8rem"></div>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="scroll-reveal.css">1,354</b> بايت</span>
+          <span>JS <b>0</b> بايت على كروم</span>
+          <span>بيحرك <b>opacity + transform</b></span>
+          <span>الخيط <b>compositor</b></span>
+          <span>سكرول مخصص؟ <b>لأ</b></span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود الظهور المرتبط بالسكرول">@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion="scroll-reveal"] {
+      animation: reveal-scroll linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 30%;
+    }
+    @keyframes reveal-scroll {
+      from { opacity: 0; transform: translateY(var(--reveal-y)); }
+      to   { opacity: 1; transform: none; }
+    }
+  }
+}</pre>
+    </article>
+
+    <!-- 9 ------------------------------------------------------------ -->
+    <article class="preset" id="page-transition">
+      <div class="preset-head">
+        <span class="preset-name">page-transition</span>
+        <h3 class="t-h3">انتقال الصفحة</h3>
+      </div>
+      <p class="t-body">صفحة بتبقى صفحة تانية: نفس المستند (تبويب، فلتر، خطوة) أو مستند جديد (لينك لصفحة من نفس الموقع). الاتنين بـ View Transitions من المتصفح، والهيدر مسمّى فمابيبانش إنه بيعيد التحميل. اللي مابيدعمهاش بياخد تبديل فوري.</p>
+      <div class="demo">
+        <div id="vt-host">
+          <div class="card" style="view-transition-name: demo-panel">
+            <div class="card-title" id="vt-title">التبويب الأول</div>
+            <div class="card-text" id="vt-text">دوس الزرار وشوف المحتوى بيتحول، والهيدر ثابت.</div>
+          </div>
+        </div>
+        <div class="cluster-tight" style="margin-block-start: var(--sp-3)">
+          <button class="btn btn-secondary btn-sm" data-demo-vt>بدّل المحتوى</button>
+          <a class="btn btn-ghost btn-sm" href="proof.html">انتقال بين صفحتين</a>
+        </div>
+        <div class="costbar" style="margin-block-start: var(--sp-3)">
+          <span>CSS <b data-cost="page-transition.css">456</b> بايت</span>
+          <span>JS <b data-cost="page-transition.js">161</b> بايت</span>
+          <span>بيحرك <b>snapshot</b></span>
+          <span>الخيط <b>compositor</b></span>
+          <span>المدة <b>300ms</b></span>
+          <span>قياس <b data-cost="page-transition.ms">0.004</b> مللي/حدث</span>
+        </div>
+      </div>
+      <pre class="snip" tabindex="0" role="region" aria-label="كود انتقال الصفحة">@view-transition { navigation: auto; }   /* between documents */
+.site-header { view-transition-name: site-header; }   /* stays put */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-4);
+  animation-timing-function: var(--ease-out);
+}
+
+/* same document */
+motionLibrary.vt(function () { swap(); });</pre>
+    </article>
+  </section>
+
+  <!-- ================================================================ RTL -->
+  <section class="section" id="rtl" style="margin-block-start: var(--sp-9)">
+    <div class="section-head">
+      <p class="t-eyebrow">وحدة الاتجاه</p>
+      <h2 class="t-h2">العربي بيتحرك من بداية السطر، ومابيتقلبش</h2>
+      <p class="t-body">
+        المواقع العربية بتعمل واحدة من اتنين: مابتحركش حاجة على محور السطر، فالبطاقة بتدخل من الشمال ورا عين القارئ؛
+        أو بتقلب كل حاجة بـ <span class="spec">scaleX(-1)</span>، فالساعة بتمشي بالعكس، والعلامة الصح بتبقى علامة غلط، والأرقام مابتتقريش.
+        القاعدة هنا مكتوبة مرة واحدة، والثلاث توكنز دول بس اللي بيعرفوا الاتجاه.
+      </p>
+    </div>
+
+    <div class="table-wrap" data-reveal>
+      <table class="table">
+        <caption>التوكنز الثلاثة اللي بيقرأها النظام كله</caption>
+        <thead><tr><th>التوكن</th><th>إنجليزي</th><th>عربي</th><th>بيتحكم في إيه</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="spec">--dir-sign</span></th><td class="num">+1</td><td class="num">-1</td><td>مسافة أي حركة على محور السطر</td></tr>
+          <tr><th scope="row"><span class="spec">--origin-inline</span></th><td class="num spec">0% 50%</td><td class="num spec">100% 50%</td><td>بداية السطر كنقطة أصل التحويل</td></tr>
+          <tr><th scope="row"><span class="spec">--mirror-sign</span></th><td class="num">1</td><td class="num">1 إلا على <span class="spec">.icon-flip</span></td><td>قلب الرمز — ومفيش حاجة تانية بتتقلب</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="t-h3" style="margin-block: var(--sp-7) var(--sp-3)">شغالة بالعربي، والزرار بيقلب الاتجاه</h3>
+    <div class="demo" id="dir-demo" dir="rtl">
+      <div class="demo-stage">
+        <div class="card" data-motion="reveal-inline" id="dir-card">
+          <div class="card-title">البطاقة دي بتدخل من بداية السطر</div>
+          <div class="card-text">في العربي من اليمين، وفي الإنجليزي من الشمال — بنفس السطر في CSS.</div>
+        </div>
+        <div>
+          <p class="t-eyebrow" style="margin-block-end: var(--sp-2)">شريط التقدم بيتملى من بداية السطر</p>
+          <div class="progress" style="max-inline-size: 20rem"><span style="--p:.72"></span></div>
+        </div>
+      </div>
+      <div class="cluster-tight rtl-toggle">
+        <button class="btn btn-secondary btn-sm" data-dir-toggle>اقلب الاتجاه (RTL ↔ LTR)</button>
+        <button class="btn btn-ghost btn-sm" data-replay="dir-card">أعد التشغيل</button>
+        <span class="t-micro" data-dir-state>الاتجاه الآن: عربي</span>
+      </div>
+      <div class="costbar" style="margin-block-start: var(--sp-3)">
+        <span>CSS <b data-cost="reveal-inline.css">387</b> بايت</span>
+        <span>JS <b>0</b> بايت</span>
+        <span>بيحرك <b>opacity + transform</b></span>
+        <span>الخيط <b>compositor</b></span>
+        <span>سطر واحد بيتغير <b class="spec" style="color:inherit">--dir-sign</b></span>
+      </div>
+    </div>
+    <pre class="snip" tabindex="0" role="region" aria-label="كود الدخول على محور السطر">[dir="rtl"] { --dir-sign: -1; }
+
+[data-motion="reveal-inline"] {
+  opacity: 0;
+  transform: translateX(calc(var(--reveal-x) * -1 * var(--dir-sign)));
+  transition: opacity var(--dur-5) var(--ease-out),
+              transform var(--dur-5) var(--ease-out);
+}
+[data-motion="reveal-inline"].is-in { opacity: 1; transform: none; }
+
+/* fills: origin instead of mirroring the bar */
+[dir="rtl"] { --origin-inline: 100% 50%; }
+.progress > span { transform-origin: var(--origin-inline); }</pre>
+
+    <h3 class="t-h3" style="margin-block: var(--sp-8) var(--sp-3)">اللي بيتقلب واللي مستحيل يتقلب</h3>
+    <div class="pair">
+      <div class="demo bad">
+        <div class="tag tag-x">✗ غلط — قلب الشكل</div>
+        <div class="cluster" style="gap: var(--sp-5)">
+          <div>
+            <svg class="clock mirrored" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/>
+              <g class="hand"><line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></g>
+            </svg>
+            <p class="t-micro">الساعة بتمشي بالعكس</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" class="mirrored" style="inline-size:2.5rem;block-size:2.5rem" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>
+            <p class="t-micro">علامة صح مقلوبة</p>
+          </div>
+          <div>
+            <span class="mirrored" style="font-size:1.75rem;font-weight:600;display:inline-block">12:45</span>
+            <p class="t-micro">أرقام مقلوبة</p>
+          </div>
+        </div>
+      </div>
+      <div class="demo good">
+        <div class="tag tag-v">✓ صح — بيتحرك، ومابيتقلبش</div>
+        <div class="cluster" style="gap: var(--sp-5)">
+          <div>
+            <svg class="clock" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/>
+              <g class="hand"><line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></g>
+            </svg>
+            <p class="t-micro">الساعة زي ما هي</p>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" style="inline-size:2.5rem;block-size:2.5rem" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>
+            <p class="t-micro">نفس العلامة، بترسم بـ <span class="spec">stroke-dashoffset</span></p>
+          </div>
+          <div>
+            <span class="num" style="font-size:1.75rem;font-weight:600">12:45</span>
+            <p class="t-micro">الأرقام معزولة LTR</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pair" style="margin-block-start: var(--sp-3)">
+      <div class="demo">
+        <div class="tag" style="color:var(--text-secondary)">الاتجاه في الرمز: بيتقلب</div>
+        <div class="cluster">
+          <span class="t-small">التالي</span>
+          <svg class="icon icon-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span class="t-micro">في العربي بيشاور لليسار — صح، لأنه معناه «التالي» في ترتيب القراءة.</span>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="tag" style="color:var(--text-secondary)">الاتجاه في الرمز: مابيتقلبش</div>
+        <div class="cluster">
+          <span class="t-small">تم الحفظ</span>
+          <svg class="icon icon-noflip" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>
+          <span class="t-micro">علامة الصح مالها اتجاه، فقلبها بيخليها علامة تانية.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-block-start: var(--sp-6)" data-reveal>
+      <table class="table">
+        <caption>البديل لكل قلب — ده الجدول اللي بيتنسخ في أي صفحة</caption>
+        <thead><tr><th>الحالة</th><th>اللي بيتعمل عادةً</th><th>البديل في النظام</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">دخول من الجنب</th><td><span class="spec">scaleX(-1)</span> على الصندوق كله</td><td><span class="spec">translateX(calc(-1 * var(--reveal-x) * var(--dir-sign)))</span></td></tr>
+          <tr><th scope="row">شريط تقدم أو ملء</th><td>قلب الشريط</td><td><span class="spec">transform-origin: var(--origin-inline)</span></td></tr>
+          <tr><th scope="row">سهم أو شيفرون</th><td>قلب الزرار كله</td><td><span class="spec">.icon-flip</span> على الرمز لوحده</td></tr>
+          <tr><th scope="row">درج أو توست</th><td>قلب الحاوية</td><td><span class="spec">inset-inline-end</span> — منطقي أصلاً</td></tr>
+          <tr><th scope="row">ساعة أو عقارب</th><td>قلب الوجه</td><td><span class="spec">rotate()</span> على العقرب — مالوش اتجاه</td></tr>
+          <tr><th scope="row">رسم علامة صح</th><td>قلب المسار</td><td><span class="spec">stroke-dashoffset</span> — مالوش اتجاه</td></tr>
+          <tr><th scope="row">رقم أو إحصائية</th><td>قلب الرقم</td><td><span class="spec">.num</span> — عزل LTR بلا قلب</td></tr>
+          <tr><th scope="row">ريل أو كاروسيل</th><td><span class="spec">row-reverse</span> والترتيب بيتقلب</td><td>ترتيب زي ما هو، ونقطة الالتصاق منطقية</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert" style="margin-block-start: var(--sp-6)">
+      <div>
+        <div class="alert-title">فحص القلوب — شغّله على أي صفحة من مواقعك</div>
+        <div style="margin-block-start: var(--sp-2)">
+          فحص بيقرأ التحويل المحسوب لكل عنصر ويحسب محدده: <span class="spec">scaleX(-1)</span> محدده سالب، والدوران 180 درجة محدده موجب. أي قلب مش <span class="spec">.icon-flip</span> بيتبلّغ عنه.
+        </div>
+        <div class="cluster-tight" style="margin-block-start: var(--sp-3)">
+          <button class="btn btn-secondary btn-sm" data-mirror-audit>افحص الصفحة دي</button>
+          <span class="t-small measure" data-mirror-result>لسه ماشغّلش</span>
+        </div>
+        <pre class="snip" tabindex="0" role="region" aria-label="كود فحص القلوب" style="margin-block-start: var(--sp-3)">motionLibrary.mirrorAudit();   // -> [العناصر المقلوبة الغلط]
+// أو من الكونسول على أي موقع:
+//   [...document.querySelectorAll('*')]  .map(el => getComputedStyle(el).transform)</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TOTAL COST -->
+  <section class="section" id="cost" style="margin-block-start: var(--sp-8)">
+    <div class="section-head">
+      <p class="t-eyebrow">التكلفة</p>
+      <h2 class="t-h2">اللي بيتحمّل على الصفحة</h2>
+      <p class="t-body">الطبقة كلها بتتحمّل مرة واحدة في <span class="spec">system/bundle.css</span>. الأرقام دي مقروءة من الملفات نفسها، مش مكتوبة بالإيد.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>الملف</th><th class="num">الحجم</th><th class="num">بعد gzip</th><th>الطلب</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="spec">motion.css</span></th><td class="num" data-size="motion.css">2.7 KB</td><td class="num" data-gzip="motion.css">1.3 KB</td><td>داخل الحزمة</td></tr>
+          <tr><th scope="row"><span class="spec">motion-presets.css</span></th><td class="num" data-size="motion-presets.css">14.4 KB</td><td class="num" data-gzip="motion-presets.css">3.9 KB</td><td>داخل الحزمة</td></tr>
+          <tr><th scope="row"><span class="spec">motion-rtl.css</span></th><td class="num" data-size="motion-rtl.css">7.1 KB</td><td class="num" data-gzip="motion-rtl.css">2.4 KB</td><td>داخل الحزمة</td></tr>
+          <tr><th scope="row"><span class="spec">motion.js</span></th><td class="num" data-size="motion.js">2.1 KB</td><td class="num" data-gzip="motion.js">1.0 KB</td><td>سكربت واحد مؤجل</td></tr>
+          <tr><th scope="row"><span class="spec">motion-presets.js</span></th><td class="num" data-size="motion-presets.js">9.8 KB</td><td class="num" data-gzip="motion-presets.js">3.2 KB</td><td>سكربت واحد مؤجل</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose" style="margin-block-start: var(--sp-5)">
+      <p>
+        مفيش مكتبة حركة: GSAP وFramer وLenis كل واحدة فيهم أكبر من الطبقة دي كلها.
+        الحركات اللي محتاجة سكربت هي التلاتة بس اللي بتقرأ المؤشر، والباقي CSS خالص.
+      </p>
+    </div>
+  </section>
+
+  <!-- =============================================================== STATES -->
+  <section class="section" id="states" style="margin-block-start: var(--sp-8)">
+    <div class="section-head">
+      <p class="t-eyebrow">الحالتين اللي المكتبة لازم تعدي منهم</p>
+      <h2 class="t-h2">حركة مقلّلة، وبلا جافاسكربت</h2>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">حركة مقلّلة</div>
+        <div class="card-text">المدد كلها بتصير 1 مللي، المسافات صفر، والحركات اللي بتقرأ المؤشر بتتقفل من التوكن نفسه. مفيش عنصر بيفضل مخفي.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">بلا جافاسكربت</div>
+        <div class="card-text">النظام بيجاوب <span class="spec">@media (scripting: none)</span> بنفسه: كل اللي بيبدأ مخفي بيبان. الصفحة دي نفسها بتشتغل كده.</div>
+      </div>
+    </div>
+    <div class="demo" style="margin-block-start: var(--sp-4)">
+      <div class="between">
+        <span class="t-small">قياس على الصفحة دي الآن</span>
+        <button class="btn btn-secondary btn-sm" data-state-audit>افحص الحالة الحالية</button>
+      </div>
+      <div class="costbar" style="margin-block-start: var(--sp-3)">
+        <span>عناصر دخول <b data-count="arrive">—</b></span>
+        <span>مخفية بعد الفحص <b data-count="hidden">—</b></span>
+        <span>قلوب غلط <b data-count="mirror">—</b></span>
+        <span>الحركة المقلّلة <b data-count="reduced">—</b></span>
+      </div>
+      <p class="t-micro" style="margin-block-start: var(--sp-3)">
+        الفحص بيشغّل نفس الشروط اللي بيشغّلها النظام: تفضيل الحركة المقلّلة، والشفافية المحسوبة، ومحدد التحويل.
+      </p>
+    </div>
+  </section>
+
+  <div class="cta-band" data-reveal style="margin-block-start: var(--sp-8)">
+    <div>
+      <h2 class="t-h2">كل مكوّن، بكل حالاته</h2>
+      <p>المعرض الكامل: أزرار وحقول وبطاقات وجداول، سبع حالات لكل واحد، ومفحوصة على 390.</p>
+    </div>
+    <a class="btn" style="--btn-bg:#fff;--btn-fg:#0F0F0F" href="kitchen.html">افتح المعرض</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <span>نظام التصميم — مكتبة الحركة</span>
+    <span>الخطوط: SIL OFL 1.1 · الكود: MIT</span>
+  </div>
+</footer>
+
+<script>
+/* Page demos only. Nothing here is part of the library. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function replay(ids) {
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('is-in');
+      void el.offsetWidth;
+      requestAnimationFrame(function () { el.classList.add('is-in'); });
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-replay],[data-demo-leave],[data-dir-toggle],[data-demo-vt],[data-mirror-audit],[data-state-audit]') : null;
+    if (!t) return;
+
+    if (t.hasAttribute('data-replay')) {
+      replay(t.getAttribute('data-replay').split(','));
+    }
+
+    if (t.hasAttribute('data-demo-leave')) {
+      var item = document.getElementById(t.getAttribute('data-demo-leave'));
+      if (!item) return;
+      var out = item.classList.contains('is-out');
+      if (out) {
+        item.classList.remove('is-out');
+      } else {
+        item.classList.add('is-out');
+        setTimeout(function () {
+          item.classList.remove('is-out');
+          item.style.opacity = '0';
+          requestAnimationFrame(function () { item.style.opacity = ''; });
+        }, 1400);
+      }
+    }
+
+    if (t.hasAttribute('data-dir-toggle')) {
+      var host = document.getElementById('dir-demo');
+      var rtl = host.getAttribute('dir') === 'rtl';
+      host.setAttribute('dir', rtl ? 'ltr' : 'rtl');
+      var state = document.querySelector('[data-dir-state]');
+      if (state) state.textContent = 'الاتجاه الآن: ' + (rtl ? 'إنجليزي' : 'عربي');
+      replay(['dir-card']);
+    }
+
+    if (t.hasAttribute('data-demo-vt')) {
+      var n = (window.__vtN = (window.__vtN || 1) + 1);
+      var swap = function () {
+        document.getElementById('vt-title').textContent = n % 2 ? 'التبويب الأول' : 'التبويب التاني';
+        document.getElementById('vt-text').textContent = n % 2
+          ? 'دوس الزرار وشوف المحتوى بيتحول، والهيدر ثابت.'
+          : 'اتغيّر بمحاكاة View Transition، والهيدر مامشيش.';
+      };
+      if (window.motionLibrary) window.motionLibrary.vt(swap); else swap();
+    }
+
+    if (t.hasAttribute('data-mirror-audit') && window.motionLibrary) {
+      var bad = window.motionLibrary.mirrorAudit();
+      var out = document.querySelector('[data-mirror-result]');
+      out.textContent = bad.length === 0
+        ? '0 عنصر مقلوب غلط في الصفحة كلها'
+        : bad.length + ' عنصر مقلوب غلط';
+      document.querySelector('[data-count="mirror"]').textContent = bad.length;
+    }
+
+    if (t.hasAttribute('data-state-audit')) {
+      var arrive = document.querySelectorAll('[data-motion="reveal"],[data-motion="stagger-line"] > *,[data-motion="stagger-card"] > *,[data-motion="reveal-inline"],[data-motion="scroll-reveal"]');
+      var hidden = 0;
+      for (var i = 0; i < arrive.length; i++) {
+        var cs = getComputedStyle(arrive[i]);
+        if (parseFloat(cs.opacity) < 0.05) {
+          var r = arrive[i].getBoundingClientRect();
+          if (r.top < innerHeight && r.bottom > 0) hidden++;
+        }
+      }
+      var bad2 = window.motionLibrary ? window.motionLibrary.mirrorAudit() : [];
+      document.querySelector('[data-count="arrive"]').textContent = arrive.length;
+      document.querySelector('[data-count="hidden"]').textContent = hidden;
+      document.querySelector('[data-count="mirror"]').textContent = bad2.length;
+      document.querySelector('[data-count="reduced"]').textContent = (reduce && reduce.matches) ? 'مفعّلة' : 'مقفولة';
+    }
+  });
+})();
+</script>
+</body>
+</html>

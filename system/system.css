@@ -10,5 +10,7 @@
 @import url("feedback.css");
 @import url("compositions.css");
 @import url("motion.css");
+@import url("motion-presets.css");
+@import url("motion-rtl.css");
 @import url("a11y.css");
 @import url("print.css") print;

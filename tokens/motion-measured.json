@@ -1,0 +1,6 @@
+{
+  "magnetic": { "ms": 0.003, "frames": 60 },
+  "tilt": { "ms": 0.002, "frames": 60 },
+  "drag": { "ms": 0.003, "frames": 60 },
+  "page-transition": { "ms": 0.004, "frames": 60 }
+}

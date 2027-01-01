@@ -26,6 +26,8 @@ const layers = [
   'system/feedback.css',
   'system/compositions.css',
   'system/motion.css',
+  'system/motion-presets.css',
+  'system/motion-rtl.css',
   'system/a11y.css'
 ];
 
