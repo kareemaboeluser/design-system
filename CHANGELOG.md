@@ -1,0 +1,67 @@
+# Changelog
+
+The rule for reading this repo: **`main` is the working branch.** It is where
+work in progress lives, including the hour an agent is mid-change. A page that
+needs a stable surface points at a tag, not at `main`, and not at the files
+themselves.
+
+```html
+<!-- moving target, fine for the demo pages here -->
+<link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/system/system.css">
+
+<!-- pinned, for a client site -->
+<link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/v0.2.0/system/system.css">
+```
+
+A tag is cut only when the three checks pass: axe at 0 violations across every
+page at 390 and 1280 in light, dark and high contrast; every focusable element
+carries a visible ring measured by Tab; nothing is left invisible with
+scripting off or with motion reduced.
+
+## 0.2.0 — 1 January 2027
+
+**Added**
+
+- Dark theme as tokens: `data-theme="dark"` or `"auto"`, 34 custom properties,
+  the ink ramp solved to the light theme's contrast ratios. Opt-in, so no
+  existing page changed.
+- High-contrast theme: `data-contrast="high"`, plus forced-colors rules.
+- `system/forms.css`: validation wired to `aria-invalid`/`aria-describedby`, an
+  error summary that takes focus, stepper, multi-step form, file upload, date
+  field, pagination, choice cards, switch.
+- `system/feedback.css`: toast region, native `<dialog>` modal, banner, spinner.
+- `system/a11y.css`: focus tokens, skip links, forced colours, reduced-motion
+  backstop, target size, screen-reader-only alias.
+- `system/print.css`, loaded with `media="print"`.
+- `templates/email.html`: RTL transactional email, table layout, inline styles.
+- Compositions: app scaffold, order tray, dense data table, result card.
+- `audit.html`: the measured record, published.
+
+**Changed**
+
+- Fonts: self-hosted IBM Plex Sans Arabic 400/500/600/700, subset with
+  pyftsubset, metric-matched local fallback. The Google Fonts `@import` and the
+  Inter import are gone. Measured on the clinic page at 390 over throttled 3G:
+  10 font requests / 243 KB → 4 / 149 KB; page 348 KB → 276 KB; load
+  2073 ms → 1779 ms.
+- Reveal timing and easing from the phase-5 motion corpus (400 ms reveal,
+  `.23,1,.32,1` entrance, `data-press`, wide stagger).
+- `--fw-normal` becomes 500 inside the dark theme: measured, the same Arabic
+  text renders 21.8% less ink light-on-dark at 16px, and weight 500 restores it
+  to within 0.5%.
+
+**Fixed**
+
+- `.nav-toggle` stayed visible on desktop: the base rule sat after the desktop
+  media block, and a media query adds no specificity.
+- The focus ring was invisible on inverted surfaces (2.35:1). Inverted surfaces
+  now declare their own ring; 180 focusable elements measured at ≥3:1.
+- `[data-reveal]` left the page empty with scripting off. The system now answers
+  `@media (scripting: none)`, and every page carries the `<noscript>` line for
+  older engines.
+- `[hidden]` lost to `display: flex` on every flex component.
+- Flex and grid children defaulted to `min-inline-size: auto` and could push the
+  document to 1800px on a 390px screen.
+- Alert tints mixed against `white` and produced bright boxes in the dark theme.
+- Wide tables scrolled by touch but not by keyboard; only the wrappers that
+  actually overflow are now focusable regions.

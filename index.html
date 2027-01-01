@@ -34,6 +34,9 @@
       <a href="#patterns">التركيبات</a>
       <a href="#timing">الوقت</a>
       <a href="kitchen.html">المكوّنات</a>
+      <a href="#dark">الداكن</a>
+      <a href="#a11y">الوصولية</a>
+      <a href="#perf">الأداء</a>
       <a href="audit.html">القياس</a>
     </nav>
     <button class="nav-toggle" data-drawer-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="القائمة">
@@ -155,6 +158,26 @@
     </div>
   </section>
 
+  <section class="section" id="dark">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">الوضع الداكن</p>
+        <h2 class="t-h2">توكنز، لا ألوان مقلوبة</h2>
+        <p class="t-body">الوضع الداكن ليس عكس السلم. السلم الداكن حُلّ بحيث يحمل كل درجة نفس نسبة تباين نظيرتها، والسطح يرتفع بدرجة مع كل مستوى ارتفاع، والظل يزداد عتامة مع خط شعري فاتح على الحافة العليا — لأن «أفتح قليلاً» لا يُقرأ كعمق على خلفية داكنة.</p>
+      </div>
+      <div class="cluster" data-reveal>
+        <button class="btn btn-accent" data-theme-toggle aria-pressed="false">بدّل الوضع</button>
+        <button class="btn btn-secondary" data-contrast-toggle aria-pressed="false">تباين عالٍ</button>
+        <span class="t-small">الاختيار يُحفظ في المتصفح، والنظام يبقى الخيار الافتراضي لكل موقع.</span>
+      </div>
+      <div class="prose" style="margin-block-start: var(--sp-6)">
+        <p><strong>تفعيله في موقع:</strong> <span class="spec">&lt;html data-theme="dark"&gt;</span> لوضع ثابت، أو <span class="spec">data-theme="auto"</span> ليتبع تفضيل النظام. بلا أي منهما لا يتغيّر شيء، ولهذا لم تُكسر الصفحتان المنشورتان.</p>
+        <p><strong>التكلفة:</strong> 34 متغيراً جديداً، وأهمها ليس لوناً: <span class="spec">--fw-normal: 500</span>. القياس يقول إن النص العربي نفسه يُرسم أخف على خلفية داكنة بنسبة 21.8% عند 16 بكسل، فرفع الوزن درجة يعيد التكافؤ البصري. التفصيل في <a href="audit.html">صفحة القياس</a>.</p>
+        <p><strong>ما لم يعمل من أول مرة:</strong> اختصارات المعنى (<span class="spec">--text</span>، <span class="spec">--bg</span>، <span class="spec">--border</span>) تُحسب حيث تُعرَّف، فتعريفها مرة واحدة على <span class="spec">:root</span> يجعلها تحتفظ بقيمة الوضع الفاتح داخل أي نطاق داكن. الاختصارات الآن مُعاد تعريفها في كل نطاق ثيم، وهذا ما كشفه فحص التباين لا العين.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="motion">
     <div class="container">
       <div class="section-head">
@@ -169,6 +192,53 @@
       </div>
       <div class="prose" style="margin-block-start: var(--sp-6)">
         <p><strong>ما لا يتحرك:</strong> المتن، والعناوين، والأسعار، وصفوف الجداول، والصور عند التحميل، وروابط التنقل، وكل ما هو مرئي عند فتح الصفحة. هذه هي الأشياء التي تجعل الموقع يبدو رخيصاً حين تتحرك.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="a11y">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">الوصولية</p>
+        <h2 class="t-h2">ما بعد التباين</h2>
+        <p class="t-body">التباين أسهل ما يُقاس. الباقي هو ما يجعل الصفحة قابلة للاستخدام فعلاً: حلقة تركيز مرئية على كل شيء، رابط تخطٍّ، معالم وأرقام عناوين صحيحة، تسميات ووصف موصولان بالحقول، احترام تقليل الحركة، ووضع تباين عالٍ.</p>
+      </div>
+      <div class="grid grid-3" data-reveal-stagger>
+        <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">مخالفة axe في 15 تشغيلاً</span></div></div>
+        <div class="card"><div class="stat"><span class="stat-value">343</span><span class="stat-label">عنصراً استقبل التركيز بـ Tab، كلها بحلقة</span></div></div>
+        <div class="card"><div class="stat"><span class="stat-value">180</span><span class="stat-label">عنصراً قيس تباين حلقته على سطحه</span></div></div>
+      </div>
+      <div class="prose" style="margin-block-start: var(--sp-6)">
+        <p>الحلقة تُرسم خارج صندوق الحدود بإزاحة 2 بكسل: معظم الحروف العربية تنزل تحت السطر، وحلقة ملتصقة تقطعها. ولأنها تُرسم خارجاً، فالسطح الذي تُقاس عليه هو خلفية الأب لا خلفية العنصر — وهذا الفرق أنتج 22 «فشلاً» وهمياً في أول قياس.</p>
+        <p>على الأشرطة الداكنة (<span class="spec">.section-dark</span> و<span class="spec">.cta-band</span> و<span class="spec">.bleed</span>) يأخذ الشريط حلقته الخاصة، لأن لون المميز على خلفية حبرية نسبته 2.35:1 فقط. وفي وضع الألوان القسرية في ويندوز يستبدل المتصفح الحلقة بـ <span class="spec">Highlight</span>.</p>
+        <p>ولمن أوقف الحركة: كل عنصر ظهور يصبح مرئياً فوراً، والفحص يعدّ العناصر المتحركة والشفافة بعد تفعيل التفضيل — النتيجة صفر في الاثنين. ولبلا جافاسكربت يستجيب النظام لـ <span class="spec">@media (scripting: none)</span> بنفسه، ولهذا لا تحتاج الصفحة إلى إصلاح خاص.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="perf">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">الأداء</p>
+        <h2 class="t-h2">الخط العربي على شبكة بطيئة</h2>
+        <p class="t-body">أربع عائلات خطوط عبر <span class="spec">@import</span> من طرف ثالث كلّفت الصفحة المنشورة 11 طلباً و257 كيلوبايت. الآن عائلة واحدة مستضافة في المستودع: أربعة أوزان، 149 كيلوبايت إذا استُخدمت كلها، وطلب واحد في المسار الحرج.</p>
+      </div>
+      <div class="table-wrap" data-reveal>
+        <table class="table">
+          <caption>قياس على 390، شبكة 3G مقيَّدة، معالج أبطأ 4 مرات، كاش معطّل</caption>
+          <thead><tr><th>الصفحة</th><th class="num">طلبات الخطوط</th><th class="num">حجم الخطوط</th><th class="num">زمن التحميل</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">asmaa — قبل</th><td class="num">10</td><td class="num">243 ك.ب</td><td class="num">2073 مللي</td></tr>
+            <tr><th scope="row">asmaa — بعد</th><td class="num">4</td><td class="num">149 ك.ب</td><td class="num">1779 مللي</td></tr>
+            <tr><th scope="row">elhamd — قبل</th><td class="num">11</td><td class="num">257 ك.ب</td><td class="num">7058 مللي</td></tr>
+            <tr><th scope="row">elhamd — بعد</th><td class="num">4</td><td class="num">149 ك.ب</td><td class="num">6642 مللي</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose" style="margin-block-start: var(--sp-6)">
+        <p><strong>الميزانية المعلنة لكل صفحة:</strong> 300 كيلوبايت للنقل الكامل على الجوال، منها 150 كيلوبايت خطوط كحد أقصى، و6 طلبات في المسار الحرج، وأكبر عنصر مرئي تحت 2.5 ثانية على 3G. الصفحة التي تتجاوزها تُبرَّر أو تُخفَّض.</p>
+        <p><strong>الخط:</strong> IBM Plex Sans Arabic، أربعة أوزان، مقطوعة بـ <span class="spec">pyftsubset</span> ومختبَرة بصرياً مقابل الخط الكامل (اختلف 0.478% من البكسل، كله في حرفين من صيغ العرض التي أسقطها القطع). أرقامه اللاتينية جدولية أصلاً (600/1000 من الوحدة)، ولهذا لم تعد Inter تُحمَّل: 47 كيلوبايت لأرقام هذه العائلة ترسمها صحيحة.</p>
+        <p><strong>الخط البديل:</strong> وجه محلي بمقاس معدَّل 97.3%، لأن البديل النظامي يقيس 359.1 بكسل مقابل 349.5 للخط الأساسي على نفس الفقرة — فتبديل الخط لا يحرّك نقاط الالتفاف.</p>
       </div>
     </div>
   </section>
@@ -190,6 +260,12 @@
         <div class="card card-flat"><div class="card-title">زر باللون المميز</div><div class="card-text">btn-accent، لأن الزر الافتراضي حِبري.</div></div>
         <div class="card card-flat"><div class="card-title">جدول برأس صف</div><div class="card-text">th[scope=row] بلا تظليل وبلا منع التفاف، لجدول مواعيد.</div></div>
         <div class="card card-flat"><div class="card-title">نسبة صورة للبطاقة</div><div class="card-text">4/3 للأطباق، 3/4 للبورتريه، مع نقطة تركيز للقص.</div></div>
+        <div class="card card-flat"><div class="card-title">هيكل صفحة عمل</div><div class="card-text">.app: شريط، قائمة جانبية على 1024، منطقة عمل، ودرج ملخّص. أُضيف بعد أن احتاجته الصفحة الثالثة واخترعته بنفسها.</div></div>
+        <div class="card card-flat"><div class="card-title">درج الطلب</div><div class="card-text">بنود ومجموع وإجراء واحد، ويحجز مساحته في نهاية القائمة فلا يغطي آخر سطر على الجوال.</div></div>
+        <div class="card card-flat"><div class="card-title">جدول كثيف</div><div class="card-text">رأس ثابت، صفوف مجموعات، تخطيط متبادل، عمود اختيار، وشكل مكدّس على 640.</div></div>
+        <div class="card card-flat"><div class="card-title">بطاقة نتيجة</div><div class="card-text">رقم مرجعي معزول، وما سيحدث بعد ذلك، ومخرج واحد.</div></div>
+        <div class="card card-flat"><div class="card-title">نموذج متعدد الخطوات</div><div class="card-text">خطوات، تحقق لكل خطوة، وملخص أخطاء يستقبل التركيز.</div></div>
+        <div class="card card-flat"><div class="card-title">إشعار ونافذة</div><div class="card-text">منطقة role=status موجودة مسبقاً، ونافذة على &lt;dialog&gt;.</div></div>
       </div>
       <div class="prose" style="margin-block-start: var(--sp-6)">
         <p><strong>ملاحظة للفحص:</strong> عناصر <span class="spec">data-reveal</span> تكون شفافة حتى تدخل الشاشة، فلقطة الشاشة الكاملة بدون تمرير تُظهر الصفحة ناقصة. أضف <span class="spec">?static=1</span> إلى الرابط فتُظهر كل شيء فوراً — هذا للفحص والطباعة فقط.</p>
@@ -223,6 +299,9 @@
 &lt;link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/system/system.css"&gt;
 &lt;script src="https://kareemaboeluser.github.io/design-system/system/motion.js" defer&gt;&lt;/script&gt;</pre>
         <p>التوكنز وحدها في <span class="spec">tokens/tokens.css</span>، والنسخة المقروءة آلياً في <span class="spec">tokens/tokens.json</span>. لتغيير هوية عميل: ثلاثة متغيرات فقط.</p>
+        <p><strong>سطر ثالث في كل صفحة، لا يُنسى:</strong> إذا كانت الصفحة تستخدم <span class="spec">data-reveal</span> فضع هذا في الـ head. النظام يعالج الحالة بنفسه عبر <span class="spec">@media (scripting: none)</span>، وهذا السطر يغطي المتصفحات الأقدم من دعمها:</p>
+        <pre class="card card-flat spec" tabindex="0" role="region" aria-label="سطر بديل لتعطيل جافاسكربت" style="direction:ltr;text-align:left;overflow-x:auto;white-space:pre">&lt;noscript&gt;&lt;style&gt;[data-reveal],[data-reveal-stagger]&gt;*{opacity:1!important;transform:none!important}&lt;/style&gt;&lt;/noscript&gt;</pre>
+        <p><strong>الإصدارات:</strong> <span class="spec">main</span> هو فرع العمل، والوسم <span class="spec">v0.2.0</span> هو الحالة المستقرة المنشورة، وملف <span class="spec">CHANGELOG.md</span> يسرد ما تغيّر في كل إصدار. أي صفحة عميل تشير إلى رابط النشر لا إلى الملفات الخام، وحين تحتاج تثبيتاً تشير إلى الوسم: <span class="spec">…/design-system/v0.2.0/system/system.css</span>.</p>
       </div>
     </div>
   </section>
