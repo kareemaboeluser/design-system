@@ -1,0 +1,216 @@
+/* ==========================================================================
+   feedback.css — toasts, modals, banners, spinners
+   Everything here is token-driven, so it inherits the dark theme and the
+   high-contrast theme without a single extra rule.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ TOAST
+   <div class="toast-region" id="toasts" role="status" aria-live="polite"
+        aria-relevant="additions text"></div>
+
+   The region is created once and lives in the DOM. A message is appended into
+   it, not into the document body, because a live region only announces what
+   arrives inside a region that already existed. `role="status"` implies
+   aria-live="polite"; the explicit attribute keeps older readers honest.
+
+   ui.js: window.InstinctUI.toast('تم الحفظ', { tone: 'success', action: {...} })
+   Escape dismisses the focused toast; hovering or focusing the region pauses
+   every timer, because a toast that vanishes while being read is worse than
+   one that stays too long. */
+.toast-region {
+  position: fixed;
+  inset-block-end: var(--sp-5);
+  inset-inline-start: var(--sp-5);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-inline-size: min(24rem, calc(100vw - 2 * var(--sp-4)));
+  pointer-events: none;
+}
+/* Phone: full width above the safe area, and above a sticky action bar if the
+   page has one. */
+@media (max-width: 480px) {
+  .toast-region {
+    inset-inline: var(--sp-4);
+    inset-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+    max-inline-size: none;
+  }
+  body.has-action-bar .toast-region { inset-block-end: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: var(--e-3);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  animation: toast-in var(--dur-4) var(--ease-out) both;
+}
+.toast[data-leaving="true"] { animation: toast-out var(--dur-3) var(--ease-exit) both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(4px); }
+}
+.toast-icon { flex: none; margin-block-start: 0.1em; }
+.toast-body { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.toast-title { font-weight: var(--fw-semi); }
+.toast-text { color: var(--text-secondary); }
+.toast-action {
+  align-self: flex-start;
+  background: none; border: 0; padding: 0;
+  color: var(--accent-hover);
+  font: inherit; font-weight: var(--fw-semi);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.toast-close {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  inline-size: 1.75rem; block-size: 1.75rem; flex: none;
+  display: grid; place-items: center;
+  margin-inline-start: auto; margin-block-start: -0.25rem; margin-inline-end: -0.35rem;
+  border-radius: var(--r-xs);
+  color: var(--text-muted);
+}
+.toast-close:hover { background: var(--bg-sunken); color: var(--text); }
+.toast-success { border-inline-start: 3px solid var(--success); }
+.toast-success .toast-icon { color: var(--success); }
+.toast-error { border-inline-start: 3px solid var(--danger); }
+.toast-error .toast-icon { color: var(--danger); }
+.toast-info { border-inline-start: 3px solid var(--accent); }
+.toast-info .toast-icon { color: var(--accent); }
+/* Timer bar: the only part of a toast that moves, and it stops with the timer. */
+.toast-timer { position: absolute; inset-block-end: 0; inset-inline: 0; block-size: 2px; background: var(--border); overflow: hidden; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.toast { position: relative; overflow: hidden; }
+.toast-timer > span { display: block; block-size: 100%; background: var(--accent); transform-origin: right center; animation: toast-timer linear both; }
+[dir="ltr"] .toast-timer > span { transform-origin: left center; }
+@keyframes toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-region:hover .toast-timer > span,
+.toast-region:focus-within .toast-timer > span { animation-play-state: paused; }
+
+/* ------------------------------------------------------------------ MODAL
+   Built on <dialog>, so Escape, the focus trap, the inert background and the
+   top layer are the platform's, not a script's. ui.js only adds the open call
+   and the scroll lock. */
+dialog.modal {
+  border: 0;
+  padding: 0;
+  margin: auto;
+  inline-size: min(32rem, calc(100vw - 2 * var(--sp-4)));
+  max-block-size: min(90vh, 44rem);
+  border-radius: var(--r-xl);
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: var(--e-4);
+  overflow: hidden;
+}
+dialog.modal::backdrop {
+  background: color-mix(in oklab, #000 62%, transparent);
+  backdrop-filter: blur(2px);
+}
+dialog.modal[open] { animation: modal-in var(--dur-4) var(--ease-out) both; }
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.modal-inner { display: flex; flex-direction: column; max-block-size: inherit; }
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+}
+.modal-title { font-size: var(--fs-4); font-weight: var(--fw-bold); line-height: 1.35; margin: 0; }
+.modal-desc { font-size: var(--fs-1); color: var(--text-secondary); margin-block-start: var(--sp-1); }
+.modal-close {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  inline-size: 2.25rem; block-size: 2.25rem; flex: none;
+  display: grid; place-items: center;
+  margin-inline-start: auto;
+  border-radius: var(--r-xs);
+  color: var(--text-muted);
+}
+.modal-close:hover { background: var(--bg-sunken); color: var(--text); }
+.modal-body { padding: 0 var(--sp-5) var(--sp-4); overflow-y: auto; }
+.modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
+  border-block-start: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+/* Phone: a bottom sheet. Same dialog, different entrance — it comes up from the
+   inline-agnostic bottom edge, so it needs no RTL variant. */
+@media (max-width: 640px) {
+  dialog.modal { inline-size: 100vw; max-inline-size: 100vw; margin: 0; margin-block-start: auto; border-end-start-radius: 0; border-end-end-radius: 0; border-start-start-radius: var(--r-xl); border-start-end-radius: var(--r-xl); }
+  dialog.modal[open] { animation: sheet-in var(--dur-4) var(--ease-out) both; }
+  .modal-foot { padding-block-end: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
+  .modal-foot .btn { flex: 1 1 auto; }
+}
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+
+/* ----------------------------------------------------------------- BANNER
+   A page-level notice that stays until dismissed. Not a toast: toasts are for
+   the result of an action, banners are for a condition of the page. */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-subtle);
+  border-block-end: 1px solid var(--border);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+}
+.banner-accent { background: var(--accent-soft); border-block-end-color: color-mix(in oklab, var(--accent) 35%, transparent); color: var(--accent-hover); }
+.banner-danger { background: var(--danger-soft); border-block-end-color: color-mix(in oklab, var(--danger) 35%, transparent); color: var(--danger); }
+.banner .banner-body { flex: 1 1 auto; }
+.banner-close { appearance: none; background: none; border: 0; cursor: pointer; color: inherit; opacity: .7; inline-size: 1.75rem; block-size: 1.75rem; display: grid; place-items: center; border-radius: var(--r-xs); }
+.banner-close:hover { opacity: 1; background: color-mix(in oklab, currentColor 12%, transparent); }
+
+/* --------------------------------------------------------------- SPINNER */
+.spinner {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex: none;
+  border-radius: var(--r-full);
+  border: 2px solid color-mix(in oklab, currentColor 25%, transparent);
+  border-block-start-color: currentColor;
+  animation: spin var(--dur-7) linear infinite;
+}
+.spinner-sm { inline-size: 0.9rem; block-size: 0.9rem; border-width: 1.5px; }
+.loading-row { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-1); color: var(--text-secondary); }
+
+/* --------------------------------------------------------- INLINE NOTICE */
+.note {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: var(--fs-1);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.note .icon { flex: none; color: var(--text-muted); }
+
+/* Reduced motion: the state changes, the movement does not. */
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast[data-leaving="true"], dialog.modal[open] { animation: none; }
+  .toast-timer > span { animation: none; transform: scaleX(0); }
+  .spinner { animation-duration: 3s; }
+}

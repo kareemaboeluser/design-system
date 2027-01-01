@@ -52,3 +52,112 @@
   [data-reveal], [data-reveal-stagger] > * { opacity: 1 !important; transform: none !important; transition: none !important; }
   .skeleton { animation: none; }
 }
+
+/* ==========================================================================
+   DIRECTION-AWARE MOTION
+   A reveal that travels along the inline axis has to travel the other way in
+   Arabic, or it enters from the side the eye has already left. --dir-sign is
+   the only thing that changes: +1 in LTR, -1 in RTL.
+   ========================================================================== */
+:root { --dir-sign: 1; }
+[dir="rtl"] { --dir-sign: -1; }
+
+/* Reveal from the inline start (the side the line begins on). */
+[data-reveal="inline"] {
+  opacity: 0;
+  transform: translateX(calc(var(--reveal-y) * -1 * var(--dir-sign)));
+  transition: opacity var(--dur-5) var(--ease-out), transform var(--dur-5) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="inline"].is-in { opacity: 1; transform: none; }
+
+/* Reveal from the block start: the same in both directions. */
+[data-reveal="block"] { opacity: 0; transform: translateY(var(--reveal-y)); transition: opacity var(--dur-5) var(--ease-out), transform var(--dur-5) var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
+[data-reveal="block"].is-in { opacity: 1; transform: none; }
+
+/* Scale-in for a figure or a chart that arrives as an object, not as text. */
+[data-reveal="scale"] { opacity: 0; transform: scale(.97); transition: opacity var(--dur-6) var(--ease-out), transform var(--dur-6) var(--ease-out); }
+[data-reveal="scale"].is-in { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   SCROLL-LINKED REVEALS WITHOUT A LIBRARY
+   CSS scroll-driven animations run on the compositor thread: they do not run
+   JavaScript on every scroll frame, so they cannot stutter when the phone's
+   momentum flings the page, and they cost nothing while the finger is down.
+   Where the browser has no animation-timeline, motion.js's observer does the
+   same job with a class. Neither one intercepts the scroll: no preventDefault,
+   no scroll hijacking, no custom easing of the page itself.
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal-scroll] {
+      animation: reveal-scroll linear both;
+      animation-timeline: view();
+      /* Start when the element's top enters the last 90% of the viewport and
+         finish before it reaches the middle: the reveal is over before the
+         reader is looking straight at it. */
+      animation-range: entry 8% cover 30%;
+    }
+    @keyframes reveal-scroll {
+      from { opacity: 0; transform: translateY(var(--reveal-y)); }
+      to { opacity: 1; transform: none; }
+    }
+    /* A parallax that reads as depth rather than as movement: 24px over the
+       whole pass, on the image inside its frame, never on text. */
+    [data-parallax] > img {
+      animation: parallax-y linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+      will-change: transform;
+    }
+    @keyframes parallax-y { from { transform: translateY(-2%); } to { transform: translateY(2%); } }
+  }
+}
+
+/* ==========================================================================
+   PAGE TRANSITIONS, NO LIBRARY
+   Same-document: a tab change, a filter, a step in a form. Cross-document:
+   a link to another page of the same site. Both use the platform's View
+   Transitions; both degrade to an instant swap.
+   ========================================================================== */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: var(--dur-4); animation-timing-function: var(--ease-out); }
+
+/* The header stays put while the page under it changes: it is the one element
+   that must not appear to reload. */
+.site-header { view-transition-name: site-header; }
+::view-transition-old(site-header),
+::view-transition-new(site-header) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ==========================================================================
+   WHAT FLIPS IN RTL AND WHAT MUST NOT
+   Written down because this is the class of bug that ships: a mirrored clock,
+   a flipped checkmark, a "next" arrow that points at the previous page.
+
+   FLIPS (mirror the glyph, not the meaning):
+     arrows that mean "forward/back" in reading order — next, previous, back,
+     "see more", breadcrumb chevrons, the drawer, the toast region side,
+     the progress fill origin, the marquee direction, the tab arrow keys.
+     Class: .icon-flip (already in base.css).
+
+   NEVER FLIPS:
+     checkmarks, clocks and times, play/pause, plus/minus, media, logos,
+     QR codes, photos, the Arabic-Indic digits themselves, map north,
+     a star, a rating scale's stars, an emoji.
+     Class: .icon-noflip.
+
+   DIRECTION-NEUTRAL:
+     vertical reveal, opacity, scale, colour, shadow, height.
+   ========================================================================== */
+
+/* A same-document transition helper: ui.js calls this around a DOM swap. */
+::view-transition-group(page-content) { animation-duration: var(--dur-4); }
+.page-content { view-transition-name: page-content; }

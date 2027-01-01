@@ -1,0 +1,140 @@
+/* ==========================================================================
+   print.css — the page a clinic prints and pins to the wall, and the invoice
+   a restaurant hands over. Loaded with media="print" from system.css, so it
+   costs a phone nothing.
+
+   Rules that matter, in order:
+     1. Paper is white and ink is black, whatever the theme.
+     2. Anything you cannot click is not printed.
+     3. A link that leaves the site prints its address, because the reader of
+        the paper cannot follow it.
+     4. No card splits across two pages.
+   ========================================================================== */
+
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+
+@media print {
+  /* Theme is irrelevant on paper: reset the surface and ink tokens. */
+  :root,
+  [data-theme="dark"],
+  [data-theme="auto"],
+  [data-contrast="high"] {
+    --paper: #FFFFFF;
+    --bg: #FFFFFF;
+    --bg-subtle: #FFFFFF;
+    --bg-sunken: #FFFFFF;
+    --text: #000000;
+    --text-secondary: #1A1A1A;
+    --text-muted: #333333;
+    --border: #999999;
+    --line-100: #CCCCCC;
+    --line-200: #999999;
+    --ink-900: #000000;
+    --accent: #06382A;
+    --accent-hover: #06382A;
+    --accent-soft: #FFFFFF;
+    --on-accent: #FFFFFF;
+    --e-1: none; --e-2: none; --e-3: none; --e-4: none;
+    --focus-ring-width: 0;
+  }
+
+  html { font-size: 11pt; }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 2. Chrome that cannot be clicked or followed. */
+  .site-header,
+  .nav,
+  .drawer,
+  .action-bar,
+  .toast-region,
+  .skip-links,
+  .skip-link,
+  .nav-toggle,
+  .modal-close,
+  .upload-remove,
+  .page,
+  .marquee,
+  .pagination,
+  .btn,
+  .no-print { display: none !important; }
+
+  /* A sticky header printed on every page is worse than none: it is gone
+     above, and its space with it. */
+  main { padding-block-start: 0 !important; }
+
+  /* 3. Addresses for anything that leaves the page. */
+  a[href^="http"]::after,
+  a[href^="mailto"]::after,
+  a[href^="tel"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #333333;
+    word-break: break-all;
+  }
+  /* Except navigation inside the same document, and the ones already written
+     out in the text (a phone number prints as itself). */
+  a[href^="#"]::after,
+  a[href^="tel"]::after { content: ""; }
+
+  /* 4. Blocks that must not split. */
+  .card, .step, .price-item, .accordion-item, .table tr, .figure, .alert, .note, .stat {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h1, h2, h3, .t-display, .t-h1, .t-h2, .t-h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+    color: #000000;
+  }
+  .section, .section-tight { padding-block: 0; break-inside: auto; }
+  .section + .section { margin-block-start: 8mm; }
+
+  /* Tables: the borders carry the structure on paper. */
+  .table-wrap { overflow: visible; border: 0; }
+  .table { font-size: 9.5pt; }
+  .table th, .table td { border-block-end: 1px solid #CCCCCC; padding: 4pt 6pt; }
+  .table th { background: #F2F2F2 !important; color: #000000; }
+  .table caption { color: #333333; }
+
+  /* Cards become a rule-separated list: a shadow does not print. */
+  .card { border: 1px solid #CCCCCC; box-shadow: none !important; }
+  .card-link:hover { transform: none; }
+  .badge { border: 1px solid #999999; }
+  .progress { border: 1px solid #999999; }
+  .progress > span { background: #000000; }
+
+  /* Images print, but not as a black box. */
+  img { max-inline-size: 100% !important; filter: none !important; }
+  .card-media img, .hero-figure img { break-inside: avoid; }
+
+  /* Reveal elements are opacity 0 until observed; on paper there is no
+     observing, so everything is visible. */
+  [data-reveal], [data-reveal-stagger] > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* A footer that names the source and the date is the difference between a
+     printout and evidence. */
+  .print-only { display: block !important; }
+  .print-footer {
+    margin-block-start: 10mm;
+    padding-block-start: 3mm;
+    border-block-start: 1px solid #999999;
+    font-size: 8.5pt;
+    color: #333333;
+  }
+}
+
+/* On screen, print-only content stays out of the way. */
+@media screen { .print-only { display: none; } }

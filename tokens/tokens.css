@@ -60,8 +60,13 @@
      weight 400 carries 93% of Arabic letters, 700 carries 3.4%, 800+900 0.4%;
      letter-spacing 0 on 67 of 68 sites.
      The scale steps come from that page (1.5 short / 1.25 headings / 1.29 display). */
-  --font-ar: "IBM Plex Sans Arabic", "Tajawal", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-latin: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Shipped in fonts/: IBM Plex Sans Arabic at 400/500/600/700, self-hosted.
+     "Plex Arabic Fallback" is the metric-matched local face (97.3% width), so
+     a slow font swaps without the wrap points jumping. Inter is no longer
+     imported by default — Plex's Latin digits are already tabular at 600/1000
+     em — but it stays named here for a site that loads it. */
+  --font-ar: "IBM Plex Sans Arabic", "Plex Arabic Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-latin: "IBM Plex Sans Arabic", "Plex Arabic Fallback", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
 
   --fs-micro: 0.75rem;    /* 12px — measured: 3rd most common size (3,402 uses) */
@@ -208,3 +213,191 @@
 
 /* Arabic-first by default; Latin numerals stay LTR and tabular in tables. */
 :root { color-scheme: light; }
+
+/* Focus and image treatment are tokens, so high contrast and forced-colors
+   can widen or switch them without touching a component. Declared before the
+   theme blocks: same specificity, so the theme block must come later to win. */
+:root {
+  --focus-ring-width: 2px;
+  --focus-offset: 2px;
+  --img-dim: none;
+}
+
+/* ==========================================================================
+   THEME — DARK
+   Opt in per site: <html data-theme="dark">, or data-theme="auto" to follow
+   the system preference. Nothing here applies without the attribute, so every
+   existing page is untouched.
+
+   EVIDENCE. 21 sites were loaded twice in Chrome (1 Jan 2027): once with
+   prefers-color-scheme: dark emulated, once without. 13 served a dark theme:
+   vercel, resend, raycast, planetscale, tailwindcss, ui.shadcn, nextjs,
+   figma, stripe, developer.mozilla.org, m3.material.io, cursor, framer.
+   Read from their computed CSS:
+     body background   #000000 on 8 of 13; #07080A, #111111, #14120B elsewhere
+     primary text      #EDEDED / #F0F0F0 / #E1E1E1 / #EDECEC on 9 of 13;
+                       #FFFFFF only on the four sites that ship dark alone
+     secondary text    #A1A1A1 (3 sites), #A1A4A5, #9C9C9D, #C3C7CB, #CBC4CC
+     raised surfaces   #0A0A0A, #111111, #1F1F1F, #212426, #1C1B1D, #434345
+     borders           #292929, #212121, #1B1C1E, #212629, #51565D
+   The ink ramp below is solved, not picked: each step carries the same
+   contrast ratio as its light counterpart on this background. Ratios are
+   computed (WCAG 2.1) and printed beside each value.
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces. Lifting off pure black by one step is the one place this ramp
+     departs from the measurement: 8 of 13 sites use #000000, and pure black
+     under light Arabic text halates on OLED. [taste] one step, 0.3% luminance. */
+  --paper:        #0B0B0C;
+  --surface-50:   #131315;   /* raised: 1.11:1 from paper */
+  --surface-100:  #1A1A1D;   /* raised: 1.19:1 */
+
+  /* Ink ramp — solved so every ratio matches the light theme exactly,
+     except ink-900 (see below). */
+  --ink-900:      #EDEDED;   /* 16.80:1  (light 19.17 — see note) */
+  --ink-800:      #E4E4E6;   /* 15.49:1  (light 17.00) */
+  --ink-700:      #D6D6D6;   /* 13.54:1  (light 13.51) */
+  --ink-600:      #ADADAD;   /*  8.77:1  (light  8.78) */
+  --ink-500:      #8D8D8D;   /*  5.93:1  (light  5.95) */
+  --ink-400:      #666666;   /*  3.43:1  (light  3.42) — large text and UI edges */
+  --ink-300:      #494949;   /*  2.19:1  (light  2.18) — decoration only */
+  --line-200:     #2A2A2E;   /* measured range 1B1C1E–292929 */
+  --line-100:     #212124;
+
+  /* ink-900 sits 1.14x below the light theme on purpose: #FFFFFF on a dark
+     field is what makes Arabic look printed-on rather than set, and the nine
+     measured sites that ship both themes stop at #EDEDED-family. */
+
+  /* Accent. The light #0E5A46 is 2.41:1 here — unusable. This is the same hue
+     opened up: 8.12:1 on paper, and #0B0B0C on it is 8.12:1 for filled buttons. */
+  --accent:       #46B99A;
+  --accent-hover: #5FCBAD;   /* 9.4:1 */
+  --accent-soft:  #12332A;   /* tinted surface; accent on it 6.3:1 */
+  --on-accent:    #0B0B0C;
+  --danger:       #FF8A8A;   /* 8.67:1 (light 7.19) */
+  --danger-soft:  #2E1517;
+  --success:      #5FCF9B;   /* 10.20:1 */
+  --warning:      #E0B15A;   /*  9.94:1 */
+
+  /* Elevation is depth, not a lighter box: the shadow keeps the light theme's
+     recipe and gains opacity, and the top edge gets a hairline of light, which
+     is how a raised surface reads on a dark field. */
+  --e-1: 0 1px 2px rgba(0, 0, 0, .55);
+  --e-2: 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .55), 0 4px 8px rgba(0, 0, 0, .45);
+  --e-3: 0 0 0 1px rgba(255, 255, 255, .07), 0 8px 24px rgba(0, 0, 0, .60);
+  --e-4: 0 1px 8px rgba(0, 0, 0, .70), 0 3px 3px -2px rgba(0, 0, 0, .50), 0 3px 4px rgba(0, 0, 0, .55);
+
+  /* OPTICAL WEIGHT. Measured, not assumed: the same Arabic paragraph at 16px
+     renders 21.8% less ink light-on-dark than dark-on-light in Chrome's
+     rasteriser, and 31.3% less at 14px. Weight 500 in dark lands within 0.5%
+     of weight 400 in light at 16px, and within 6.8% at 14px. So reading text
+     goes up one step in dark. Headings at 700 still measure 11% lighter; the
+     family stops at 700, so that residue is stated rather than fixed. */
+  --fw-normal: 500;
+
+  /* Photography glares on a dark field: a measured photo of a lit clinic at
+     L 0.72 against a page at L 0.003 is a 24x jump. 12% down keeps the image
+     readable without turning it grey. [taste] */
+  --img-dim: brightness(.88);
+}
+
+/* Automatic: follows the system preference, and stays a choice — a site that
+   wants a fixed theme uses data-theme="dark" or "light" and this is inert. */
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    color-scheme: dark;
+    --paper: #0B0B0C; --surface-50: #131315; --surface-100: #1A1A1D;
+    --ink-900: #EDEDED; --ink-800: #E4E4E6; --ink-700: #D6D6D6;
+    --ink-600: #ADADAD; --ink-500: #8D8D8D; --ink-400: #666666; --ink-300: #494949;
+    --line-200: #2A2A2E; --line-100: #212124;
+    --accent: #46B99A; --accent-hover: #5FCBAD; --accent-soft: #12332A; --on-accent: #0B0B0C;
+    --danger: #FF8A8A; --danger-soft: #2E1517; --success: #5FCF9B; --warning: #E0B15A;
+    --e-1: 0 1px 2px rgba(0,0,0,.55);
+    --e-2: 0 0 0 1px rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.55), 0 4px 8px rgba(0,0,0,.45);
+    --e-3: 0 0 0 1px rgba(255,255,255,.07), 0 8px 24px rgba(0,0,0,.60);
+    --e-4: 0 1px 8px rgba(0,0,0,.70), 0 3px 3px -2px rgba(0,0,0,.50), 0 3px 4px rgba(0,0,0,.55);
+    --fw-normal: 500;
+    --img-dim: brightness(.88);
+  }
+}
+/* A site that pins the light theme must not be dragged dark by the OS. */
+[data-theme="light"] { color-scheme: light; }
+
+/* ==========================================================================
+   HIGH CONTRAST — opt in with data-contrast="high" (a user-facing toggle, not
+   a developer setting). Pure black on pure white, every edge drawn, every
+   muted step collapsed to full ink, no soft shadows, a 3px focus ring.
+   Measured against the same pairs as the base theme; see audit.html.
+   ========================================================================== */
+[data-contrast="high"] {
+  --paper: #FFFFFF; --surface-50: #FFFFFF; --surface-100: #F2F2F2;
+  --ink-900: #000000; --ink-800: #000000; --ink-700: #000000;
+  --ink-600: #1A1A1A; --ink-500: #1A1A1A; --ink-400: #333333; --ink-300: #333333;
+  --line-200: #000000; --line-100: #4D4D4D;
+  --accent: #06412F; --accent-hover: #042E21; --accent-soft: #E3EFE9; --on-accent: #FFFFFF;
+  --danger: #7A0C11; --danger-soft: #FBE9EA; --success: #0B4A2E; --warning: #4A2C00;
+  --e-1: 0 0 0 1px #000000; --e-2: 0 0 0 2px #000000; --e-3: 0 0 0 2px #000000; --e-4: 0 0 0 2px #000000;
+  --focus-ring-width: 3px;
+  --focus-offset: 3px;
+}
+[data-contrast="high"][data-theme="dark"],
+[data-theme="dark"] [data-contrast="high"] {
+  --paper: #000000; --surface-50: #000000; --surface-100: #101010;
+  --ink-900: #FFFFFF; --ink-800: #FFFFFF; --ink-700: #FFFFFF;
+  --ink-600: #F0F0F0; --ink-500: #F0F0F0; --ink-400: #D0D0D0; --ink-300: #D0D0D0;
+  --line-200: #FFFFFF; --line-100: #B0B0B0;
+  --accent: #7FE3C4; --accent-hover: #A6EFD8; --accent-soft: #0E2A22; --on-accent: #000000;
+  --danger: #FFB3B3; --danger-soft: #2A0C0E; --success: #8FE9BC; --warning: #F5CE86;
+  --e-1: 0 0 0 1px #FFFFFF; --e-2: 0 0 0 2px #FFFFFF; --e-3: 0 0 0 2px #FFFFFF; --e-4: 0 0 0 2px #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  [data-contrast="high"][data-theme="auto"] {
+    --paper: #000000; --surface-50: #000000; --surface-100: #101010;
+    --ink-900: #FFFFFF; --ink-800: #FFFFFF; --ink-700: #FFFFFF;
+    --ink-600: #F0F0F0; --ink-500: #F0F0F0; --ink-400: #D0D0D0; --ink-300: #D0D0D0;
+    --line-200: #FFFFFF; --line-100: #B0B0B0;
+    --accent: #7FE3C4; --accent-hover: #A6EFD8; --accent-soft: #0E2A22; --on-accent: #000000;
+    --danger: #FFB3B3; --danger-soft: #2A0C0E; --success: #8FE9BC; --warning: #F5CE86;
+    --e-1: 0 0 0 1px #FFFFFF; --e-2: 0 0 0 2px #FFFFFF; --e-3: 0 0 0 2px #FFFFFF; --e-4: 0 0 0 2px #FFFFFF;
+  }
+}
+
+/* ==========================================================================
+   ALIASES, RE-DECLARED PER THEME SCOPE
+   A custom property is resolved where it is DECLARED, not where it is used:
+   `--text: var(--ink-900)` on :root freezes the light value, so a nested
+   [data-theme="dark"] scope would keep light text on a dark surface. Every
+   theme scope therefore re-declares the aliases. This is the one cost of a
+   token theme that is easy to miss, and it is why the dark theme is measured
+   in both directions (see audit.html) rather than eyeballed.
+   ========================================================================== */
+[data-theme="dark"],
+[data-contrast="high"] {
+  --bg: var(--paper);
+  --bg-subtle: var(--surface-50);
+  --bg-sunken: var(--surface-100);
+  --text: var(--ink-900);
+  --text-secondary: var(--ink-600);
+  --text-muted: var(--ink-500);
+  --text-disabled: var(--ink-400);
+  --border: var(--line-200);
+  --border-strong: var(--ink-300);
+  --focus-ring: var(--accent);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"],
+  [data-theme="auto"][data-contrast="high"] {
+    --bg: var(--paper);
+    --bg-subtle: var(--surface-50);
+    --bg-sunken: var(--surface-100);
+    --text: var(--ink-900);
+    --text-secondary: var(--ink-600);
+    --text-muted: var(--ink-500);
+    --text-disabled: var(--ink-400);
+    --border: var(--line-200);
+    --border-strong: var(--ink-300);
+    --focus-ring: var(--accent);
+  }
+}

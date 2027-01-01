@@ -1,0 +1,120 @@
+/* ==========================================================================
+   a11y.css — accessibility that is not colour
+   Focus, skip links, landmarks, target size, forced colours, motion.
+   Everything measurable here is measured in audit.html, not asserted.
+   ========================================================================== */
+
+/* ------------------------------------------------------------ FOCUS RING
+   One ring, on everything interactive, driven by tokens so high contrast can
+   widen it and forced-colors can replace it.
+
+   :focus-visible, not :focus: a mouse click on a button must not leave a ring
+   behind, but a keyboard focus must always show one. The offset keeps the ring
+   clear of Arabic descenders, which sit below the baseline on most letters. */
+:where(a[href], button, input, select, textarea, summary, details, [tabindex]:not([tabindex="-1"]), [contenteditable="true"], audio[controls], video[controls]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--r-xs);
+}
+/* A component that clips its own overflow would cut the ring off; those take
+   an inset ring instead. */
+:where(.tabs, .table-wrap, .card-media, .rail, .upload-list):focus-visible { outline-offset: calc(var(--focus-offset) * -1); }
+/* Ring on the whole card when a card is a link, so the target and the visible
+   focus agree. */
+.card-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+/* Focus inside a group (a choice, a field, a switch) shows on the group. */
+.field:focus-within .field-label { color: var(--text); }
+/* Never let an outline be removed without a replacement: this rule exists so a
+   component that sets outline: none keeps a ring through box-shadow. */
+:where([data-focus-shadow]):focus-visible { outline: none; box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring); }
+
+/* ----------------------------------------------------------- SKIP LINKS
+   Two targets on a real page: the content, and the navigation. The first tab
+   press on a keyboard lands here, off-screen until focused, then visible. */
+.skip-links { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: var(--z-toast); display: flex; gap: var(--sp-2); }
+.skip-link {
+  position: absolute;
+  inset-block-start: -100%;
+  inset-inline-start: var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--ink-900);
+  color: var(--paper);
+  border-radius: var(--r-control);
+  font-size: var(--fs-1);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.skip-link:focus,
+.skip-link:focus-visible { inset-block-start: var(--sp-3); outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
+.skip-links .skip-link:nth-child(2) { inset-inline-start: calc(var(--sp-4) + 11rem); }
+
+/* ------------------------------------------------------- TARGET SIZE
+   44x44 is the thumb target the corpus uses for buttons; small inline links
+   inside prose are exempt (WCAG 2.5.8 exempts inline). For icon-only controls
+   the hit area is grown without growing the icon. */
+.tap-44 { position: relative; }
+.tap-44::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: max(100%, 44px);
+  block-size: max(100%, 44px);
+  translate: -50% -50%;
+}
+
+/* --------------------------------------------------------- SCREEN-ONLY */
+/* Alias for .visually-hidden, the name most teams reach for. */
+.sr-only:not(:focus):not(:active) {
+  position: absolute;
+  inline-size: 1px; block-size: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.sr-only-focusable:focus { position: static; inline-size: auto; block-size: auto; margin: 0; clip-path: none; }
+
+/* ------------------------------------------------------- FORCED COLOURS
+   Windows high contrast replaces every colour with the user's own palette.
+   Backgrounds and shadows vanish, so anything that carries meaning through
+   colour or a soft edge has to carry it through a border instead. */
+@media (forced-colors: active) {
+  .card, .alert, .note, .banner, .toast, .upload-drop, .page, .choice, .field :is(.input, .textarea, .select) {
+    border: 1px solid CanvasText;
+  }
+  .btn { border: 1px solid ButtonText; }
+  .btn:focus-visible, :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  .page[aria-current="page"] { border-width: 2px; }
+  .stepper-dot, .badge { border: 1px solid CanvasText; }
+  .progress > span, .upload-progress > span { background: Highlight; forced-color-adjust: none; }
+  .skeleton { background: Canvas; border: 1px solid CanvasText; animation: none; }
+  .icon, svg { forced-color-adjust: auto; }
+  /* Focus and selected states must survive the palette swap. */
+  [aria-selected="true"], [aria-current="page"], [data-state="current"] { forced-color-adjust: none; }
+}
+
+/* ------------------------------------------------------- TEXT SPACING
+   WCAG 1.4.12: the layout must survive a reader who sets letter-spacing to
+   0.12em, word-spacing 0.16em, line-height 1.5 and paragraph spacing 2em.
+   Nothing in the system fixes a height or clips a line, so the rule is a
+   constraint on new components rather than a style: no block-size on text
+   boxes, no overflow: hidden on a paragraph, no nowrap on body copy. It is
+   measured in audit.html by re-rendering every page with those values.
+
+/* --------------------------------------------------- REDUCED MOTION (ALL)
+   Components declare their own; this is the backstop for anything that
+   slipped through, so the promise holds even for a class added later. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Keep the shimmer and spinner from looking frozen mid-frame. */
+  .skeleton { background: var(--surface-100); }
+}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>معرض المكوّنات</title>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="system/system.css">
 <script src="system/motion.js" defer></script>
 <script src="system/ui.js" defer></script>
@@ -14,7 +15,8 @@
 <header class="site-header">
   <div class="container">
     <a class="brand" href="index.html">نظام التصميم</a>
-    <nav class="nav"><a href="index.html">الدليل</a><a href="kitchen.html" aria-current="page">المكوّنات</a></nav>
+    <nav class="nav"><a href="index.html">الدليل</a><a href="kitchen.html" aria-current="page">المكوّنات</a><a href="audit.html">القياس</a></nav>
+    <div class="cluster-tight"><button class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false">الوضع الداكن</button><button class="btn btn-ghost btn-sm" data-contrast-toggle aria-pressed="false">تباين عالٍ</button></div>
   </div>
 </header>
 <main id="main" class="container section">
@@ -214,7 +216,245 @@
     <div><h2 class="t-h2">احجز موعدك</h2><p>الرد في نفس اليوم، والمواعيد من 10 صباحاً.</p></div>
     <button class="btn" style="--btn-bg:#fff;--btn-fg:#0F0F0F">واتساب</button>
   </div>
+
+  <h2 class="t-h3" style="margin-block: var(--sp-8) var(--sp-4)">النموذج: تحقق، خطوات، رفع ملف، تاريخ</h2>
+  <p class="t-body" style="max-inline-size: var(--measure-ui)">كل ما يلي يعمل بلوحة المفاتيح وحدها، وبلا جافاسكربت يظل النموذج يُرسَل. رسائل الخطأ مرتبطة بالحقل عبر <span class="spec">aria-describedby</span>، والحقل يحمل <span class="spec">aria-invalid</span>، والملخص أعلى النموذج يقبل التركيز وينقل المؤشر للحقل الناقص.</p>
+
+  <div class="card" style="margin-block-start: var(--sp-5)">
+    <form data-steps data-validate novalidate id="bookForm" aria-describedby="bookStatus">
+      <ol class="stepper" data-stepper aria-label="خطوات الحجز">
+        <li class="stepper-item" data-state="current">
+          <span class="stepper-dot">1</span>
+          <span class="stepper-label"><span class="stepper-text">بياناتك</span><span class="stepper-note">الاسم والهاتف</span></span>
+        </li>
+        <li class="stepper-item" data-state="todo">
+          <span class="stepper-dot">2</span>
+          <span class="stepper-label"><span class="stepper-text">الموعد</span><span class="stepper-note">التاريخ والوقت</span></span>
+        </li>
+        <li class="stepper-item" data-state="todo">
+          <span class="stepper-dot">3</span>
+          <span class="stepper-label"><span class="stepper-text">التأكيد</span><span class="stepper-note">مراجعة</span></span>
+        </li>
+      </ol>
+
+      <div class="form-summary" data-form-summary hidden tabindex="-1"></div>
+
+      <div class="form-steps" style="margin-block-start: var(--sp-6)">
+        <section class="step-panel" data-step="1" data-step-title="بياناتك" aria-labelledby="s1t">
+          <h3 class="step-panel-title" id="s1t">بياناتك</h3>
+          <div class="field-row">
+            <div class="field" data-field>
+              <label class="field-label" for="k-name">الاسم <span class="req" aria-hidden="true">*</span></label>
+              <input class="input" id="k-name" name="name" required minlength="3"
+                     aria-describedby="k-name-hint k-name-error" autocomplete="name">
+              <p class="field-hint" id="k-name-hint">كما تريد أن يظهر في التأكيد.</p>
+              <p class="field-message field-message-error" id="k-name-error" data-error hidden>
+                <svg class="icon icon-noflip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+              </p>
+            </div>
+            <div class="field" data-field>
+              <label class="field-label" for="k-phone">رقم الهاتف <span class="req" aria-hidden="true">*</span></label>
+              <input class="input input-ltr" id="k-phone" name="phone" type="tel" dir="ltr" required
+                     data-validate="phone-eg" placeholder="01xxxxxxxxx"
+                     aria-describedby="k-phone-hint k-phone-error" autocomplete="tel">
+              <p class="field-hint" id="k-phone-hint">11 رقماً، يبدأ بـ 010 أو 011 أو 012 أو 015.</p>
+              <p class="field-message field-message-error" id="k-phone-error" data-error hidden>
+                <svg class="icon icon-noflip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="step-panel" data-step="2" data-step-title="الموعد" aria-labelledby="s2t" hidden>
+          <h3 class="step-panel-title" id="s2t">الموعد</h3>
+          <div class="field-row">
+            <div class="field" data-field>
+              <label class="field-label" for="k-date">التاريخ <span class="req" aria-hidden="true">*</span></label>
+              <input class="input date-field" id="k-date" name="date" type="date" required
+                     aria-describedby="k-date-hint k-date-error">
+              <p class="field-hint" id="k-date-hint">التقويم يفتح من أيقونة الحقل أو بمسافة.</p>
+              <p class="field-message field-message-error" id="k-date-error" data-error hidden>
+                <svg class="icon icon-noflip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+              </p>
+            </div>
+            <div class="field" data-field>
+              <label class="field-label" for="k-time">الوقت</label>
+              <input class="input" id="k-time" name="time" type="time" value="10:30" aria-describedby="k-time-hint">
+              <p class="field-hint" id="k-time-hint">من 10 ص إلى 8 م، السبت إلى الخميس.</p>
+            </div>
+          </div>
+          <fieldset>
+            <legend style="font-size:var(--fs-2);font-weight:var(--fw-medium)">نوع الزيارة</legend>
+            <div class="choice-grid" style="margin-block-start: var(--sp-3)">
+              <label class="choice">
+                <input type="radio" name="visit" value="first" checked>
+                <span class="choice-body"><span class="choice-title">استشارة أولى</span><span class="choice-note">30 دقيقة · 350 جنيه</span></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="visit" value="follow">
+                <span class="choice-body"><span class="choice-title">متابعة</span><span class="choice-note">20 دقيقة · 150 جنيه</span></span>
+              </label>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="step-panel" data-step="3" data-step-title="التأكيد" aria-labelledby="s3t" hidden>
+          <h3 class="step-panel-title" id="s3t">مراجعة وإرسال</h3>
+          <div class="field" data-field>
+            <label class="field-label" for="k-note">ملاحظات <span class="field-count" data-count-for="k-note">0 / 200</span></label>
+            <textarea class="textarea" id="k-note" name="note" maxlength="200" rows="3" aria-describedby="k-note-hint"></textarea>
+            <p class="field-hint" id="k-note-hint">أي شيء يجب أن نعرفه قبل الموعد.</p>
+          </div>
+          <div class="upload" data-upload data-max-size="5242880">
+            <input class="upload-input visually-hidden" type="file" id="k-file" name="file" multiple accept=".pdf,.jpg,.jpeg,.png"
+                   aria-describedby="k-file-hint k-file-error">
+            <label class="upload-drop" for="k-file">
+              <svg class="icon icon-noflip upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="inline-size:1.75rem;block-size:1.75rem"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span class="upload-title">اسحب الملفات هنا أو اضغط للاختيار</span>
+              <span class="upload-note" id="k-file-hint">PDF أو JPG أو PNG، بحد أقصى 5 م.ب للملف.</span>
+            </label>
+            <ul class="upload-list" data-upload-list></ul>
+            <p class="field-message field-message-error" id="k-file-error" data-error hidden>
+              <svg class="icon icon-noflip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="form-nav">
+        <button type="button" class="btn btn-secondary" data-step-prev hidden>السابق</button>
+        <span class="form-progress-text" data-step-progress>خطوة 1 من 3</span>
+        <button type="button" class="btn" data-step-next>التالي</button>
+        <button type="submit" class="btn" data-step-submit hidden>إرسال الطلب</button>
+      </div>
+      <p class="form-status" id="bookStatus" role="status" aria-live="polite"></p>
+      <p class="visually-hidden" data-step-live aria-live="polite"></p>
+    </form>
+  </div>
+
+  <h2 class="t-h3" style="margin-block: var(--sp-8) var(--sp-4)">حالات الحقل السبعة</h2>
+  <div class="grid grid-2" data-reveal>
+    <div class="field"><label class="field-label" for="st1">افتراضي</label><input class="input" id="st1" placeholder="اكتب هنا"></div>
+    <div class="field" data-field><label class="field-label" for="st2">خطأ — من <span class="spec">aria-invalid</span></label><input class="input" id="st2" aria-invalid="true" value="0100" dir="ltr" aria-describedby="st2e"><p class="field-message field-message-error" id="st2e">الرقم غير مكتمل — 11 رقماً.</p></div>
+    <div class="field" data-state="success"><label class="field-label" for="st3">نجاح</label><input class="input" id="st3" value="تم التحقق" aria-describedby="st3e"><p class="field-message field-message-success" id="st3e">الرقم صحيح.</p></div>
+    <div class="field"><label class="field-label" for="st4">معطّل</label><input class="input" id="st4" value="لا يمكن التعديل" disabled></div>
+    <div class="field"><label class="field-label" for="st5">قائمة منسدلة</label><select class="select" id="st5"><option>أسيوط</option><option>المنيا</option></select></div>
+    <div class="field"><label class="switch"><input type="checkbox" checked><span class="switch-track"></span><span class="switch-label">تذكير قبل الموعد</span></label></div>
+  </div>
+
+  <h2 class="t-h3" style="margin-block: var(--sp-8) var(--sp-4)">الإشعارات والنافذة</h2>
+  <div class="cluster" data-reveal>
+    <button class="btn btn-secondary" data-toast-demo="success">إشعار نجاح</button>
+    <button class="btn btn-secondary" data-toast-demo="error">إشعار خطأ</button>
+    <button class="btn btn-secondary" data-toast-demo="info">إشعار معلومات</button>
+    <button class="btn" data-modal-open="demoModal">افتح نافذة</button>
+  </div>
+  <p class="t-small" style="margin-block-start: var(--sp-3)">الإشعار يظهر في منطقة <span class="spec">role="status"</span> موجودة مسبقاً، ويتوقف مؤقته عند التحويم أو التركيز. النافذة مبنية على <span class="spec">&lt;dialog&gt;</span>: Escape والحبس داخل النافذة وإرجاع التركيز كلها من المتصفح.</p>
+
+  <dialog class="modal" id="demoModal" aria-labelledby="demoModalTitle" aria-describedby="demoModalDesc">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="demoModalTitle">تأكيد الحجز</h2>
+          <p class="modal-desc" id="demoModalDesc">الموعد السبت 9 يناير، 10:30 ص. هل تريد تأكيده؟</p>
+        </div>
+        <button class="modal-close" data-modal-close aria-label="إغلاق">
+          <svg class="icon icon-noflip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body"><p class="t-body">لا يمكن التراجع بعد التأكيد، لكن يمكن تغيير الموعد قبل 24 ساعة.</p></div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" data-modal-close value="cancel">إلغاء</button>
+        <button class="btn" data-modal-close value="confirm">تأكيد</button>
+      </div>
+    </div>
+  </dialog>
+
+  <h2 class="t-h3" style="margin-block: var(--sp-8) var(--sp-4)">ترقيم الصفحات</h2>
+  <nav class="pagination" aria-label="تصفّح النتائج">
+    <a class="page page-prev" rel="prev" href="#" aria-disabled="true">
+      <svg class="icon icon-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      السابق
+    </a>
+    <a class="page page-number" href="#">1</a>
+    <span class="page page-number page-current" aria-current="page">2</span>
+    <a class="page page-number" href="#">3</a>
+    <span class="page-gap" aria-hidden="true">…</span>
+    <a class="page page-number" href="#">12</a>
+    <a class="page page-next" rel="next" href="#">التالي
+      <svg class="icon icon-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+  <p class="pagination-summary" style="margin-block-start: var(--sp-3)">عرض 11–20 من 118 نتيجة</p>
+
+  <h2 class="t-h3" style="margin-block: var(--sp-8) var(--sp-4)">الوضع الداكن داخل الصفحة</h2>
+  <div data-theme="dark" class="section-dark" style="border-radius: var(--r-xl); padding: var(--sp-6); margin-block-start: var(--sp-4)">
+    <p class="t-eyebrow">data-theme="dark"</p>
+    <h3 class="t-h3">نفس التوكنز، قيم أخرى</h3>
+    <p class="t-body" style="max-inline-size: var(--measure-ui)">السطح أفتح بدرجة مع كل مستوى ارتفاع، والنص الأساسي 16.8:1 لا 21:1، ووزن المتن 500 لأن النص الفاتح على الداكن يُرسم أرفع بنسبة 21.8% عند نفس الوزن.</p>
+    <div class="cluster" style="margin-block-start: var(--sp-4)">
+      <button class="btn">أساسي</button>
+      <button class="btn btn-secondary">ثانوي</button>
+      <button class="btn btn-accent">باللون المميز</button>
+      <span class="badge badge-accent">شارة</span>
+    </div>
+    <div class="grid grid-3" style="margin-block-start: var(--sp-4)">
+      <div class="card"><div class="card-title">بطاقة</div><div class="card-text">على سطح مرتفع، بحد شعري وظل أعمق.</div></div>
+      <div class="card"><div class="stat"><span class="stat-value">2,480</span><span class="stat-label">مريض هذا العام</span></div></div>
+      <div class="card"><div class="field" data-field><label class="field-label" for="dk1">حقل في الداكن</label><input class="input" id="dk1" value="قيمة" aria-describedby="dk1h"><p class="field-hint" id="dk1h">الحدود والنص يتبعان التوكنز.</p></div></div>
+    </div>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table"><caption>جدول في الداكن</caption><thead><tr><th>الخدمة</th><th class="num">السعر</th></tr></thead><tbody><tr><td>استشارة</td><td class="num">350</td></tr><tr><td>متابعة</td><td class="num">150</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <h2 class="t-h3" style="margin-block: var(--sp-8) var(--sp-4)">التباين العالي والطبع</h2>
+  <div class="cluster">
+    <button class="btn btn-secondary" data-contrast-demo>بدّل التباين العالي</button>
+    <a class="btn btn-secondary" href="?print=1" onclick="window.print();return false;">معاينة الطبع</a>
+  </div>
+  <p class="t-small" style="margin-block-start: var(--sp-3)">التباين العالي يحوّل كل خط إلى أسود كامل، ويرسم كل حد، ويكبّر حلقة التركيز إلى 3 بكسل. الطبع يخفي التنقل والأزرار ويطبع عنوان كل رابط خارجي بجانبه.</p>
+
 </main>
 <footer class="site-footer"><div class="container footer-row"><span>معرض المكوّنات</span><span class="spec">390 · 1280</span></div></footer>
+
+<script>
+/* Page-level demo wiring only — nothing here is part of the system. */
+document.addEventListener('DOMContentLoaded', function () {
+  var UI = window.InstinctUI || {};
+  var texts = {
+    success: 'تم حفظ التغييرات. سيصلك تأكيد على واتساب.',
+    error: 'تعذّر إرسال الطلب. تحقق من الاتصال وحاول مرة أخرى.',
+    info: 'المواعيد المتاحة تتحدث كل 15 دقيقة.'
+  };
+  document.querySelectorAll('[data-toast-demo]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      UI.toast && UI.toast(texts[b.dataset.toastDemo], { tone: b.dataset.toastDemo, title: b.dataset.toastDemo === 'error' ? 'لم يُرسل' : '' });
+    });
+  });
+  var cd = document.querySelector('[data-contrast-demo]');
+  if (cd) cd.addEventListener('click', function () {
+    var on = document.documentElement.getAttribute('data-contrast') === 'high';
+    if (on) document.documentElement.removeAttribute('data-contrast');
+    else document.documentElement.setAttribute('data-contrast', 'high');
+  });
+  var note = document.getElementById('k-note');
+  var count = document.querySelector('[data-count-for="k-note"]');
+  if (note && count) {
+    var upd = function () {
+      count.textContent = note.value.length + ' / 200';
+      count.dataset.near = note.value.length > 160 ? 'true' : 'false';
+    };
+    note.addEventListener('input', upd); upd();
+  }
+  var d = document.getElementById('k-date');
+  if (d) {
+    var t = new Date(); var iso = t.toISOString().slice(0, 10);
+    d.min = iso;
+    var max = new Date(t.getTime() + 90 * 864e5).toISOString().slice(0, 10);
+    d.max = max;
+  }
+});
+</script>
 </body>
 </html>

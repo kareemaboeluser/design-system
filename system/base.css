@@ -32,6 +32,12 @@ body {
 
 img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
 img { background-color: var(--surface-100); }  /* no white flash while loading */
+/* On a dark field a photograph at full brightness is a lamp. --img-dim is set
+   by the dark theme (brightness .88); a logo or a flat graphic can opt out
+   with class="no-dim". */
+[data-theme="dark"] img:not(.no-dim),
+[data-theme="auto"] img:not(.no-dim) { filter: var(--img-dim); }
+@media (prefers-color-scheme: light) { [data-theme="auto"] img:not(.no-dim) { filter: none; } }
 
 h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
 ul, ol { margin: 0; padding-inline-start: 1.25em; }
@@ -44,8 +50,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Focus: one ring, always visible, never removed. 3px offset clears Arabic
    descenders and the ring stays outside the glyphs. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
   border-radius: var(--r-xs);
 }
 ::selection { background: var(--accent-soft); color: var(--ink-900); }
@@ -176,3 +182,29 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--r-control); z-index: var(--z-toast);
 }
 .skip-link:focus { inset-block-start: var(--sp-4); }
+
+/* ==========================================================================
+   THE TWO LAYOUT TRAPS, CLOSED
+   Both were found by the third page built on this system, at 390.
+   ========================================================================== */
+
+/* 1. [hidden] loses to display: flex/grid. A component that sets display on
+   itself beats the attribute's UA rule, so anything that toggles visibility
+   with the hidden attribute silently stays visible. This makes the attribute
+   win everywhere, which is what "hidden" means. */
+[hidden] { display: none !important; }
+
+/* 2. A flex or grid child defaults to min-inline-size: auto, so it refuses to
+   shrink below its longest word and can push the whole document wider than
+   the phone (measured: 390px viewport, 1800px document, on a flex row with a
+   long Latin code inside Arabic). Every layout container in this system lets
+   its children shrink; the text inside them wraps or breaks. */
+:where(.cluster, .cluster-tight, .between, .grid, .split, .hero-media, .form-nav, .card, .stepper, .choice-grid, .field-row, .app, .tray, .step) > * { min-inline-size: 0; }
+
+/* Latin that must read as Latin inside an Arabic line: a code, an email, a
+   reference number, a URL. dir="ltr" alone moves it; isolate also stops it
+   from reordering the punctuation around it. */
+.code, .ltr-inline { direction: ltr; unicode-bidi: isolate; }
+.code { font-family: var(--font-mono); font-size: 0.92em; }
+/* A reference number in an Arabic sentence is the common case. */
+.ref { font-variant-numeric: tabular-nums; unicode-bidi: isolate; }

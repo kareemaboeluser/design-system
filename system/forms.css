@@ -1,0 +1,383 @@
+/* ==========================================================================
+   forms.css — the form layer a real business page needs
+   Every control declares: default, hover, focus, active, disabled, loading,
+   error, empty. Logical properties only: nothing here knows which side is
+   left. Colours come from tokens, so the whole layer works in the dark theme
+   and in high contrast without a second rule.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- FIELDSET */
+fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+legend { padding: 0; font-size: var(--fs-3); font-weight: var(--fw-bold); line-height: 1.4; }
+.fieldset-help { font-size: var(--fs-1); color: var(--text-muted); margin-block-start: var(--sp-1); }
+.field-row { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
+@media (min-width: 768px) {
+  .field-row { grid-template-columns: 1fr 1fr; }
+  .field-row-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.field-row .span-2 { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------ FIELD SHELL
+   Markup the whole layer assumes (ids matter, they are what a screen reader
+   follows):
+
+   <div class="field" data-field>
+     <label class="field-label" for="phone">رقم الهاتف <span class="req" aria-hidden="true">*</span></label>
+     <input class="input" id="phone" name="phone" type="tel" dir="ltr"
+            required aria-required="true"
+            aria-describedby="phone-hint phone-error"
+            aria-invalid="true">                       ← only when invalid
+     <p class="field-hint" id="phone-hint">11 رقماً، يبدأ بـ 01.</p>
+     <p class="field-message field-message-error" id="phone-error">
+       <svg class="icon icon-noflip" aria-hidden="true">…</svg> الرقم غير مكتمل.
+     </p>
+   </div>
+
+   aria-describedby always names the hint AND the error node, so the reader
+   announces both in reading order whether or not the error is showing. The
+   error node is present in the DOM from the start and empty until needed —
+   a node that appears on demand is not announced by every reader. */
+.field { position: relative; }
+.field-hint { margin: 0; }
+.field-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  margin: 0;
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.field-message:empty { display: none; }
+.field-message .icon { inline-size: 1em; block-size: 1em; margin-block-start: 0.28em; }
+.field-message-error { color: var(--danger); }
+.field-message-success { color: var(--success); }
+.field-message-warning { color: var(--warning); }
+
+/* Validation is driven by the ARIA state, not by a visual class, so the thing
+   a screen reader reads and the thing a sighted user sees cannot disagree. */
+[aria-invalid="true"],
+.field[data-state="error"] :is(.input, .textarea, .select) {
+  border-color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 4%, var(--bg));
+}
+[aria-invalid="true"]:focus,
+.field[data-state="error"] :is(.input, .textarea, .select):focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 22%, transparent);
+  border-color: var(--danger);
+}
+.field[data-state="success"] :is(.input, .textarea, .select) { border-color: var(--success); }
+.field[data-state="success"] :is(.input, .textarea, .select):focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--success) 20%, transparent);
+}
+/* A required field that is still empty on submit gets the same treatment. */
+.field[data-touched="true"]:has(:required:placeholder-shown) .field-label { color: var(--text); }
+
+/* Character counter: sits at the inline end, turns amber near the limit. */
+.field-count { font-size: var(--fs-micro); color: var(--text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; }
+.field-count[data-near="true"] { color: var(--warning); }
+.field-count[data-over="true"] { color: var(--danger); }
+.field-label-row { display: flex; align-items: baseline; gap: var(--sp-2); }
+
+/* --------------------------------------------------------- INPUT VARIANTS */
+.input-group { position: relative; display: flex; align-items: center; }
+.input-group .input { padding-inline-start: var(--sp-9); }
+.input-group .input-group-addon {
+  position: absolute;
+  inset-inline-start: var(--sp-3);
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.input-group .input-group-addon-end { inset-inline-start: auto; inset-inline-end: var(--sp-3); pointer-events: auto; }
+
+.input-sm { min-block-size: 2.25rem; padding-block: var(--sp-2); font-size: var(--fs-1); }
+.input-search { padding-inline-start: var(--sp-9); }
+.input[type="number"] { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------- DATE FIELD
+   Native <input type="date"> is the only date control that gets the platform's
+   picker, the platform's keyboard and the platform's locale for free, so it is
+   the default. Chrome puts its indicator at the inline end automatically; the
+   RTL rule below only stops the WebKit indicator from sitting on top of the
+   value, which it does in Arabic. */
+.date-field { position: relative; }
+.input[type="date"],
+.input[type="time"] {
+  min-block-size: 2.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: .65;
+  padding: var(--sp-1);
+  border-radius: var(--r-xs);
+}
+.input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+.input[type="date"]:focus::-webkit-calendar-picker-indicator { opacity: 1; }
+[dir="rtl"] .input[type="date"]::-webkit-calendar-picker-indicator { margin-inline-start: var(--sp-2); }
+/* Firefox and Safari show a text field with no picker; the hint says so. */
+.date-hint { font-size: var(--fs-micro); color: var(--text-muted); }
+
+/* Three-select fallback for a form that must work where the native picker is
+   missing (older Android WebViews). Same name, three parts, one hint. */
+.date-group { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: var(--sp-2); }
+.date-group .select { padding-inline-end: var(--sp-8); }
+
+/* ---------------------------------------------------------- FILE UPLOAD
+   <div class="upload" data-upload>
+     <input class="upload-input visually-hidden" type="file" id="f" multiple
+            accept=".pdf,.jpg,.png" aria-describedby="f-hint f-error">
+     <label class="upload-drop" for="f"> … icon, title, hint, button … </label>
+     <ul class="upload-list"></ul>
+   </div>
+   The <label> is the whole drop target, so a click anywhere opens the picker
+   and the keyboard reaches the input through the label. Drag-and-drop is an
+   enhancement on top; it never becomes the only way to add a file. */
+.upload { display: flex; flex-direction: column; gap: var(--sp-3); }
+.upload-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--bg-subtle);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
+}
+.upload-drop:hover { border-color: var(--accent); background: var(--accent-soft); }
+.upload-drop:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.upload[data-dragover="true"] .upload-drop { border-color: var(--accent); background: var(--accent-soft); border-style: solid; }
+.upload[data-state="error"] .upload-drop { border-color: var(--danger); background: color-mix(in oklab, var(--danger) 4%, var(--bg)); }
+.upload[data-state="disabled"] .upload-drop { cursor: not-allowed; opacity: .6; }
+.upload-icon { color: var(--text-muted); }
+.upload-title { font-size: var(--fs-2); font-weight: var(--fw-medium); }
+.upload-note { font-size: var(--fs-1); color: var(--text-muted); }
+
+.upload-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.upload-file {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  font-size: var(--fs-1);
+}
+.upload-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-file-size { color: var(--text-muted); font-variant-numeric: tabular-nums; margin-inline-start: auto; white-space: nowrap; }
+.upload-file[data-state="error"] { border-color: var(--danger); color: var(--danger); }
+.upload-file[data-state="done"] .upload-file-state { color: var(--success); }
+.upload-remove {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  inline-size: 2rem; block-size: 2rem; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r-xs); color: var(--text-muted);
+}
+.upload-remove:hover { background: var(--bg-sunken); color: var(--text); }
+.upload-progress { block-size: 3px; border-radius: var(--r-full); background: var(--surface-100); overflow: hidden; margin-block-start: var(--sp-1); }
+.upload-progress > span { display: block; block-size: 100%; background: var(--accent); transform-origin: right center; transform: scaleX(var(--p, 0)); transition: transform var(--dur-4) var(--ease-out); }
+[dir="ltr"] .upload-progress > span { transform-origin: left center; }
+
+/* --------------------------------------------------------------- STEPPER
+   <ol class="stepper" aria-label="خطوات الحجز">
+     <li class="stepper-item" data-state="done"><span class="stepper-dot">✓</span>
+       <span class="stepper-label">بياناتك<small class="stepper-note">خطوة 1 من 3</small></span></li>
+     <li class="stepper-item" data-state="current" aria-current="step">…
+   The connector is a pseudo-element on the item, so it follows the inline axis
+   and needs no RTL rule: it always runs from one item toward the next one in
+   reading order. */
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--sp-2);
+}
+.stepper-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-inline-size: 0;
+}
+.stepper-item::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.95rem;
+  inset-inline-start: calc(100% + var(--sp-2) * 0.5);
+  inline-size: calc(100% - 1.9rem - var(--sp-2));
+  block-size: 2px;
+  background: var(--border);
+  border-radius: var(--r-full);
+}
+.stepper-item:last-child::after { display: none; }
+.stepper-item[data-state="done"]::after { background: var(--accent); }
+.stepper-dot {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-semi);
+  font-variant-numeric: tabular-nums;
+}
+.stepper-item[data-state="current"] .stepper-dot { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.stepper-item[data-state="done"] .stepper-dot { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+.stepper-item[data-state="error"] .stepper-dot { border-color: var(--danger); color: var(--danger); }
+.stepper-label { display: flex; flex-direction: column; gap: 1px; min-inline-size: 0; padding-block-start: 0.2rem; }
+.stepper-text { font-size: var(--fs-1); font-weight: var(--fw-medium); color: var(--text-secondary); }
+.stepper-item[data-state="current"] .stepper-text,
+.stepper-item[data-state="done"] .stepper-text { color: var(--text); }
+.stepper-note { font-size: var(--fs-micro); color: var(--text-muted); }
+@media (max-width: 640px) {
+  .stepper { grid-auto-flow: row; grid-auto-columns: auto; gap: var(--sp-3); }
+  .stepper-item::after { inset-block-start: auto; inset-block-end: calc(var(--sp-3) * -1 + 2px); inset-inline-start: 0.95rem; inline-size: 2px; block-size: calc(var(--sp-3) - 2px); }
+}
+
+/* ---------------------------------------------------------- MULTI-STEP
+   <form data-steps>
+     <div class="form-steps">
+       <section class="step-panel" data-step="1" aria-labelledby="s1-title">…</section>
+       …
+   Only the current panel is in the DOM tree visibly; the others carry hidden,
+   so they leave the tab order and the accessibility tree entirely. */
+.form-steps { position: relative; }
+.step-panel { display: flex; flex-direction: column; gap: var(--sp-5); }
+.step-panel[hidden] { display: none; }
+.step-panel:focus { outline: none; }
+.step-panel-title { font-size: var(--fs-5); font-weight: var(--fw-bold); line-height: var(--lh-snug); }
+.form-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block-start: var(--sp-5);
+  margin-block-start: var(--sp-5);
+  border-block-start: 1px solid var(--border);
+}
+.form-nav .form-nav-next { margin-inline-start: auto; }
+.form-progress-text { font-size: var(--fs-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* Status line: one live region per form, polite, never hidden from the tree
+   when it has something to say. */
+.form-status { font-size: var(--fs-1); line-height: 1.5; }
+.form-status:empty { display: none; }
+.form-status[data-tone="error"] { color: var(--danger); }
+.form-status[data-tone="success"] { color: var(--success); }
+.form-status[data-tone="info"] { color: var(--text-secondary); }
+
+/* Summary of every field that failed, above the form, focusable. */
+.form-summary {
+  border: 1px solid var(--danger);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  background: color-mix(in oklab, var(--danger) 5%, var(--bg));
+  color: var(--text);
+}
+.form-summary:focus { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.form-summary-title { font-weight: var(--fw-bold); color: var(--danger); margin-block-end: var(--sp-2); }
+.form-summary ul { margin: 0; padding-inline-start: 1.2em; display: flex; flex-direction: column; gap: var(--sp-1); }
+.form-summary a { color: inherit; }
+
+/* ------------------------------------------------------------ PAGINATION
+   <nav class="pagination" aria-label="تصفّح النتائج">
+     <a class="page page-prev" rel="prev" href="?p=1">السابق</a>
+     <a class="page" href="?p=1">1</a>
+     <span class="page page-current" aria-current="page">2</span>
+     <span class="page-gap" aria-hidden="true">…</span>
+     <a class="page page-next" rel="next" href="?p=3">التالي</a>
+   </nav>
+   Links, not buttons: pagination is navigation, it must be shareable and must
+   work before JavaScript. The arrows are inline SVG marked .icon-flip, which
+   mirrors them in Arabic — the only thing in this file that flips. */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
+  padding-inline: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: var(--fs-1);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: background-color var(--dur-2) var(--ease-standard), border-color var(--dur-2) var(--ease-standard), color var(--dur-2) var(--ease-standard);
+}
+.page:hover { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text); }
+.page[aria-current="page"] { background: var(--ink-900); border-color: var(--ink-900); color: var(--paper); font-weight: var(--fw-semi); }
+.page[aria-disabled="true"], .page[disabled] { color: var(--text-disabled); border-color: var(--border); background: transparent; pointer-events: none; }
+.page-gap { padding-inline: var(--sp-1); color: var(--text-muted); }
+.pagination-summary { font-size: var(--fs-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  /* On a phone, keep first, current, last and the two arrows; hide the run. */
+  .pagination .page-number:not([aria-current="page"]):not(:first-of-type):not(:last-of-type) { display: none; }
+  .page { min-inline-size: 2.75rem; min-block-size: 2.75rem; }
+}
+
+/* --------------------------------------------------------- RADIO CARDS
+   The pattern every booking form needs: a choice you can hit with a thumb. */
+.choice-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.choice {
+  position: relative;
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease-standard), background-color var(--dur-2) var(--ease-standard);
+}
+.choice:hover { border-color: var(--border-strong); }
+.choice input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice:has(input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.choice:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.choice-body { display: flex; flex-direction: column; gap: 2px; }
+.choice-title { font-size: var(--fs-2); font-weight: var(--fw-medium); }
+.choice-note { font-size: var(--fs-1); color: var(--text-muted); }
+
+/* --------------------------------------------------------------- SWITCH
+   A checkbox that reads as a switch. Uses the native input underneath, so the
+   keyboard, the label and the form submission all behave. */
+.switch { display: inline-flex; align-items: center; gap: var(--sp-3); cursor: pointer; }
+.switch input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.switch-track {
+  inline-size: 2.75rem; block-size: 1.5rem; flex: none;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+  position: relative;
+  transition: background-color var(--dur-2) var(--ease-standard);
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px; inset-inline-start: 2px;
+  inline-size: 1.25rem; block-size: 1.25rem;
+  border-radius: var(--r-full);
+  background: var(--paper);
+  box-shadow: var(--e-1);
+  transition: inset-inline-start var(--dur-3) var(--ease-out);
+}
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track::after { inset-inline-start: calc(100% - 1.25rem - 2px); }
+.switch input:focus-visible + .switch-track { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
+.switch input:disabled + .switch-track { opacity: .5; }
+.switch-label { font-size: var(--fs-2); }

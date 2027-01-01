@@ -183,3 +183,233 @@ body.has-action-bar { padding-block-end: 5.5rem; }
   font-weight: var(--fw-medium);
   max-inline-size: var(--measure-ui);
 }
+
+/* ------------------------------------------------- THEME-AWARE INVERSION
+   .section-dark and .cta-band are "inverted" bands: ink background, paper
+   text. On a dark page that inversion lands the wrong way round — a bright
+   band with grey paragraphs. In the dark theme they become raised bands
+   instead, which is the same idea (a change of surface) without the glare. */
+[data-theme="dark"] .section-dark,
+[data-theme="auto"] .section-dark {
+  background: var(--surface-50);
+  color: var(--text);
+}
+[data-theme="dark"] .section-dark :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display),
+[data-theme="auto"] .section-dark :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display) { color: var(--text); }
+[data-theme="dark"] .section-dark :is(p, .t-body, .t-lede, li),
+[data-theme="auto"] .section-dark :is(p, .t-body, .t-lede, li) { color: var(--text-secondary); }
+[data-theme="dark"] .section-dark :is(.t-eyebrow, .t-small, .t-micro),
+[data-theme="auto"] .section-dark :is(.t-eyebrow, .t-small, .t-micro) { color: var(--text-muted); }
+[data-theme="dark"] .section-dark .card,
+[data-theme="auto"] .section-dark .card { background: var(--surface-100); border-color: var(--line-200); color: var(--text); }
+[data-theme="dark"] .section-dark .card :is(.card-text, .t-small),
+[data-theme="auto"] .section-dark .card :is(.card-text, .t-small) { color: var(--text-secondary); }
+[data-theme="dark"] .section-dark .badge,
+[data-theme="auto"] .section-dark .badge { background: var(--surface-100); color: var(--text-secondary); }
+[data-theme="dark"] .section-dark .btn-secondary,
+[data-theme="auto"] .section-dark .btn-secondary { --btn-fg: var(--text); --btn-border: var(--border-strong); }
+
+[data-theme="dark"] .cta-band,
+[data-theme="auto"] .cta-band { background: var(--surface-100); color: var(--text); }
+[data-theme="dark"] .cta-band .t-h2,
+[data-theme="auto"] .cta-band .t-h2 { color: var(--text); }
+[data-theme="dark"] .cta-band p,
+[data-theme="auto"] .cta-band p { color: var(--text-secondary); }
+
+/* ==========================================================================
+   APP SCAFFOLD — the shape of a working page, not a marketing page.
+   The kitchen had no answer to "how do I lay out a tool", so the third page
+   invented one. This is that answer, with the two mobile traps closed.
+
+   <div class="app">
+     <header class="app-bar">…</header>        sticky toolbar
+     <nav class="app-nav">…</nav>              sidebar at >=1024, drawer below
+     <main class="app-main">…</main>           the working area
+     <aside class="app-tray">…</aside>         the order / summary tray
+   </div>
+   ========================================================================== */
+.app {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: "bar" "main";
+  gap: 0;
+  min-block-size: 100dvh;
+  align-content: start;
+}
+.app-bar {
+  grid-area: bar;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-block-size: 3.5rem;
+  padding-inline: var(--gutter);
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-block-end: 1px solid var(--border);
+}
+.app-bar .app-bar-title { font-size: var(--fs-3); font-weight: var(--fw-bold); margin-inline-end: auto; min-inline-size: 0; }
+.app-nav { display: none; }
+.app-main { grid-area: main; padding-block: var(--sp-5) var(--sp-9); min-inline-size: 0; }
+.app-main > .container, .app-main > .container-ar { padding-inline: var(--gutter); }
+
+@media (min-width: 1024px) {
+  .app {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-areas: "bar bar" "nav main";
+  }
+  .app-nav {
+    grid-area: nav;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    padding: var(--sp-4) var(--sp-3);
+    border-inline-end: 1px solid var(--border);
+    position: sticky;
+    inset-block-start: 3.5rem;
+    block-size: calc(100dvh - 3.5rem);
+    overflow-y: auto;
+  }
+  .app-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+    font-size: var(--fs-1);
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  .app-nav a:hover { background: var(--bg-subtle); color: var(--text); }
+  .app-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-hover); font-weight: var(--fw-semi); }
+  /* A tray on a wide screen is a column, not a floating bar. */
+  .app:has(.app-tray) { grid-template-columns: 15rem minmax(0, 1fr) 20rem; grid-template-areas: "bar bar bar" "nav main tray"; }
+  .app-tray { position: sticky; inset-block-start: 3.5rem; align-self: start; max-block-size: calc(100dvh - 3.5rem); overflow-y: auto; }
+}
+
+/* --------------------------------------------------------------- TRAY
+   The order summary: line items, a total, one primary action. Sticky at the
+   bottom on a phone, a column on a desktop.
+
+   THE RULE THAT MATTERS, and that the third page had to learn: a sticky tray
+   at 390 covers the end of the list under it. The list reserves that space,
+   so nothing is ever permanently hidden behind the tray. Add class
+   .has-tray to the scrolling list container. */
+.tray {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+}
+@media (max-width: 1023px) {
+  .app-tray {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--z-header);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    border-block-end: 0;
+    box-shadow: var(--e-3);
+    padding-block-end: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  }
+  /* The space the tray will occupy, reserved at the end of the list. 11rem is
+     the measured height of a tray with two lines and one button at 390. */
+  .has-tray { padding-block-end: 11rem; }
+}
+.tray-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.tray-title { font-size: var(--fs-3); font-weight: var(--fw-bold); }
+.tray-count { font-size: var(--fs-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.tray-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); max-block-size: 12rem; overflow-y: auto; }
+.tray-item { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-1); }
+.tray-item-name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray-item-price { font-variant-numeric: tabular-nums; unicode-bidi: isolate; white-space: nowrap; }
+.tray-total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding-block-start: var(--sp-3); border-block-start: 1px solid var(--border); font-weight: var(--fw-bold); }
+.tray-total-value { font-size: var(--fs-4); font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+
+/* ------------------------------------------------------ DENSE DATA TABLE
+   A catalogue, a price list, a result set. Same table markup, tighter rules,
+   a header that stays put, a column of checkboxes, and a stacked form of the
+   same row on a phone — where a 6-column table is unreadable, not scrollable.
+
+   <div class="table-dense-wrap"><table class="table table-dense" data-stack>
+     <thead><tr><th scope="col" class="col-check">…</th><th scope="col">التحليل</th>…
+   Rows carry data-label on each cell for the stacked form. */
+.table-dense-wrap { position: relative; overflow: auto; max-block-size: 70vh; border: 1px solid var(--border); border-radius: var(--r-lg); }
+.table-dense { font-size: var(--fs-1); }
+.table-dense thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--bg-subtle);
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+}
+.table-dense tbody tr:nth-child(even) { background: color-mix(in oklab, var(--bg-subtle) 55%, transparent); }
+.table-dense tbody tr:hover { background: var(--bg-sunken); }
+.table-dense tbody tr[aria-selected="true"] { background: var(--accent-soft); }
+.table-dense th, .table-dense td { padding: var(--sp-2) var(--sp-3); }
+.table-dense .col-check { inline-size: 2.75rem; text-align: center; }
+.table-dense .col-check input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--accent); }
+/* Group rows: a department heading inside the same table. */
+.table-dense tr.group-row th {
+  position: static;
+  background: var(--bg-sunken);
+  font-size: var(--fs-micro);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+  border-block-start: 1px solid var(--border);
+}
+/* A Latin code inside an Arabic cell: isolate it, keep it LTR, keep the digits
+   tabular. Without this the code jumps to the other end of the cell. */
+.table-dense .code-cell { direction: ltr; unicode-bidi: isolate; font-family: var(--font-mono); font-size: 0.94em; text-align: start; }
+.table-dense td.num, .table-dense th.num { text-align: end; }
+
+@media (max-width: 640px) {
+  /* Stacked form: each row becomes a small card of label/value pairs. */
+  .table-dense[data-stack] { display: block; }
+  .table-dense[data-stack] thead { display: none; }
+  .table-dense[data-stack] tbody, .table-dense[data-stack] tr, .table-dense[data-stack] td, .table-dense[data-stack] th { display: block; }
+  .table-dense[data-stack] tr { border-block-end: 1px solid var(--border); padding: var(--sp-3); }
+  .table-dense[data-stack] td { border: 0; padding: var(--sp-1) 0; display: flex; gap: var(--sp-3); justify-content: space-between; align-items: baseline; }
+  .table-dense[data-stack] td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: var(--fs-micro);
+    flex: none;
+  }
+  .table-dense[data-stack] td.num { text-align: end; }
+  .table-dense[data-stack] .col-check { display: flex; inline-size: auto; }
+}
+
+/* --------------------------------------------------------- RESULT CARD
+   The end of a flow: a reference number, what happens next, one way out.
+   The reference is Latin and isolated, because that is what the customer will
+   read to a human on the phone. */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--bg);
+}
+.result-icon { inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--r-full); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-hover); }
+.result-title { font-size: var(--fs-5); font-weight: var(--fw-bold); line-height: 1.3; }
+.result-ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  font-size: var(--fs-1);
+  color: var(--text-secondary);
+}
+.result-ref b { font-size: var(--fs-3); font-variant-numeric: tabular-nums; unicode-bidi: isolate; color: var(--text); }

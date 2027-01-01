@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+  templates/email.html — the transactional email a clinic or a restaurant sends.
+
+  WHY IT LOOKS LIKE 2005: email clients are not browsers. Outlook renders with
+  Word's engine, Gmail strips <head> styles in some contexts, and flex/grid are
+  ignored by most. Tables, inline styles and a max width are the only layout
+  that survives all of them. This file is the same design language as the
+  system — the same ink, the same accent slot, the same 4px spacing rhythm —
+  expressed in what email can actually render.
+
+  RULES BAKED IN:
+  - dir="rtl" lang="ar" on the table AND on the body, because some clients drop
+    the attribute from <html>.
+  - No web font. Arabic webfonts are stripped by Gmail and blocked by Outlook,
+    so the stack is the local Arabic-capable set: Segoe UI, Tahoma, Arial.
+  - line-height 1.7: email clients default tighter than the web, and Arabic
+    needs the room.
+  - No letter-spacing, ever, on Arabic.
+  - Colours are literal hex, not CSS variables: no email client resolves var().
+  - Dark mode: a <style> block for the clients that honour it (Apple Mail, iOS
+    Mail, Outlook.com), plus colours chosen so a client that force-inverts does
+    not end up with white on white.
+  - The button is a table cell with a background colour and padding, not an
+    image and not a <button>: images are blocked by default, and a button is
+    not clickable in most clients.
+
+  WHAT TO CHANGE PER SEND: the brand line, the heading, the rows in the details
+  table, the button URL and label, the footer address, and the preheader text.
+-->
+<html dir="rtl" lang="ar" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>تأكيد الحجز</title>
+<!-- Preheader: the grey line next to the subject in the inbox list. Hidden in
+     the body, because clients pull the first text they find. -->
+<style>
+  /* Clients that honour <style>: Apple Mail, iOS, Outlook.com, Samsung Mail. */
+  @media (prefers-color-scheme: dark) {
+    .email-bg { background-color: #0B0B0C !important; }
+    .email-card { background-color: #131315 !important; }
+    .email-ink { color: #EDEDED !important; }
+    .email-ink-soft { color: #ADADAD !important; }
+    .email-rule { border-color: #2A2A2E !important; }
+    .email-accent { color: #46B99A !important; }
+    .email-btn { background-color: #46B99A !important; }
+    .email-btn a { color: #0B0B0C !important; }
+  }
+  @media (max-width: 600px) {
+    .email-card { width: 100% !important; }
+    .email-pad { padding-left: 20px !important; padding-right: 20px !important; }
+    .email-h1 { font-size: 22px !important; line-height: 1.35 !important; }
+    .email-stack { display: block !important; width: 100% !important; }
+    .email-stack + .email-stack { padding-top: 8px !important; }
+  }
+</style>
+</head>
+<body class="email-bg" style="margin:0; padding:0; background-color:#F1F1F4; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+
+  <!-- Preheader -->
+  <div style="display:none; font-size:1px; color:#F1F1F4; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
+    تم تأكيد موعدك — التفاصيل والمكان ورقم التواصل في الرسالة.
+    &#8203;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;
+  </div>
+
+  <table role="presentation" class="email-bg" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background-color:#F1F1F4;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+
+        <table role="presentation" class="email-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px; background-color:#FFFFFF; border-radius:12px; overflow:hidden;">
+
+          <!-- Brand line -->
+          <tr>
+            <td class="email-pad" style="padding:20px 32px; border-bottom:1px solid #E8E8EC;" align="right">
+              <span class="email-ink" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:16px; font-weight:700; color:#0F0F0F;">عيادة النور</span>
+              <span class="email-ink-soft" style="font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:13px; color:#63636B;">&nbsp;·&nbsp;أسيوط</span>
+            </td>
+          </tr>
+
+          <!-- Heading -->
+          <tr>
+            <td class="email-pad" style="padding:32px 32px 8px;" align="right">
+              <h1 class="email-h1" style="margin:0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:26px; line-height:1.35; font-weight:700; color:#0F0F0F;">
+                تم تأكيد موعدك
+              </h1>
+              <p class="email-ink-soft" style="margin:10px 0 0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:15px; line-height:1.7; color:#4A4A52;">
+                أهلاً كريم، موعدك محفوظ. التفاصيل أدناه، ولو احتجت تغييره راسلنا على واتساب قبل 24 ساعة.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Details: a two-column table, because a definition list collapses
+               in Outlook and a flex row collapses everywhere. -->
+          <tr>
+            <td class="email-pad" style="padding:20px 32px 8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                <tr>
+                  <td class="email-ink-soft" style="padding:12px 0; border-bottom:1px solid #E8E8EC; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:14px; line-height:1.6; color:#63636B; width:38%;" align="right">الخدمة</td>
+                  <td class="email-ink" style="padding:12px 0; border-bottom:1px solid #E8E8EC; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:15px; line-height:1.6; color:#0F0F0F; font-weight:600;" align="right">استشارة أولى — 30 دقيقة</td>
+                </tr>
+                <tr>
+                  <td class="email-ink-soft" style="padding:12px 0; border-bottom:1px solid #E8E8EC; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:14px; line-height:1.6; color:#63636B;" align="right">التاريخ</td>
+                  <td class="email-ink" style="padding:12px 0; border-bottom:1px solid #E8E8EC; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:15px; line-height:1.6; color:#0F0F0F;" align="right">
+                    <span dir="ltr" style="unicode-bidi:isolate;">Sat 9 Jan 2027</span> — <span dir="ltr" style="unicode-bidi:isolate;">10:30</span> ص
+                  </td>
+                </tr>
+                <tr>
+                  <td class="email-ink-soft" style="padding:12px 0; border-bottom:1px solid #E8E8EC; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:14px; line-height:1.6; color:#63636B;" align="right">المكان</td>
+                  <td class="email-ink" style="padding:12px 0; border-bottom:1px solid #E8E8EC; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:15px; line-height:1.6; color:#0F0F0F;" align="right">شارع الجمهورية، أسيوط — الدور الثاني</td>
+                </tr>
+                <tr>
+                  <td class="email-ink-soft" style="padding:12px 0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:14px; line-height:1.6; color:#63636B;" align="right">السعر</td>
+                  <td class="email-ink" style="padding:12px 0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:15px; line-height:1.6; color:#0F0F0F; font-weight:600;" align="right">
+                    <span dir="ltr" style="unicode-bidi:isolate;">350</span> جنيه
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Bulletproof button: a table cell with padding. Outlook needs the
+               mso-padding-alt hack, kept here because clinics use Outlook. -->
+          <tr>
+            <td class="email-pad" style="padding:16px 32px 32px;" align="right">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
+                <tr>
+                  <td class="email-btn" align="center" bgcolor="#0E5A46" style="background-color:#0E5A46; border-radius:8px; mso-padding-alt:14px 24px;">
+                    <a href="https://wa.me/201011066661" target="_blank"
+                       style="display:inline-block; padding:14px 24px; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:16px; font-weight:600; line-height:1.2; color:#FFFFFF; text-decoration:none; border-radius:8px;">
+                      تأكيد على واتساب
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <p class="email-ink-soft" style="margin:12px 0 0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:13px; line-height:1.7; color:#63636B;">
+                أو اتصل على <a href="tel:+201011066661" dir="ltr" style="color:#0E5A46; text-decoration:none; unicode-bidi:isolate;">0101 106 6661</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td class="email-pad" style="padding:20px 32px 28px; background-color:#F7F7FA; border-top:1px solid #E8E8EC;" align="right">
+              <p class="email-ink-soft" style="margin:0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:12px; line-height:1.7; color:#63636B;">
+                عيادة النور — شارع الجمهورية، أسيوط · السبت إلى الخميس، 10 ص — 8 م
+              </p>
+              <p class="email-ink-soft" style="margin:6px 0 0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:12px; line-height:1.7; color:#8A8A93;">
+                وصلتك هذه الرسالة لأنك حجزت موعداً. <a href="{{unsubscribe_url}}" style="color:#63636B; text-decoration:underline;">إلغاء الاشتراك</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+
+        <p class="email-ink-soft" style="margin:16px 0 0; font-family:'Segoe UI',Tahoma,Arial,sans-serif; font-size:11px; line-height:1.6; color:#8A8A93;" align="center">
+          رسالة آلية، لا ترد عليها مباشرة.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

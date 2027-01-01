@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام التصميم — التوكنز والدليل</title>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="system/system.css">
 <script src="system/motion.js" defer></script>
 <script src="system/ui.js" defer></script>
@@ -31,6 +32,7 @@
       <a href="#patterns">التركيبات</a>
       <a href="#timing">الوقت</a>
       <a href="kitchen.html">المكوّنات</a>
+      <a href="audit.html">القياس</a>
     </nav>
     <button class="nav-toggle" data-drawer-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="القائمة">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -45,7 +47,8 @@
     </button>
   </div>
   <nav aria-label="أقسام">
-    <a href="#type">الخط</a><a href="#space">المسافات</a><a href="#color">اللون</a><a href="#motion">الحركة</a><a href="#patterns">التركيبات</a><a href="#timing">الوقت</a><a href="kitchen.html">المكوّنات</a><a href="proof.html">صفحة نموذجية</a>
+    <a href="#type">الخط</a><a href="#space">المسافات</a><a href="#color">اللون</a><a href="#motion">الحركة</a><a href="#patterns">التركيبات</a><a href="#timing">الوقت</a><a href="kitchen.html">المكوّنات</a>
+      <a href="audit.html">القياس</a><a href="proof.html">صفحة نموذجية</a>
   </nav>
 </div>
 
@@ -117,16 +120,30 @@
         <h2 class="t-h2">سلّم واحد، ونسبة تباين محسوبة</h2>
         <p class="t-body">الأسطح البيضا هي الافتراضي (348 استعمالاً)، والنص قريب من الأسود، والحدود 217. النسب محسوبة، لا مقدّرة.</p>
       </div>
+      <p class="t-eyebrow" style="margin-block-end: var(--sp-2)">الوضع الفاتح</p>
       <div class="swatch" data-reveal>
-        <div style="background:var(--ink-900);color:#fff">ink-900<span>19.17:1</span></div>
-        <div style="background:var(--ink-700);color:#fff">ink-700<span>13.51:1</span></div>
-        <div style="background:var(--ink-600);color:#fff">ink-600<span>8.78:1</span></div>
-        <div style="background:var(--ink-500);color:#fff">ink-500<span>5.95:1</span></div>
-        <div style="background:var(--ink-400);color:#fff">ink-400<span>3.42:1 · كبير فقط</span></div>
-        <div style="background:var(--line-200);color:#111">line-200<span>حدود</span></div>
-        <div style="background:var(--surface-50);color:#111">surface-50<span>سطح ثانوي</span></div>
-        <div style="background:var(--accent);color:#fff">accent<span>8.17:1</span></div>
+        <div style="background:#0F0F0F;color:#FFFFFF">ink-900<span>19.17:1</span></div>
+        <div style="background:#2E2E33;color:#FFFFFF">ink-700<span>13.51:1</span></div>
+        <div style="background:#4A4A52;color:#FFFFFF">ink-600<span>8.78:1</span></div>
+        <div style="background:#63636B;color:#FFFFFF">ink-500<span>5.95:1</span></div>
+        <div style="background:#8A8A93;color:#000000">ink-400<span>3.42:1 · كبير فقط</span></div>
+        <div style="background:#D9D9D9;color:#0F0F0F">line-200<span>حدود</span></div>
+        <div style="background:#F7F7FA;color:#0F0F0F">surface-50<span>سطح ثانوي</span></div>
+        <div style="background:#0E5A46;color:#FFFFFF">accent<span>8.17:1</span></div>
       </div>
+
+      <p class="t-eyebrow" style="margin-block: var(--sp-5) var(--sp-2)">الوضع الداكن — السلم محلول بحيث يحمل كل درجة نفس النسبة</p>
+      <div class="swatch" data-reveal>
+        <div style="background:#0B0B0C;color:#EDEDED">paper<span>—</span></div>
+        <div style="background:#131315;color:#EDEDED">surface-50<span>1.11:1</span></div>
+        <div style="background:#1A1A1D;color:#EDEDED">surface-100<span>1.19:1</span></div>
+        <div style="background:#0B0B0C;color:#D6D6D6;border-color:#2A2A2E">ink-700<span>13.54:1</span></div>
+        <div style="background:#0B0B0C;color:#ADADAD;border-color:#2A2A2E">ink-600<span>8.77:1</span></div>
+        <div style="background:#0B0B0C;color:#8D8D8D;border-color:#2A2A2E">ink-500<span>5.93:1</span></div>
+        <div style="background:#666666;color:#FFFFFF;border-color:#2A2A2E">ink-400<span>3.43:1</span></div>
+        <div style="background:#46B99A;color:#0B0B0C">accent<span>8.12:1</span></div>
+      </div>
+      <p class="t-small" style="margin-block-start: var(--sp-3)">النص الأساسي في الداكن 16.8:1 لا 19.17:1: الأبيض الكامل على خلفية داكنة يُرسم أثقل بصرياً، والتسع مواقع المقيسة التي تقدّم وضعين تتوقف عند <span class="spec">#EDEDED</span>. ووزن المتن 500 لا 400 — مقيس في <a href="audit.html">صفحة القياس</a>.</p>
       <div class="alert" style="margin-block-start: var(--sp-5)">
         <div>
           <div class="alert-title">اللون الوحيد الذي يُبدَّل لكل عميل</div>
@@ -200,7 +217,7 @@
         <h2 class="t-h2">سطر واحد، وأي مشروع يشتغل</h2>
       </div>
       <div class="prose wide">
-        <pre class="card card-flat spec" style="direction:ltr;text-align:left;overflow-x:auto;white-space:pre">&lt;html dir="rtl" lang="ar"&gt;
+        <pre class="card card-flat spec" tabindex="0" role="region" aria-label="مثال كود التبنّي" style="direction:ltr;text-align:left;overflow-x:auto;white-space:pre">&lt;html dir="rtl" lang="ar"&gt;
 &lt;link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/system/system.css"&gt;
 &lt;script src="https://kareemaboeluser.github.io/design-system/system/motion.js" defer&gt;&lt;/script&gt;</pre>
         <p>التوكنز وحدها في <span class="spec">tokens/tokens.css</span>، والنسخة المقروءة آلياً في <span class="spec">tokens/tokens.json</span>. لتغيير هوية عميل: ثلاثة متغيرات فقط.</p>
