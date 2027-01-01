@@ -219,7 +219,7 @@
             <td class="num" data-l="#">1</td>
             <td class="nm" data-l="اللقطة">تثبيت المكان</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">11s</span><br><span class="q">بوتيمكين، الثلث الأول</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">1.0 – 1.2</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">1.0 – 1.2</bdi></td>
             <td data-l="الانتقال">ظهور، لا قطع</td>
             <td class="qs" data-l="السؤال">هل عرفنا أين نحن قبل أن يتحرك شيء؟</td>
           </tr>
@@ -227,7 +227,7 @@
             <td class="num" data-l="#">2</td>
             <td class="nm" data-l="اللقطة">إدخال الخطر</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">4.2s</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">0.8</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">0.8</bdi></td>
             <td data-l="الانتقال">قطع على الحركة</td>
             <td class="qs" data-l="السؤال">هل دخل الخطر بحركة أم بإعلان؟</td>
           </tr>
@@ -235,7 +235,7 @@
             <td class="num" data-l="#">3</td>
             <td class="nm" data-l="اللقطة">تضييق</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">2.4s</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">0.6</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">0.6</bdi></td>
             <td data-l="الانتقال">تضاد حجم</td>
             <td class="qs" data-l="السؤال">هل اقتربنا أم زادت الأشياء؟</td>
           </tr>
@@ -243,7 +243,7 @@
             <td class="num" data-l="#">4</td>
             <td class="nm" data-l="اللقطة">اللقطة الطويلة</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">65s</span><br><span class="q">هيتشكوك، لقطتان وقطع واحد</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">2.0 – 2.4</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">2.0 – 2.4</bdi></td>
             <td data-l="الانتقال">لا قطع داخل الرحلة</td>
             <td class="qs" data-l="السؤال">هل الرحلة بلا قطع فعلاً؟</td>
           </tr>
@@ -251,7 +251,7 @@
             <td class="num" data-l="#">5</td>
             <td class="nm" data-l="اللقطة">الكشف</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">عند الحد فقط</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">لا طول له</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">لا طول له</bdi></td>
             <td data-l="الانتقال">القطع الوحيد المسموح</td>
             <td class="qs" data-l="السؤال">هل المعلومة تُسلَّم عند الحد؟</td>
           </tr>
@@ -259,7 +259,7 @@
             <td class="num" data-l="#">6</td>
             <td class="nm" data-l="اللقطة">رد الفعل</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">0.5 – 2s</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">0.3 – 0.5</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">0.3 – 0.5</bdi></td>
             <td data-l="الانتقال">خط العين</td>
             <td class="qs" data-l="السؤال">هل نرى من يرى؟</td>
           </tr>
@@ -267,7 +267,7 @@
             <td class="num" data-l="#">7</td>
             <td class="nm" data-l="اللقطة">السكون</td>
             <td data-l="في المرجع"><span class="film" dir="ltr">3 – 7s</span></td>
-            <td class="scr num" dir="ltr" data-l="الشاشات">1.0</td>
+            <td class="scr num" data-l="الشاشات"><bdi dir="ltr">1.0</bdi></td>
             <td data-l="الانتقال">خروج، لا قطع</td>
             <td class="qs" data-l="السؤال">هل تُرك للمشاهد وقت ليقرر؟</td>
           </tr>
@@ -874,7 +874,7 @@
         'الكثافة <bdi dir="ltr">' + f1(it.density) + '</bdi>',
         '<bdi dir="ltr">' + CUTCODE[it.cut] + '</bdi>',
         it.inferred ? 'الصف مُستنتج من نوع القطع' : ''
-      ].filter(function (x) { return x; }).map(function (x) { return '<span>' + x + '</span>'; }).join('');
+      ].filter(function (x) { return x; }).map(function (x) { return '<span>' + x + '</span>'; }).join(' ');
       return '<article class="vcard" data-v="' + o.v + '">' +
         '<div class="vhead"><h3>' + it.n + '. ' + esc(it.name) + '</h3>' +
           '<span class="vtag">' + o.badge + '</span>' +
@@ -1045,8 +1045,8 @@
       return;
     }
     el.dataset.state = 'ok';
-    el.innerHTML = '<span>' + state.shots.length + ' لقطات</span><span><bdi dir="ltr">' + n0(A.total) + 'vh</bdi></span>' +
-      '<span><bdi dir="ltr">' + f2(A.screens) + '</bdi> شاشة</span><span>' + A.cuts + ' قطع</span><span>متصلة بلا فراغ</span>';
+    el.innerHTML = '<span>' + state.shots.length + ' لقطات</span> <span><bdi dir="ltr">' + n0(A.total) + 'vh</bdi></span>' +
+      '<span><bdi dir="ltr">' + f2(A.screens) + '</bdi> شاشة</span> <span>' + A.cuts + ' قطع</span> <span>متصلة بلا فراغ</span>';
   }
 
   function update() {
