@@ -7,7 +7,13 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var nodes = document.querySelectorAll('[data-reveal], [data-reveal-stagger]');
   if (!nodes.length) return;
-  if (reduce || !('IntersectionObserver' in window)) {
+  /* ?static=1 (or data-motion-off on <html>) shows everything at once.
+     Use it for full-page screenshots and print: reveal elements are opacity:0
+     until they are observed, so a screenshot taken without scrolling catches
+     them invisible and the page looks broken. */
+  var still = /(^|[?&])static=1(&|$)/.test(location.search) ||
+              document.documentElement.hasAttribute('data-motion-off');
+  if (reduce || still || !('IntersectionObserver' in window)) {
     for (var i = 0; i < nodes.length; i++) nodes[i].classList.add('is-in');
     return;
   }
