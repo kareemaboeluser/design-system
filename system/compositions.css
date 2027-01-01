@@ -1,0 +1,185 @@
+/* ==========================================================================
+   compositions.css — the page-level patterns every business page needs.
+   These exist because two real pages had to write each of them by hand.
+   Additive: nothing here changes an existing class.
+   ========================================================================== */
+
+/* ------------------------------------------------- HERO WITH A FIGURE
+   Text and an offset image, with a small tag pinned to the image.
+   <div class="hero-media">
+     <div>…eyebrow, h1, lede, actions…</div>
+     <div class="hero-figure"><img …><span class="hero-tag">…</span></div>
+   </div> */
+.hero-media {
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .hero-media { grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-8); }
+  .hero-media-reverse > :first-child { order: 0; }
+  .hero-media-reverse { grid-template-columns: 0.95fr 1.05fr; }
+}
+.hero-figure { position: relative; }
+.hero-figure img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--media-focus, 50% 50%);
+  aspect-ratio: var(--hero-ratio, 4 / 5);
+  border-radius: var(--r-xl);
+  background: var(--surface-100);
+}
+@media (max-width: 1023px) {
+  .hero-figure img { aspect-ratio: var(--hero-ratio-mobile, 16 / 10); }
+}
+.hero-tag {
+  position: absolute;
+  inset-block-end: var(--sp-4);
+  inset-inline-start: var(--sp-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--paper);
+  color: var(--ink-900);
+  border-radius: var(--r-full);
+  box-shadow: var(--e-2);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-medium);
+}
+
+/* --------------------------------------------- FULL-BLEED BAND WITH SCRIM
+   Place directly inside <main>, not inside .container.
+   <section class="bleed"><div class="bleed-media"><img …></div>
+     <div class="bleed-content container">…</div></section> */
+.bleed { position: relative; isolation: isolate; overflow: clip; }
+.bleed-media { position: absolute; inset: 0; z-index: -1; }
+.bleed-media img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--media-focus, 50% 50%); }
+.bleed::after {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top,
+    color-mix(in oklab, black 62%, transparent) 0%,
+    color-mix(in oklab, black 26%, transparent) 55%,
+    color-mix(in oklab, black 8%, transparent) 100%);
+}
+.bleed-content {
+  position: relative;
+  color: var(--paper);
+  padding-block: clamp(3.5rem, 2rem + 9vw, 9rem);
+}
+.bleed-content h1, .bleed-content h2, .bleed-content .t-display, .bleed-content .t-h1, .bleed-content .t-h2 { color: var(--paper); }
+.bleed-content p, .bleed-content .t-body, .bleed-content .t-lede { color: color-mix(in oklab, white 84%, black); }
+
+/* ------------------------------------------------------- DARK SECTION
+   .cta-band is one block; a page often needs a whole dark band. */
+.section-dark { background: var(--ink-900); color: var(--paper); }
+.section-dark h1, .section-dark h2, .section-dark h3, .section-dark .t-h1,
+.section-dark .t-h2, .section-dark .t-h3, .section-dark .t-display { color: var(--paper); }
+.section-dark p, .section-dark .t-body, .section-dark .t-lede, .section-dark li { color: color-mix(in oklab, white 78%, black); }
+.section-dark .t-eyebrow, .section-dark .t-small, .section-dark .t-micro { color: color-mix(in oklab, white 60%, black); }
+.section-dark .card {
+  background: color-mix(in oklab, white 6%, transparent);
+  border-color: color-mix(in oklab, white 14%, transparent);
+  color: var(--paper);
+}
+.section-dark .card .card-text, .section-dark .card .t-small { color: color-mix(in oklab, white 70%, black); }
+.section-dark .badge { background: color-mix(in oklab, white 12%, transparent); color: var(--paper); }
+.section-dark .btn-secondary { --btn-fg: var(--paper); --btn-border: color-mix(in oklab, white 30%, transparent); }
+.section-dark .btn-secondary:hover { background: color-mix(in oklab, white 10%, transparent); }
+
+/* ------------------------------------------- PRICE LIST WITH LEADERS
+   <ul class="price-list"><li class="price-item"><span class="price-name">…</span>
+     <span class="leader"></span><span class="price-amount">350</span></li></ul> */
+.price-list { list-style: none; margin: 0; padding: 0; }
+.price-item { display: flex; align-items: baseline; gap: var(--sp-2); padding-block: var(--sp-3); }
+.price-item + .price-item { border-block-start: 1px solid var(--line-100); }
+.price-name { font-size: var(--fs-2); color: var(--ink-900); }
+.price-note { display: block; font-size: var(--fs-1); color: var(--text-muted); }
+.leader { flex: 1 1 auto; border-block-end: 1px dotted var(--border-strong); translate: 0 -0.3em; min-inline-size: var(--sp-5); }
+.price-amount {
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- STEP CARD
+   <div class="step"><span class="step-num">1</span><div class="step-body">…</div></div> */
+.step { display: flex; gap: var(--sp-4); align-items: flex-start; }
+.step-num {
+  inline-size: 2.25rem; block-size: 2.25rem; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-2);
+}
+.step-body { display: flex; flex-direction: column; gap: var(--sp-1); }
+.step-title { font-size: var(--fs-3); font-weight: var(--fw-bold); line-height: 1.4; }
+.step-text { font-size: var(--fs-1); color: var(--text-secondary); line-height: 1.55; }
+.step-line { display: flex; flex-direction: column; gap: var(--sp-5); }
+.step-line .step + .step { position: relative; }
+
+/* --------------------------------------- STICKY MOBILE ACTION BAR
+   Phone-only bottom bar. Add class="has-action-bar" to <body> so the footer
+   is not hidden behind it; safe-area padding keeps it off the home indicator. */
+.action-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-header);
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  padding-inline: var(--gutter);
+  padding-block: var(--sp-3);
+  padding-block-end: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in oklab, var(--paper) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+  border-block-start: 1px solid var(--border);
+}
+.action-bar .btn { flex: 1 1 auto; }
+body.has-action-bar { padding-block-end: 5.5rem; }
+@media (min-width: 768px) {
+  .action-bar { display: none; }
+  body.has-action-bar { padding-block-end: 0; }
+}
+
+/* ------------------------------------------------------- TEXT MARQUEE
+   Duplicate the track twice inside .marquee; the second copy fills the gap.
+   Movement follows the reading direction, pauses on hover, and stops entirely
+   under reduced motion. */
+.marquee { display: flex; overflow: hidden; gap: var(--sp-6); mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent); }
+.marquee-track {
+  display: flex; align-items: center; gap: var(--sp-6); flex: none;
+  animation: marquee-scroll var(--marquee-duration, 32s) linear infinite;
+}
+[dir="rtl"] .marquee-track { animation-direction: reverse; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+.marquee-item { font-size: var(--fs-3); color: var(--text-secondary); white-space: nowrap; }
+@keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { mask-image: none; }
+  .marquee-track { animation: none; }
+  .marquee-track:nth-child(2) { display: none; }
+}
+
+/* ---------------------------------------------------- PULL QUOTE / NOTE
+   A quiet emphasised block that is not an alert. */
+.pullquote {
+  margin: 0;
+  padding-inline-start: var(--sp-5);
+  border-inline-start: 2px solid var(--accent);
+  font-size: var(--fs-5);
+  line-height: 1.45;
+  font-weight: var(--fw-medium);
+  max-inline-size: var(--measure-ui);
+}
