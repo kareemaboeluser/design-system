@@ -87,7 +87,7 @@
 
   <section class="section container">
     <h2>مثال عامل · خمس لقطات، أربعة أنواع قطع</h2>
-    <p class="muted">هذا الشريط كله من <code class="mono">cinema.js</code> وحده: 400vh، 5.6 ثانية محسوسة، 12 حدثًا. مرّر داخل الكادر.</p>
+    <p class="muted">هذا الشريط كله من <code class="mono">cinema.js</code> وحده: 400vh، <span id="felt-total">5.6</span> ثانية محسوسة، <span id="ev-total">11</span> حدثًا. مرّر داخل الكادر.</p>
   </section>
 
   <!-- ============ the demo ============ -->
@@ -333,6 +333,12 @@ cinema.currentVh()</pre>
       }
       window.addEventListener('scroll', tick, { passive: true });
       tick();
+      /* the page states the numbers the engine counts, not numbers typed by hand */
+      var m = c.measure();
+      var evTotal = document.getElementById('ev-total');
+      var feltTotal = document.getElementById('felt-total');
+      if (evTotal) evTotal.textContent = m.totalEvents;
+      if (feltTotal) feltTotal.textContent = m.shots.reduce(function (a, s) { return a + s.felt; }, 0).toFixed(1);
     }
   });
 
