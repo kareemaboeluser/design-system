@@ -153,7 +153,10 @@
 
 /* Stat block: the number is the point, the label is the note. */
 .stat { display: flex; flex-direction: column; gap: var(--sp-1); }
-.stat-value { font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-size: var(--fs-7); font-weight: var(--fw-bold); line-height: 1.1; letter-spacing: var(--ls-latin-tight); direction: ltr; unicode-bidi: isolate; }
+.stat-value { font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-size: var(--fs-7); font-weight: var(--fw-bold); line-height: 1.1; letter-spacing: var(--ls-latin-tight); unicode-bidi: isolate; }
+/* No direction on numbers inside a start-aligned block: the bidi algorithm
+   already keeps digits left-to-right, and forcing direction flipped them to
+   the far edge of every card (caught at 1280 and 390). */
 .stat-label { font-size: var(--fs-1); color: var(--text-muted); }
 
 /* ---------------------------------------------------------------- BADGE */
@@ -218,12 +221,15 @@
 }
 .accordion summary::-webkit-details-marker { display: none; }
 .accordion summary::after {
-  content: ""; inline-size: 0.7rem; block-size: 0.7rem; flex: none;
-  border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor;
-  transform: rotate(45deg);
+  content: ""; inline-size: 0.8rem; block-size: 0.8rem; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform var(--dur-3) var(--ease-standard);
 }
-.accordion details[open] summary::after { transform: rotate(-135deg); }
+/* Closed points down, open points up — same in RTL and LTR. The border-triangle
+   version pointed right when closed and left when open in Arabic (caught at 1280). */
+.accordion details[open] summary::after { transform: rotate(180deg); }
 .accordion .accordion-body { padding-block-end: var(--sp-4); max-inline-size: var(--measure-text); color: var(--text-secondary); line-height: var(--lh-body); }
 
 /* ---------------------------------------------------------------- TABLE */
@@ -234,7 +240,7 @@
 .table th { font-weight: var(--fw-semi); color: var(--ink-700); background: var(--bg-subtle); white-space: nowrap; }
 .table tr:last-child td { border-block-end: 0; }
 /* RTL rule 9: column order mirrors, digits stay LTR and tabular inside cells. */
-.table td.num, .table th.num { font-variant-numeric: tabular-nums; direction: ltr; text-align: end; }
+.table td.num, .table th.num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; text-align: end; }
 
 /* --------------------------------------------------------------- HEADER */
 .site-header {
