@@ -6,6 +6,7 @@
 <title>نظام التصميم — التوكنز والدليل</title>
 <link rel="stylesheet" href="system/system.css">
 <script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
 <style>
   /* Page chrome only. Nothing here is part of the system. */
   .doc-nav { position: sticky; inset-block-start: 4rem; }
@@ -29,8 +30,22 @@
       <a href="#motion">الحركة</a>
       <a href="kitchen.html">المكوّنات</a>
     </nav>
+    <button class="nav-toggle" data-drawer-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="القائمة">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
   </div>
 </header>
+<div class="drawer" id="menu" data-open="false" aria-hidden="true">
+  <div class="between">
+    <span class="brand">نظام التصميم</span>
+    <button class="nav-toggle" data-drawer-toggle="menu" aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav aria-label="أقسام">
+    <a href="#type">الخط</a><a href="#space">المسافات</a><a href="#color">اللون</a><a href="#motion">الحركة</a><a href="kitchen.html">المكوّنات</a><a href="proof.html">صفحة نموذجية</a>
+  </nav>
+</div>
 
 <main id="main">
   <section class="hero container">
