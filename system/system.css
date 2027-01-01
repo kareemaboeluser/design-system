@@ -3,4 +3,5 @@
 @import url("../tokens/fonts.css");
 @import url("base.css");
 @import url("components.css");
+@import url("compositions.css");
 @import url("motion.css");
