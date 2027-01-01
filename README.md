@@ -4,6 +4,7 @@ One system for every site built here. Derived from measurement, not taste: every
 
 - Tokens: [`tokens/tokens.css`](tokens/tokens.css) (CSS custom properties) · [`tokens/tokens.json`](tokens/tokens.json) (machine-readable)
 - Components: [`system/components.css`](system/components.css)
+- Compositions (hero with figure, full-bleed band, dark section, price list, steps, sticky mobile bar, marquee): [`system/compositions.css`](system/compositions.css)
 - Motion: [`system/motion.css`](system/motion.css) + [`system/motion.js`](system/motion.js)
 - Documentation page: [`index.html`](index.html) · Component gallery: [`kitchen.html`](kitchen.html) · Proof page: [`proof.html`](proof.html)
 
@@ -123,6 +124,10 @@ Deliberately still, because moving them is what makes a site feel cheap:
 - No icons are bundled: the system uses inline SVG so no icon licence travels with it.
 - Commercial families measured in the corpus (29LT Bukra, TheSans Arabic, GE SS Two) are not used anywhere in this system.
 
+## What the system actually buys
+
+Two real pages were built on it. The first took about 7 minutes of build and QA after research; the second about 4, roughly 40-45% faster, and the second page is smaller than the first. That is the honest number: the saving is real but it is not a multiplier, and part of it comes from the smaller page.
+
 ## Review pass (1 Jan 2027)
 
 The proof page was opened at 390 and 1280 and inspected pixel by pixel. Four defects were found and fixed in the system, not in the page:
@@ -131,6 +136,10 @@ The proof page was opened at 390 and 1280 and inspected pixel by pixel. Four def
 2. The accordion chevron pointed right when closed and left when open in Arabic, because it was built from a border triangle that follows the inline axis. Replaced with a rotating SVG mask: down when closed, up when open, in both directions.
 3. `.split-reverse` mirrored with `order`, which collided the two columns on the doctor section at 1280. Mirrored by template instead.
 4. `.grid-2` could not fit two columns inside a narrow split, so four stat cards stacked into a 700px column. Minimum track reduced from 18rem to 13rem.
+
+A second review, from the two pages built in parallel on this system, added the gaps they had to fill by hand: `.container-ar` used alone dropped its gutter (padding moved to the shared container rule), table row headers no longer carry the column tint, card media takes a ratio option and a crop focus, an accent button exists, and `compositions.css` now holds the hero-with-figure, full-bleed band with scrim, dark section, dotted-leader price list, numbered step card, sticky mobile action bar with safe-area padding, drawer link styles and the text marquee. All additive.
+
+Screenshots and print: reveal elements are invisible until observed, so use `?static=1` on the URL (or `data-motion-off` on `<html>`) to show everything at once.
 
 Also added in this pass: `system/ui.js` (drawer and tabs, keyboard-aware, Escape closes, arrow keys follow reading direction), and a mobile nav drawer on the docs and proof pages.
 
