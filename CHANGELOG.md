@@ -18,6 +18,20 @@ page at 390 and 1280 in light, dark and high contrast; every focusable element
 carries a visible ring measured by Tab; nothing is left invisible with
 scripting off or with motion reduced.
 
+## Unreleased
+
+**Added**
+
+- `rhythm.html`: the phase-6 yardstick as a working tool rather than a table in
+  a PDF. Paste or edit a shot list (name, from/to vh, cut type, event density,
+  yardstick row) and it returns a verdict per shot against the seven-row
+  reference with the reason stated, the total height, the felt seconds at one
+  pace (1.4 s per 100vh, the same factor for every shot), the rhythm curve over
+  scroll, and a reading of where the page accelerates and where it dwells
+  against the three measured scenes. Seeded with the seven dermatology shots
+  (660vh, 9.2 felt seconds). It reuses the tokens, themes and header of the
+  other pages: no new layer, no new token, no new dependency.
+
 ## 0.3.0 — 1 January 2027
 
 **Added**

@@ -1,0 +1,1139 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإيقاع · مسطرة الستوري بورد عاملة</title>
+<meta name="description" content="أداة تقيس ستوري بورد الصفحة لقطة بلقطة على مسطرة المرحلة 6: الطول، الشاشات، القطع، كثافة الأحداث، ومنحنى الإيقاع.">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system/bundle.css">
+<noscript><style>[data-reveal],[data-reveal-stagger]>*,[data-reveal-scroll]{opacity:1!important;transform:none!important;animation:none!important}</style></noscript>
+<script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
+<style>
+  /* Page chrome only. Nothing here is part of the system. */
+  .q { font-family: var(--font-mono); font-size: var(--fs-micro); direction: ltr; unicode-bidi: isolate; color: var(--text-muted); }
+  .num-big { font-size: var(--fs-6); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+  .rule { border: 0; border-block-start: 1px solid var(--line-100); margin-block: var(--sp-6); }
+
+  /* yardstick table */
+  .yard td, .yard th { vertical-align: top; }
+  .yard .qs { color: var(--text-secondary); font-size: var(--fs-1); line-height: 1.55; }
+  .yard .film { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+  .yard .scr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .yard .nm { font-weight: var(--fw-semi); }
+
+  @media (max-width: 767px) {
+    .yard thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .yard, .yard tbody, .yard tr { display: block; inline-size: 100%; }
+    .yard caption { display: block; inline-size: 100%; }
+    .yard tr { padding-block: var(--sp-3); border-block-end: 1px solid var(--line-200); }
+    .yard tr:last-child { border-block-end: 0; }
+    .table.yard td { display: block; direction: rtl; text-align: start; border: 0; padding: 3px 0; }
+    .table.yard td::before { content: attr(data-l); display: inline-block; inline-size: 4.5rem; font-size: 11px; line-height: 1.75; color: var(--text-secondary); vertical-align: top; }
+    /* the header keeps one row at 390: brand, two toggles, and the menu button */
+    .site-header .container { gap: var(--sp-2); }
+    .site-header .brand { font-size: var(--fs-2); }
+    .site-header .cluster-tight { gap: var(--sp-1); }
+    .site-header .cluster-tight .btn { font-size: 11px; padding: 4px 8px; }
+    .site-header .nav-toggle { inline-size: 2.25rem; block-size: 2.25rem; }
+  }
+
+  /* shot list editor */
+  .slist { display: grid; gap: var(--sp-2); margin-block-start: var(--sp-4); }
+  .srow { display: grid; gap: var(--sp-2) var(--sp-3); grid-template-columns: 1fr 1fr; padding: var(--sp-3); border: 1px solid var(--line-100); border-radius: var(--r-lg); background: var(--paper); }
+  .srow-name { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); }
+  .srow-n { inline-size: 1.5rem; block-size: 1.5rem; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font-weight: var(--fw-semi); font-size: var(--fs-micro); display: inline-flex; align-items: center; justify-content: center; flex: none; font-variant-numeric: tabular-nums; }
+  .scell { display: grid; gap: 2px; min-inline-size: 0; }
+  .scell > span { font-size: 11px; line-height: 1.4; color: var(--text-secondary); }
+  .scell .input, .scell .select { padding-block: 6px; font-size: var(--fs-1); inline-size: 100%; }
+  .scell input[type="number"] { direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+  .sout { font-family: var(--font-mono); font-size: var(--fs-1); color: var(--text-secondary); padding-block: 7px; direction: ltr; unicode-bidi: isolate; }
+  @media (max-width: 899px) {
+    .scell-wide { grid-column: 1 / -1; }
+    .srow-name { order: 1; }
+    .scell-from { order: 2; }
+    .scell-to { order: 3; }
+    .scell-len { order: 4; }
+    .scell-density { order: 5; }
+    .scell-cut { order: 6; }
+    .scell-role { order: 7; }
+  }
+  @media (min-width: 900px) {
+    .srow { grid-template-columns: minmax(9rem, 1.3fr) 4.8rem 4.8rem 4.8rem 9.8rem 5.4rem 11.4rem; align-items: end; }
+    .srow-name { grid-column: auto; }
+    .srow-head { display: grid; grid-template-columns: minmax(9rem, 1.3fr) 4.8rem 4.8rem 4.8rem 9.8rem 5.4rem 11.4rem; gap: var(--sp-3); padding-inline: var(--sp-3); font-size: 11px; color: var(--text-secondary); }
+    .srow-head > span { padding-block-end: var(--sp-1); }
+    .scell > span { display: none; }
+  }
+  .srow-head { display: none; }
+
+  /* paste panel */
+  .paste { margin-block-start: var(--sp-4); }
+  .paste textarea { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; direction: ltr; text-align: left; }
+  .tools-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-block-start: var(--sp-3); }
+  .status { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-block-start: var(--sp-3); font-size: var(--fs-1); }
+  .status > span { white-space: nowrap; }
+  .status[data-state="bad"] { color: var(--danger); }
+  .status[data-state="ok"] { color: var(--text-secondary); }
+
+  /* verdict cards */
+  .vcards { display: grid; gap: var(--sp-4); }
+  @media (min-width: 900px) { .vcards { grid-template-columns: 1fr 1fr; } }
+  .vcards > *, .reads > *, .defs > * { min-inline-size: 0; }
+  .vcard { min-inline-size: 0; border: 1px solid var(--line-200); border-inline-start: 3px solid var(--line-200); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); background: var(--paper); }
+  .vcard[data-v="ok"] { border-inline-start-color: var(--success); }
+  .vcard[data-v="over"], .vcard[data-v="under"], .vcard[data-v="dev"] { border-inline-start-color: var(--warning); }
+  .vcard[data-v="miss"] { border-inline-start-color: var(--danger); }
+  .vhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); }
+  .vhead h3 { font-size: var(--fs-3); margin: 0; }
+  .vtag { font-size: var(--fs-micro); font-weight: var(--fw-semi); border: 1px solid currentColor; border-radius: var(--r-full); padding: 1px 9px; white-space: nowrap; }
+  .vcard[data-v="ok"] .vtag { color: var(--success); }
+  .vcard[data-v="over"] .vtag, .vcard[data-v="under"] .vtag, .vcard[data-v="dev"] .vtag { color: var(--warning); }
+  .vcard[data-v="miss"] .vtag { color: var(--danger); }
+  .vrole { font-size: var(--fs-micro); color: var(--text-secondary); }
+  .vband { margin-block: var(--sp-3) var(--sp-2); }
+  .vband-track { position: relative; direction: ltr; block-size: 10px; border-radius: var(--r-full); background: var(--bg-sunken); }
+  .vband-ref { position: absolute; inset-block: 0; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--r-full); }
+  .vband-mark { position: absolute; inset-block: -4px; inline-size: 3px; border-radius: 2px; background: var(--text); }
+  .vband-mark[data-v="over"] { background: var(--warning); }
+  .vband-mark[data-v="under"], .vband-mark[data-v="dev"] { background: var(--warning); }
+  .vband-mark[data-v="miss"] { background: var(--danger); }
+  .vband-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); margin-block-start: 9px; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .vreason { margin-block: var(--sp-2) 0; font-size: var(--fs-2); line-height: 1.65; }
+  .vq { margin-block: var(--sp-2) 0; font-size: var(--fs-1); line-height: 1.7; color: var(--text-secondary); border-block-start: 1px dashed var(--line-200); padding-block-start: var(--sp-2); }
+  .vq b { color: var(--text); font-weight: var(--fw-semi); }
+  .vfacts { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-block: var(--sp-3) 0; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .vfacts > span { white-space: nowrap; }
+
+  /* chart */
+  .chart { inline-size: 100%; margin-block-start: var(--sp-4); }
+  .chart svg { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+  .ch-grid { stroke: var(--line-100); stroke-width: 1; }
+  .ch-axis { fill: var(--text-secondary); font-size: 11px; font-family: var(--font-mono); }
+  .ch-axis-ar { fill: var(--text-secondary); font-size: 11px; }
+  .ch-area { fill: var(--accent); opacity: .14; }
+  .ch-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .ch-med { stroke: var(--warning); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .ch-med-label { fill: var(--warning); font-size: 10.5px; }
+  .ch-cut { stroke: var(--line-200); stroke-width: 1; stroke-dasharray: 2 3; }
+  .ch-chip { fill: var(--paper); stroke: var(--line-200); stroke-width: 1; }
+  .ch-chip-t { fill: var(--text); font-size: 10px; font-family: var(--font-mono); }
+  .ch-dot { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+  .ch-note { fill: var(--text-muted); font-size: 10.5px; }
+
+  /* length strip */
+  .lens-wrap { position: relative; margin-block-start: var(--sp-4); padding-block-start: 20px; }
+  .lens { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; align-items: end; block-size: 96px; }
+  .lens-col { display: flex; flex-direction: column; justify-content: flex-end; block-size: 100%; }
+  .lens-bar { border-radius: 3px 3px 0 0; background: var(--accent-soft); border: 1px solid var(--accent); border-block-end: 0; min-block-size: 3px; }
+  .lens-cap { text-align: center; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-secondary); padding-block-start: 4px; font-variant-numeric: tabular-nums; }
+  .lens-med { position: absolute; inset-inline: 0; border-block-start: 1px dashed var(--warning); }
+  .lens-med span { position: absolute; inset-inline-start: 0; inset-block-start: -18px; font-size: 10.5px; line-height: 1; color: var(--warning); background: var(--paper); padding: 1px 4px; border-radius: 3px; }
+
+  /* reading list */
+  .reads { display: grid; gap: var(--sp-3); margin-block-start: var(--sp-4); }
+  .read { border: 1px solid var(--line-100); border-radius: var(--r-lg); padding: var(--sp-4); background: var(--bg-subtle); }
+  .read h3 { font-size: var(--fs-2); margin: 0 0 var(--sp-1); }
+  .read p { margin: 0; font-size: var(--fs-2); line-height: 1.7; }
+  .read .fig { font-family: var(--font-mono); font-size: var(--fs-1); color: var(--accent); }
+  .verdict-line { border-inline-start: 3px solid var(--accent); background: var(--accent-soft); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin-block-start: var(--sp-5); }
+  .verdict-line p { margin: 0; font-size: var(--fs-3); line-height: 1.7; }
+  .defs { display: grid; gap: var(--sp-3); }
+  @media (min-width: 760px) { .defs { grid-template-columns: 1fr 1fr; } }
+  .def { border-block-start: 1px solid var(--line-100); padding-block-start: var(--sp-2); }
+  .def dt { font-weight: var(--fw-semi); font-size: var(--fs-2); }
+  .def dd { margin: var(--sp-1) 0 0; font-size: var(--fs-1); line-height: 1.65; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">نظام التصميم</a>
+    <nav class="nav" aria-label="أقسام">
+      <a href="index.html">الدليل</a>
+      <a href="kitchen.html">المكوّنات</a>
+      <a href="motion.html">الحركة</a>
+      <a href="rhythm.html" aria-current="page">الإيقاع</a>
+      <a href="audit.html">القياس</a>
+      <a href="proof.html">صفحة نموذجية</a>
+    </nav>
+    <div class="cluster-tight">
+      <button class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false">الوضع الداكن</button>
+      <button class="btn btn-ghost btn-sm" data-contrast-toggle aria-pressed="false">تباين عالٍ</button>
+    </div>
+    <button class="nav-toggle" data-drawer-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="القائمة">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<div class="drawer" id="menu" data-open="false" aria-hidden="true">
+  <div class="between">
+    <span class="brand">نظام التصميم</span>
+    <button class="nav-toggle" data-drawer-toggle="menu" aria-label="إغلاق">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <nav aria-label="أقسام">
+    <a href="index.html">الدليل</a><a href="kitchen.html">المكوّنات</a><a href="motion.html">الحركة</a>
+    <a href="rhythm.html" aria-current="page">الإيقاع</a><a href="audit.html">القياس</a><a href="proof.html">صفحة نموذجية</a>
+  </nav>
+</div>
+
+<main id="main" class="container section">
+
+  <div class="section-head">
+    <p class="t-eyebrow">الإيقاع · مسطرة المرحلة 6، عاملة</p>
+    <h1 class="t-h1">الستوري بورد لا يُعجب به، يُقاس.</h1>
+    <p class="t-lede">
+      سبع لقطات قيست في فيلمين وصفحة حيّة في 1 يناير 2027 صارت مسطرة. هنا المسطرة أداة: تُدخل قائمة لقطات
+      بطولها ونوع قطعها وكثافة أحداثها، فتردّ حكماً لكل لقطة بالمرجع الذي يخصها، ثم تقرأ أين تتسارع الصفحة وأين تتمهل.
+      الحكم ليس درجة، بل جملة: ما الفرق، وكم مقداره، وما الذي يمنعه.
+    </p>
+  </div>
+
+  <section aria-labelledby="h-yard">
+    <h2 class="t-h2" id="h-yard">المسطرة: سبعة صفوف، وسؤال واحد لكل صف</h2>
+    <p class="t-body">
+      كل صف هو وظيفة لقطة، لا شكلها. الطول المرجعي في الفيلم، ومعادله في الصفحة بالشاشات (الشاشة الكاملة 100vh)،
+      ونوع الانتقال الذي يخصّه، والسؤال الذي يحكم عليه. الأداة أسفل الصفحة تقارن على عمود الشاشات وحده،
+      لأن هذا هو العمود الذي حوّلت به الورقة الفيلم إلى صفحة.
+    </p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table yard">
+        <caption>المسطرة كما وردت في ورقة المرحلة 6، ص 8</caption>
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>اللقطة</th>
+            <th>في المرجع</th>
+            <th class="num">الشاشات</th>
+            <th>الانتقال</th>
+            <th>السؤال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num" data-l="#">1</td>
+            <td class="nm" data-l="اللقطة">تثبيت المكان</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">11s</span><br><span class="q">بوتيمكين، الثلث الأول</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">1.0 – 1.2</td>
+            <td data-l="الانتقال">ظهور، لا قطع</td>
+            <td class="qs" data-l="السؤال">هل عرفنا أين نحن قبل أن يتحرك شيء؟</td>
+          </tr>
+          <tr>
+            <td class="num" data-l="#">2</td>
+            <td class="nm" data-l="اللقطة">إدخال الخطر</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">4.2s</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">0.8</td>
+            <td data-l="الانتقال">قطع على الحركة</td>
+            <td class="qs" data-l="السؤال">هل دخل الخطر بحركة أم بإعلان؟</td>
+          </tr>
+          <tr>
+            <td class="num" data-l="#">3</td>
+            <td class="nm" data-l="اللقطة">تضييق</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">2.4s</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">0.6</td>
+            <td data-l="الانتقال">تضاد حجم</td>
+            <td class="qs" data-l="السؤال">هل اقتربنا أم زادت الأشياء؟</td>
+          </tr>
+          <tr>
+            <td class="num" data-l="#">4</td>
+            <td class="nm" data-l="اللقطة">اللقطة الطويلة</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">65s</span><br><span class="q">هيتشكوك، لقطتان وقطع واحد</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">2.0 – 2.4</td>
+            <td data-l="الانتقال">لا قطع داخل الرحلة</td>
+            <td class="qs" data-l="السؤال">هل الرحلة بلا قطع فعلاً؟</td>
+          </tr>
+          <tr>
+            <td class="num" data-l="#">5</td>
+            <td class="nm" data-l="اللقطة">الكشف</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">عند الحد فقط</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">لا طول له</td>
+            <td data-l="الانتقال">القطع الوحيد المسموح</td>
+            <td class="qs" data-l="السؤال">هل المعلومة تُسلَّم عند الحد؟</td>
+          </tr>
+          <tr>
+            <td class="num" data-l="#">6</td>
+            <td class="nm" data-l="اللقطة">رد الفعل</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">0.5 – 2s</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">0.3 – 0.5</td>
+            <td data-l="الانتقال">خط العين</td>
+            <td class="qs" data-l="السؤال">هل نرى من يرى؟</td>
+          </tr>
+          <tr>
+            <td class="num" data-l="#">7</td>
+            <td class="nm" data-l="اللقطة">السكون</td>
+            <td data-l="في المرجع"><span class="film" dir="ltr">3 – 7s</span></td>
+            <td class="scr num" dir="ltr" data-l="الشاشات">1.0</td>
+            <td data-l="الانتقال">خروج، لا قطع</td>
+            <td class="qs" data-l="السؤال">هل تُرك للمشاهد وقت ليقرر؟</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t-small" style="margin-block-start: var(--sp-3)">
+      القاعدة الواحدة التي تستحق الحفظ، بنص الورقة: لا تسأل «هل هذا المشهد جميل؟» بل «كم ثانية يستغرق، وماذا يفعل المشاهد في هذه الثواني؟».
+      كل ما فوق يمكن قياسه، وهذا ما يجعل الحكم على الستوري بورد ممكناً بدل أن يكون ذوقاً.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-in" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-in">قائمة اللقطات</h2>
+    <p class="t-body">
+      كل صف لقطة: اسمها، وأين تبدأ وأين تنتهي بالـ vh، ونوع القطع الذي يدخلها، وكثافة أحداثها لكل 100vh،
+      والصف الذي تقابله في المسطرة. عدّل في أي خانة، والحكم يتحدّث تحتها في الحال.
+    </p>
+
+    <div class="card" style="margin-block-start: var(--sp-4)">
+      <div class="tools-row">
+        <button class="btn btn-secondary btn-sm" type="button" id="btn-seed">اللقطات السبع للعيادة الجلدية</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-empty">قائمة فارغة</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-copy">انسخ JSON</button>
+        <span class="q" id="pace-note"></span>
+      </div>
+
+      <div class="srow-head" aria-hidden="true">
+        <span>اللقطة</span><span>من</span><span>إلى</span><span>الطول</span><span>القطع</span><span>الكثافة</span><span>صف المسطرة</span>
+      </div>
+      <div class="slist" id="slist"></div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <details class="paste">
+        <summary class="t-small" style="cursor:pointer">لصق قائمة، أو تحميل ملف JSON</summary>
+        <p class="t-small" style="margin-block-start: var(--sp-2)">
+          يقبل الأداة مصفوفة لقطات، أو كائناً فيه <span class="q">shots</span>. لكل لقطة:
+          <span class="q">name</span> و<span class="q">from</span> و<span class="q">to</span> و<span class="q">cut</span>
+          (واحد من <span class="q">none hc mc ca ds</span>) و<span class="q">density</span> و<span class="q">role</span> (1 إلى 7، اختياري).
+        </p>
+        <div class="field" style="margin-block-start: var(--sp-2)">
+          <label class="field-label" for="paste">JSON</label>
+          <textarea class="textarea" id="paste" rows="7" dir="ltr" spellcheck="false" aria-describedby="paste-hint"></textarea>
+          <span class="field-hint" id="paste-hint">أو أفلت ملفاً هنا. الملف بصيغة .json فقط.</span>
+        </div>
+        <div class="tools-row">
+          <button class="btn btn-sm" type="button" id="btn-parse">اقرأ القائمة</button>
+          <label class="btn btn-ghost btn-sm" for="file" style="cursor:pointer">اختر ملفاً</label>
+          <input id="file" type="file" accept=".json,application/json" class="visually-hidden">
+        </div>
+      </details>
+    </div>
+  </section>
+  <section aria-labelledby="h-num" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-num">الأرقام</h2>
+    <p class="t-body">
+      أربعة أرقام تلخّص الصفحة كلها، ثم شكل الأطوال: كل عمود لقطة، وارتفاعه طولها. الخط المتقطّع هو الوسيط،
+      والمسافة بين العمود والخط هي ما يجعل الصفحة تُقرأ كرحلة أو كقائمة.
+    </p>
+    <div class="grid grid-3" id="stats" style="margin-block: var(--sp-5)"></div>
+    <div class="lens-wrap">
+      <div class="lens" id="lens"></div>
+    </div>
+    <p class="t-small" id="lens-note" style="margin-block-start: var(--sp-2)"></p>
+  </section>
+
+  <section aria-labelledby="h-verdict" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-verdict">الحكم، لقطة بلقطة</h2>
+    <p class="t-body">
+      لكل لقطة صف مسطرة يقابلها، وشريط يقارن طولها بالمدى المرجعي، ثم جملة تقول الفرق ومقداره وما يترتب عليه،
+      وسؤال المسطرة وجوابه من الأرقام. اللقطة التي لا يكون شرطها مكتملاً تأخذ حكماً ثالثاً: شرطها ناقص.
+    </p>
+    <div class="vcards" id="vcards" style="margin-block-start: var(--sp-5)"></div>
+  </section>
+
+  <section aria-labelledby="h-curve" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-curve">منحنى الإيقاع</h2>
+    <p class="t-body">
+      المحور الأفقي هو التمرير من أول الصفحة إلى آخرها، ويبدأ من اليمين لأن الصفحة عربية. الارتفاع هو كثافة الأحداث
+      لكل 100vh: أعلى يعني أسرع. كل خط منقّط هو قطع، وعليه رقم اللقطة ونوع القطع. الخط المتقطّع الأفقي هو وسيط كثافة الصفحة.
+    </p>
+    <div class="chart" id="chart"></div>
+    <ul class="t-small" style="margin-block-start: var(--sp-3); padding-inline-start: 1.2em">
+      <li>الخط الأخضر هو الكثافة عند منتصف كل لقطة، والمساحة تحته هي ما يمر به الزائر بين نقطة وأخرى.</li>
+      <li>الخطوط الرأسية المنقّطة هي القطع، أي اللحظة التي يُرفع فيها الكادر ويُستبدل. لا يوجد قطع في اللقطة الأولى ولا الأخيرة، فهما تبدأ وتنتهي بلا حدود.</li>
+      <li>حيث يقترب الخط من الصفر تكون الصفحة في سكون، وحيث يرتفع تكون في ازدحام. الأداة تقرأ الفرق بين كل لقطة والتي قبلها، لا الرقم وحده.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-read" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-read">أين تتسارع وأين تتمهل</h2>
+    <p class="t-body">
+      القراءة هنا من الأرقام وحدها: اتجاه الكثافة، وأكبر قفزة، وأكبر هبوط، وطول أطول لقطة مقابل وسيط الصفحة،
+      ثم مقارنة شكل الصفحة بشكل المرجعين المقيسين: بوتيمكين يقصّر لقطاته مع النزول، وآبل يضع وحدة واحدة طويلة بين نبضات متساوية.
+    </p>
+    <div class="reads" id="reads"></div>
+    <div class="verdict-line"><p id="final"></p></div>
+  </section>
+
+  <section aria-labelledby="h-defs" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-defs">كيف تُقرأ الأرقام، وما لا تحكم فيه الأداة</h2>
+    <dl class="defs" style="margin-block-start: var(--sp-4)">
+      <div class="def">
+        <dt>الثواني المحسوسة</dt>
+        <dd>الطول × 1.4 ÷ 100. معامل واحد لكل اللقطات، فالمقارنة بينها عادلة. الرقم ليس زمن وقوف الزائر: هو الزمن الذي تحتاجه حركة اللقطة ليكتمل عند سرعة تمرير واحدة. يُستخدم للمقارنة، لا للتصديق.</dd>
+      </div>
+      <div class="def">
+        <dt>سماحية الحد</dt>
+        <dd>عُشر شاشة، أي 10vh، على كل حد من حدود المرجع. لقطة بطول 0.9 شاشة تُحسب مطابقة لمرجع 1.0، ولقطة بطول 0.8 لا تُحسب.</dd>
+      </div>
+      <div class="def">
+        <dt>كثافة الأحداث</dt>
+        <dd>عدد العناصر التي تدخل الكادر أو تتحرك حركة مقصودة، لكل 100vh. هي ما يجعل لقطتين متساويتين في الطول تبدوان مختلفتين في السرعة.</dd>
+      </div>
+      <div class="def">
+        <dt>الفراغ الميت</dt>
+        <dd>مسافة تمرير لا تنتمي إلى لقطة: فجوة بين نهاية لقطة وبداية التالية. الأداة ترفضها، لأن الزائر يمرّ بها ولا يحدث فيها شيء، وهذا أسوأ من لقطة سيئة.</dd>
+      </div>
+      <div class="def">
+        <dt>القطع الداخل</dt>
+        <dd>الانتقال من اللقطة السابقة إلى هذه، لا قطعاً داخل اللقطة. <span class="q">hc</span> مباشر، <span class="q">mc</span> مطابق، <span class="q">ca</span> على الحركة، <span class="q">ds</span> تلاشٍ، <span class="q">none</span> بلا قطع.</dd>
+      </div>
+      <div class="def">
+        <dt>ما لا تحكم فيه</dt>
+        <dd>جمال الصورة، ونوعها، وصحة النص الطبي، ووظيفة اللقطة في الحكاية. الأداة تحكم في الطول، والقطع، والتتابع، وكثافة الأحداث، وفيها وحدها.</dd>
+      </div>
+    </dl>
+    <p class="t-small" style="margin-block-start: var(--sp-4)">
+      المصادر: لقطات بوتيمكين ويونغ آند إنوسنت قيست من نسختي أرشيف الإنترنت على 25 و29.97 إطاراً/ثانية؛ صفحة AirPods Pro
+      عند 844×390 في 1 يناير 2027. الأفلام الصامتة عُرضت أصلاً بين 16 و24 إطاراً/ثانية، فما ينتقل بين النسخ هو النسبة لا الرقم:
+      كم لقطة في الدقيقة، وكيف يتغيّر الطول من ثلث إلى ثلث.
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <span>نظام التصميم · صفحة الإيقاع</span>
+    <span class="q">7 rows · 3 scenes · 1 Jan 2027</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- constants, all of them from the phase-6 sheet ---------- */
+  var PACE = 1.4;   /* seconds per 100vh, one factor for every shot */
+  var TOL  = 0.10;  /* screens of tolerance on each bound of the yardstick */
+
+  var CUTS = { none: 'بلا قطع', hc: 'قطع مباشر', mc: 'قطع مطابق', ca: 'قطع على الحركة', ds: 'تلاشٍ' };
+  var CUTCODE = { none: '-', hc: 'HC', mc: 'MC', ca: 'CA', ds: 'DS' };
+  var CUTSHORT = { none: 'بلا قطع', hc: 'مباشر HC', mc: 'مطابق MC', ca: 'على الحركة CA', ds: 'تلاشٍ DS' };
+
+  var YARD = [
+    { id: 1, name: 'تثبيت المكان', film: '11s', lo: 1.0, hi: 1.2, trans: 'ظهور، لا قطع', q: 'هل عرفنا أين نحن قبل أن يتحرك شيء؟' },
+    { id: 2, name: 'إدخال الخطر', film: '4.2s', lo: 0.8, hi: 0.8, trans: 'قطع على الحركة', q: 'هل دخل الخطر بحركة أم بإعلان؟' },
+    { id: 3, name: 'تضييق', film: '2.4s', lo: 0.6, hi: 0.6, trans: 'تضاد حجم', q: 'هل اقتربنا أم زادت الأشياء؟' },
+    { id: 4, name: 'اللقطة الطويلة', film: '65s', lo: 2.0, hi: 2.4, trans: 'لا قطع داخل الرحلة', q: 'هل الرحلة بلا قطع فعلاً؟' },
+    { id: 5, name: 'الكشف', film: 'عند الحد فقط', lo: null, hi: null, trans: 'القطع الوحيد المسموح', q: 'هل المعلومة تُسلَّم عند الحد؟' },
+    { id: 6, name: 'رد الفعل', film: '0.5 – 2s', lo: 0.3, hi: 0.5, trans: 'خط العين', q: 'هل نرى من يرى؟' },
+    { id: 7, name: 'السكون', film: '3 – 7s', lo: 1.0, hi: 1.0, trans: 'خروج، لا قطع', q: 'هل تُرك للمشاهد وقت ليقرر؟' }
+  ];
+
+  /* the three measured scenes, used as shape references at the end */
+  var REF = {
+    airpods: [0.95, 1.09, 0.99, 15.91, 2.32, 2.31, 2.40, 2.24, 1.86],
+    potemkin: [11.04, 4.10, 3.10],
+    hitchcock: { shots: 2, cuts: 1 }
+  };
+
+  var SEED = [
+    { name: 'الواجهة', from: 0, to: 90, cut: 'none', density: 4.4, role: 1 },
+    { name: 'اللي بتحسّه', from: 90, to: 170, cut: 'hc', density: 5.0, role: 2 },
+    { name: 'بنسميه', from: 170, to: 280, cut: 'ca', density: 3.6, role: 3 },
+    { name: 'الدكتور', from: 280, to: 400, cut: 'ds', density: 2.5, role: 4 },
+    { name: 'الأرقام', from: 400, to: 470, cut: 'mc', density: 5.7, role: 5 },
+    { name: 'الجلسة', from: 470, to: 580, cut: 'hc', density: 4.5, role: 6 },
+    { name: 'الباب', from: 580, to: 660, cut: 'none', density: 2.5, role: 7 }
+  ];
+
+  /* ---------- small helpers ---------- */
+  function f1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+  function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
+  function n0(v) { return String(Math.round(v)); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function num(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = parseFloat(String(v).replace(/[^\d.\-]/g, ''));
+    return isFinite(n) ? n : null;
+  }
+  function median(a) {
+    var b = a.slice().sort(function (x, y) { return x - y; });
+    var m = Math.floor(b.length / 2);
+    return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+  }
+  function mean(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+  function cv(a) {
+    if (a.length < 2) return 0;
+    var m = mean(a);
+    var v = a.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / a.length;
+    return Math.sqrt(v) / m;
+  }
+  function band(y) {
+    if (y.lo === null) return null;
+    return { lo: Math.max(0, y.lo - TOL), hi: y.hi + TOL };
+  }
+  function rangeText(y) {
+    if (y.lo === null) return 'لا طول مرجعي';
+    return y.lo === y.hi ? f1(y.lo) : '<bdi dir="ltr">' + f1(y.lo) + ' – ' + f1(y.hi) + '</bdi>';
+  }
+
+  /* ---------- state ---------- */
+  var state = { shots: SEED.map(function (s) { return Object.assign({}, s); }) };
+
+  /* ---------- normalise whatever came in ---------- */
+  var CUTMAP = {
+    'none': 'none', '-': 'none', 'بلا قطع': 'none', 'n': 'none',
+    'hc': 'hc', 'hard': 'hc', 'قطع مباشر': 'hc', 'مباشر': 'hc',
+    'mc': 'mc', 'match': 'mc', 'قطع مطابق': 'mc', 'مطابق': 'mc',
+    'ca': 'ca', 'action': 'ca', 'قطع على الحركة': 'ca', 'على الحركة': 'ca',
+    'ds': 'ds', 'dissolve': 'ds', 'تلاشي': 'ds', 'تلاشٍ': 'ds', 'تلاش': 'ds'
+  };
+
+  function normalize(data) {
+    var arr = Array.isArray(data) ? data : (data && Array.isArray(data.shots) ? data.shots : null);
+    if (!arr) throw new Error('لا أجد قائمة: مرّر مصفوفة لقطات، أو كائناً فيه shots.');
+    if (!arr.length) throw new Error('القائمة فارغة.');
+    var cursor = 0;
+    return arr.map(function (o, i) {
+      if (typeof o === 'number') o = { vh: o };
+      var name = o.name || o.label || o.title || ('لقطة ' + (i + 1));
+      var from = num(o.from !== undefined ? o.from : o.from_vh);
+      var to = num(o.to !== undefined ? o.to : o.to_vh);
+      var vh = num(o.vh !== undefined ? o.vh : o.length);
+      if (from === null) from = cursor;
+      if (to === null) to = from + (vh !== null ? vh : 100);
+      var cut = String(o.cut !== undefined ? o.cut : (o.transition !== undefined ? o.transition : 'none')).toLowerCase().trim();
+      cut = CUTMAP[cut] || 'none';
+      var density = num(o.density !== undefined ? o.density : o.events_per_100vh);
+      if (density === null) density = 3;
+      var role = num(o.role !== undefined ? o.role : (o.row !== undefined ? o.row : o.yardstick));
+      cursor = to;
+      return {
+        name: String(name), from: from, to: to, cut: cut,
+        density: Math.max(0, density),
+        role: (role && role >= 1 && role <= 7) ? Math.round(role) : null
+      };
+    });
+  }
+
+  /* role, when the list does not name one: a stated guess, never silent */
+  function inferRoles(shots) {
+    var n = shots.length;
+    shots.forEach(function (s, i) {
+      if (s.role) { s.inferred = false; return; }
+      var r = null;
+      if (i === 0 && s.cut === 'none') r = 1;
+      else if (i === n - 1 && s.cut === 'none') r = 7;
+      else if (s.cut === 'ds') r = 4;
+      else if (s.cut === 'mc') r = 5;
+      else if (s.cut === 'ca') r = 3;
+      else if (s.cut === 'hc') r = 2;
+      s.role = r; s.inferred = true;
+    });
+    return shots;
+  }
+
+  /* ---------- the analysis ---------- */
+  function analyse() {
+    var shots = state.shots;
+    var items = shots.map(function (s, i) {
+      var len = (s.to - s.from) / 100;
+      return {
+        i: i, n: i + 1, name: s.name, from: s.from, to: s.to, vh: s.to - s.from,
+        len: len, felt: len * PACE, density: s.density, cut: s.cut,
+        role: s.role, inferred: s.inferred,
+        yard: s.role ? YARD[s.role - 1] : null
+      };
+    });
+    var total = items.length ? items[items.length - 1].to : 0;
+    var lens = items.map(function (x) { return x.len; });
+    var dens = items.map(function (x) { return x.density; });
+    return {
+      items: items, total: total, screens: total / 100,
+      felt: (total / 100) * PACE,
+      lens: lens, dens: dens,
+      medLen: lens.length ? median(lens) : 0,
+      medDen: dens.length ? median(dens) : 0,
+      cvLen: cv(lens), events: items.reduce(function (a, x) { return a + x.density * x.vh / 100; }, 0),
+      cuts: items.filter(function (x) { return x.cut !== 'none'; }).length
+    };
+  }
+
+  /* ---------- one verdict ---------- */
+  function judge(it, A) {
+    var y = it.yard;
+    var prev = A.items[it.i - 1] || null;
+    var out = {
+      v: 'ok', badge: 'مطابق', reason: '', answer: '', note: '',
+      ref: rangeText(y || { lo: null }), band: null, bandActual: it.len,
+      bandLabel: 'اللقطة', lenOk: null, condOk: true
+    };
+
+    if (!y) {
+      out.v = 'miss'; out.badge = 'بلا صف مسطرة'; out.condOk = false;
+      out.reason = 'اللقطة ليست منسوبة إلى صف في المسطرة، فلا مرجع يُقاس عليه. وظيفتها هي ما يحدد طولها المرجعي، لا طولها الحالي.';
+      out.answer = 'لا جواب قبل أن تُنسب اللقطة إلى صف.';
+      return out;
+    }
+
+    var lenTxt = '<bdi dir="ltr">' + f2(it.len) + '</bdi> شاشة (<bdi dir="ltr">' + n0(it.vh) + 'vh</bdi>، <bdi dir="ltr">' + f1(it.felt) + '</bdi> ثانية محسوبة)';
+    var dir = 'ok', d = 0;
+    if (y.lo !== null) {
+      if (it.len < y.lo - TOL) { dir = 'under'; d = y.lo - it.len; }
+      else if (it.len > y.hi + TOL) { dir = 'over'; d = it.len - y.hi; }
+      out.lenOk = dir === 'ok';
+      out.band = band(y);
+    }
+    var deltaTxt = dir === 'ok' ? '' :
+      (dir === 'under' ? 'أقصر من المرجع بـ' : 'أطول من المرجع بـ') + f2(d) + ' شاشة، أي ' + f1(d * PACE) + ' ثانية محسوبة';
+
+    if (dir === 'under') { out.v = 'under'; out.badge = 'أقصر من المرجع'; }
+    if (dir === 'over') { out.v = 'over'; out.badge = 'أطول من المرجع'; }
+
+    var base = 'طولها ' + lenTxt + '، والمرجع ' + rangeText(y) + ' شاشة.';
+    if (dir !== 'ok') base += ' ' + deltaTxt + '.';
+
+    if (y.id === 1) {
+      if (it.cut !== 'none') {
+        out.v = 'dev'; out.badge = 'انتقال مخالف'; out.condOk = false;
+        out.reason = base + ' والمسطرة تطلب الظهور لا القطع. القطع في الشاشة الأولى يفتح الصفحة على منتصف حكاية، ويترك الزائر يبحث عن أولها.';
+        out.answer = 'لا: لم يسبق أن عرفنا أين نحن، لأن الكادر الأول لم يُستقر عليه قبل أن يُستبدل.';
+      } else if (dir === 'under') {
+        out.reason = base + ' الشاشة الأولى هي التي تقول أين نحن، والطول الأقل من شاشة لا يترك وقتاً لهذه الجملة: العنوان يمرّ قبل أن يُقرأ.';
+        out.answer = 'لا: لا وقت لمعرفة المكان قبل أن يتحرك شيء.';
+      } else if (dir === 'over') {
+        out.reason = base + ' التثبيت لا يحتاج هذا الطول: الزيادة تمرير لا يقرأ فيه الزائر شيئاً جديداً، وهو أول ما يتخطاه بالإبهام.';
+        out.answer = 'نعم، لكن بثمن: الزيادة تُقرأ إبطاء.';
+      } else {
+        out.reason = base + ' الشاشة الأولى كاملة، بلا قطع، وبطول داخل مدى المرجع، فالزائر يعرف أين هو قبل أن يتحرك شيء.';
+        out.answer = 'نعم: المكان عُرف قبل الحركة، والمكان هو أول معلومة في الصفحة.';
+      }
+    } else if (y.id === 2) {
+      if (it.cut !== 'ca') {
+        out.v = 'dev'; out.badge = 'انتقال مخالف'; out.condOk = false;
+        out.reason = base + ' الدخول هنا من نوع «' + CUTS[it.cut] + '»، والمسطرة تطلب قطعاً على الحركة حتى تكمل الحركة عبر الحد. ' +
+          (it.cut === 'none' ? 'وبلا قطع، الدخول إعلان: الصفحة تقول إن شيئاً حدث بدل أن تُريه.' :
+            'والانتقال الجامد يجعل الدخول إعلاناً لا حركة، ما لم يكن الاختيار مقصوداً ومكتوباً سببه.') +
+          ' الأداة لا تعرف القصد؛ ما تعرفه أن الحركة لا تعبر هذا الحد.';
+        out.answer = 'بحسب الانتقال: لا. الحركة لا تكمل عبر الحد، فالدخول إعلان.';
+      } else if (dir !== 'ok') {
+        out.reason = base + ' نوع الدخول صحيح، والطول هو المشكلة: ' +
+          (dir === 'under' ? 'الحركة لا تكتمل قبل أن يُرفع الكادر.' : 'الحركة تكمل وتُكرَّر، فيصير الدخول مشهداً بدل أن يكون صدمة.');
+        out.answer = 'نوعه صحيح، وطوله لا.';
+      } else {
+        out.reason = base + ' الدخول بحركة، والطول داخل مدى المرجع: الحركة تبدأ في اللقطة السابقة وتكمل هنا، فالعين لا تلاحظ الحد.';
+        out.answer = 'نعم: دخل بحركة، لأن القطع على الحركة يجعل الحركة تعبر الحد.';
+      }
+    } else if (y.id === 3) {
+      if (dir === 'over') {
+        out.reason = base + ' والتضييق هو أقصر وحدة في المسطرة (0.6 شاشة)، وهذه أطول من اللقطة التي قبلها بـ' +
+          (prev ? f2(it.len - prev.len) : '0') + ' شاشة: الكادر يتسع حيث يجب أن يضيق.';
+        out.answer = 'لا: لم نقترب، لأن اللقطة أطول مما يسمح به التضييق.';
+      } else if (dir === 'under') {
+        out.reason = base + ' التضييق أسرع من المرجع: الاقتراب يُقرأ قبل أن يستقر، فيصير خطفة.';
+        out.answer = 'اقتراب بلا مقدار.';
+      } else {
+        out.reason = base + ' أقصر وحدة في المسطرة، وبطولها: الاقتراب مقيس لا موصوف.';
+        out.answer = 'نعم: اقتربنا، والطول نفسه هو الدليل.';
+      }
+      if (prev && it.len >= prev.len && dir === 'ok') {
+        out.note = 'ملاحظة: هذه اللقطة أطول من التي قبلها (' + f2(prev.len) + ' شاشة)، والتضييق في المرجع هو أقصر ما في الصفحة. الطول وحده مطابق، والاتجاه لا.';
+      }
+    } else if (y.id === 4) {
+      var longest = A.items.every(function (x) { return x.len <= it.len + 0.001; });
+      if (!longest) {
+        var big = A.items.reduce(function (a, b) { return b.len > a.len ? b : a; }, A.items[0]);
+        out.v = 'miss'; out.badge = 'شرطها ناقص'; out.condOk = false;
+        out.reason = base + ' واللقطة الطويلة يجب أن تكون أطول لقطة في الصفحة؛ أطولها الآن رقم ' + big.n + ' بطول ' + f2(big.len) + ' شاشة.';
+        out.answer = 'لا: الرحلة ليست أطول ما في الصفحة، فلا شيء يُنتظر.';
+      } else if (dir === 'under') {
+        out.reason = base + ' هذه اللقطة هي التي تحمل الصفحة، وقِصَرها أول ما يُفقد الرحلة معناها: ' +
+          f1(it.felt) + ' ثانية محسوبة، والمرجع يعطي ' + f1(y.lo * PACE) + ' إلى ' + f1(y.hi * PACE) + '. ' +
+          'ولا شيء آخر يعوّضها: «لا قطع داخل الرحلة» يعني أن الطول نفسه هو المادة.';
+        out.answer = 'لا: الرحلة تُقطع قبل أن تصير رحلة.';
+      } else if (dir === 'over') {
+        out.reason = base + ' الرحلة أطول من المرجع: الزيادة تُقرأ انتظاراً بلا مقابل، وهذا الفرق بين لقطة طويلة وتمرير طويل.';
+        out.answer = 'نعم، لكن الانتظار صار أغلى من المعلومة.';
+      } else {
+        out.reason = base + ' أطول لقطة في الصفحة، وبطول المرجع، وبلا قطع داخلها: الرحلة نفسها هي المعلومة.';
+        out.answer = 'نعم: الرحلة بلا قطع، والطول هو ثمن المعرفة.';
+      }
+    } else if (y.id === 5) {
+      var hold = prev && prev.role === 4;
+      out.band = hold ? { lo: 2.0 - TOL, hi: 2.4 + TOL } : null;
+      out.bandActual = hold ? prev.len : 0;
+      out.bandLabel = 'التثبيت قبله';
+      out.ref = '2.0 – 2.4';
+      if (!hold) {
+        out.v = 'miss'; out.badge = 'شرطها ناقص'; out.condOk = false;
+        out.reason = 'الكشف ليس له طول مرجعي: شرطه أن يقع عند نهاية التثبيت. اللقطة التي قبله ليست اللقطة الطويلة، فليس هناك حد تُسلَّم عنده المعلومة.';
+        out.answer = 'لا: المعلومة تُسلَّم في منتصف شيء، لا عند حده.';
+      } else if (prev.len < 2.0 - TOL) {
+        out.v = 'miss'; out.badge = 'شرطها ناقص'; out.condOk = false;
+        out.reason = 'مكان الكشف صحيح: بعد اللقطة الطويلة مباشرة. لكن التثبيت الذي يسبقه ' + f2(prev.len) + ' شاشة، والمرجع يطلب 2.0 على الأقل، فالمعلومة تُسلَّم قبل أن يصير هناك حد تُسلَّم عنده.';
+        out.answer = 'لا: الحد نفسه قصير، فالكشف يقع في الهواء.';
+      } else if (it.cut === 'none') {
+        out.v = 'dev'; out.badge = 'انتقال مخالف'; out.condOk = false;
+        out.reason = 'الكشف يدخل بلا قطع، والمسطرة تجعل القطع هنا هو الوحيد المسموح: بلا قطع تظهر المعلومة داخل الكادر نفسه، ولا يشعر الزائر أنه انتقل إلى معرفة جديدة.';
+        out.answer = 'لا: لا يوجد قطع، فلا يوجد تسليم.';
+      } else {
+        out.reason = 'الكشف لا يُقاس بطول: شرطه أن يقع عند نهاية التثبيت، وأن يكون القطع الوحيد المسموح. هنا ' + f2(it.len) + ' شاشة (' + f1(it.felt) + ' ثانية محسوبة) بعد تثبيت ' + f2(prev.len) + ' شاشة، و' + CUTS[it.cut] + ' يدخله.';
+        out.answer = 'نعم: المعلومة تُسلَّم عند الحد، والقطع هنا وحده مسموح.';
+      }
+    } else if (y.id === 6) {
+      var afterReveal = prev && (prev.role === 5 || prev.role === 4);
+      if (!afterReveal) {
+        out.v = 'miss'; out.badge = 'شرطها ناقص'; out.condOk = false;
+        out.reason = base + ' رد الفعل يجب أن يأتي بعد ما يُرى؛ هنا يأتي بعد لقطة رقم ' + (prev ? prev.n : 0) + ' من نوع «' + (prev && prev.yard ? prev.yard.name : 'بلا') + '»، فلا شيء يُردّ عليه.';
+        out.answer = 'لا: لا نرى من يرى، لأن الرد لا يتبع رؤية.';
+      } else if (dir === 'over') {
+        out.reason = base + ' الوجه يبقى بعد أن تكون العين قد قرأت التعبير، فيتحول الرد إلى مشهد مستقل.';
+        out.answer = 'نعم، لكن الرد يبقى أكثر مما يحتاج.';
+      } else if (dir === 'under') {
+        out.reason = base + ' الوجه يمرّ قبل أن يُقرأ، فيصير الرد إشارة لا انفعالاً.';
+        out.answer = 'لا: العين لا تكفي لقراءة من يرى.';
+      } else {
+        out.reason = base + ' ويأتي بعد الكشف مباشرة: نرى من يرى، والطول يكفي لقراءة الوجه.';
+        out.answer = 'نعم: نرى من يرى، والرد قصير كما يجب.';
+      }
+    } else if (y.id === 7) {
+      var last = it.i === A.items.length - 1;
+      if (!last) {
+        out.v = 'miss'; out.badge = 'شرطها ناقص'; out.condOk = false;
+        out.reason = base + ' السكون هو آخر ما في الصفحة: هنا بعده ' + (A.items.length - it.i - 1) + ' لقطة، فالسكون ليس خروجاً.';
+        out.answer = 'لا: لم يُترك للمشاهد وقت ليقرر، لأن الصفحة لم تنته.';
+      } else if (it.cut !== 'none') {
+        out.v = 'dev'; out.badge = 'انتقال مخالف'; out.condOk = false;
+        out.reason = base + ' المسطرة تطلب خروجاً بلا قطع: القطع في آخر شاشة يسحب الكادر من تحت القرار.';
+        out.answer = 'لا: القطع لا يترك وقتاً للقرار.';
+      } else if (dir === 'under') {
+        out.reason = base + ' السكون قصير: ' + f1(it.felt) + ' ثانية محسوبة عند سرعة التمرير، والمرجع يترك للزائر وقتاً ليقرر.';
+        out.answer = 'لا: الوقت لا يكفي ليقرر.';
+        out.note = 'اجتهاد لا قياس: السكون يُقاس بالزمن لا بالمسافة. 1.0 شاشة عند 1.4 ثانية للشاشة تعطي 1.4 ثانية، والمرجع في الفيلم 3 إلى 7. من أراد سكوناً فعلياً يحتاج تثبيتاً يوقف التمرير، لا مسافة أطول.';
+      } else {
+        out.reason = base + ' آخر شاشة، بلا قطع، وبطول المرجع: الزائر يخرج من الصفحة وهو يملك قراره.';
+        out.answer = 'نعم: تُرك له وقت ليقرر.';
+        out.note = 'اجتهاد لا قياس: 1.0 شاشة تعطي 1.4 ثانية عند سرعة التمرير، والمرجع في الفيلم 3 إلى 7. الفرق يوفره تثبيت أو توقف، لا مسافة.';
+      }
+    }
+
+    out.it = it; out.y = y;
+    return out;
+  }
+
+  /* ---------- editor ---------- */
+  function cutOptions(cur) {
+    return ['none', 'hc', 'mc', 'ca', 'ds'].map(function (k) {
+      return '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + CUTSHORT[k] + '</option>';
+    }).join('');
+  }
+  function roleOptions(cur) {
+    return YARD.map(function (y) {
+      return '<option value="' + y.id + '"' + (cur === y.id ? ' selected' : '') + '>' + y.id + '. ' + y.name + '</option>';
+    }).join('');
+  }
+
+  function renderEditor() {
+    var host = document.getElementById('slist');
+    host.innerHTML = state.shots.map(function (s, i) {
+      return '' +
+        '<div class="srow" data-i="' + i + '">' +
+          '<div class="srow-name"><span class="srow-n">' + (i + 1) + '</span>' +
+            '<input class="input" data-i="' + i + '" data-k="name" value="' + esc(s.name) + '" aria-label="اسم اللقطة ' + (i + 1) + '">' +
+          '</div>' +
+          '<div class="scell scell-from"><span>من vh</span><input class="input" type="number" inputmode="numeric" step="10" data-i="' + i + '" data-k="from" value="' + s.from + '" aria-label="بداية اللقطة ' + (i + 1) + ' بالـ vh"></div>' +
+          '<div class="scell scell-to"><span>إلى vh</span><input class="input" type="number" inputmode="numeric" step="10" data-i="' + i + '" data-k="to" value="' + s.to + '" aria-label="نهاية اللقطة ' + (i + 1) + ' بالـ vh"></div>' +
+          '<div class="scell scell-len"><span>الطول</span><span class="sout" data-out="' + i + '">' + (s.to - s.from) + 'vh</span></div>' +
+          '<div class="scell scell-wide scell-cut"><span>القطع</span><select class="select" data-i="' + i + '" data-k="cut" aria-label="نوع قطع اللقطة ' + (i + 1) + '">' + cutOptions(s.cut) + '</select></div>' +
+          '<div class="scell scell-density"><span>الكثافة</span><input class="input" type="number" inputmode="decimal" step="0.1" min="0" data-i="' + i + '" data-k="density" value="' + s.density + '" aria-label="كثافة أحداث اللقطة ' + (i + 1) + ' لكل 100vh"></div>' +
+          '<div class="scell scell-wide scell-role"><span>صف المسطرة</span><select class="select" data-i="' + i + '" data-k="role" aria-label="صف المسطرة للقطة ' + (i + 1) + '"><option value="">بلا صف</option>' + roleOptions(s.role) + '</select></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function syncEditor() {
+    var host = document.getElementById('slist');
+    state.shots.forEach(function (s, i) {
+      var row = host.querySelector('.srow[data-i="' + i + '"]');
+      if (!row) return;
+      ['from', 'to'].forEach(function (k) {
+        var inp = row.querySelector('[data-k="' + k + '"]');
+        if (inp && inp !== document.activeElement && inp.value !== String(s[k])) inp.value = String(s[k]);
+      });
+      var out = row.querySelector('[data-out="' + i + '"]');
+      if (out) out.textContent = (s.to - s.from) + 'vh';
+    });
+  }
+
+  function onEdit(e) {
+    var el = e.target;
+    var i = el.getAttribute && el.getAttribute('data-i');
+    var k = el.getAttribute && el.getAttribute('data-k');
+    if (i === null || !k) return;
+    i = parseInt(i, 10);
+    var s = state.shots[i];
+    if (!s) return;
+    if (k === 'name') { s.name = el.value; }
+    else if (k === 'cut') { s.cut = el.value; s.inferred = false; }
+    else if (k === 'role') { s.role = el.value ? parseInt(el.value, 10) : null; s.inferred = false; }
+    else {
+      var v = num(el.value);
+      if (v === null) return;
+      s[k] = v;
+      if (k === 'to' && state.shots[i + 1]) state.shots[i + 1].from = v;
+      if (k === 'from' && state.shots[i - 1]) state.shots[i - 1].to = v;
+      syncEditor();
+    }
+    update();
+  }
+
+  /* ---------- validation ---------- */
+  function problems() {
+    var out = [];
+    var s = state.shots;
+    if (!s.length) { out.push('القائمة فارغة.'); return out; }
+    if (s[0].from !== 0) out.push('اللقطة 1 تبدأ عند ' + s[0].from + 'vh بدل 0: قبلها ' + s[0].from + 'vh تمرير لا تنتمي إلى لقطة.');
+    s.forEach(function (x, i) {
+      if (x.to <= x.from) out.push('اللقطة ' + (i + 1) + ': نهايتها ' + x.to + ' ليست بعد بدايتها ' + x.from + '.');
+      if (i > 0) {
+        var p = s[i - 1];
+        if (x.from > p.to) out.push('فراغ ميت بين اللقطة ' + i + ' واللقطة ' + (i + 1) + ': ' + (x.from - p.to) + 'vh لا تنتمي إلى لقطة.');
+        if (x.from < p.to) out.push('تراكب بين اللقطة ' + i + ' واللقطة ' + (i + 1) + ': ' + (p.to - x.from) + 'vh محسوبة مرتين.');
+      }
+    });
+    return out;
+  }
+
+  /* ---------- totals ---------- */
+  function renderStats(A) {
+    var host = document.getElementById('stats');
+    var byCut = {};
+    A.items.forEach(function (x) { byCut[x.cut] = (byCut[x.cut] || 0) + 1; });
+    var cutTxt = Object.keys(byCut).map(function (k) { return CUTSHORT[k].replace(/ [A-Z]{2}$/, '') + ' ' + byCut[k]; }).join(' · ');
+    var avgDen = A.screens ? A.events / A.screens : 0;
+    host.innerHTML = [
+      card(n0(A.total) + 'vh', f2(A.screens) + ' شاشة من التمرير'),
+      card(f1(A.felt), 'ثانية محسوبة عند 1.4 لكل شاشة'),
+      card(String(A.cuts), 'قطع بين اللقطات · ' + cutTxt),
+      card(n0(A.events), 'حدثاً · كثافة ' + f1(avgDen) + ' لكل 100vh')
+    ].join('');
+    function card(v, l) {
+      return '<div class="card"><div class="stat"><span class="stat-value">' + v + '</span><span class="stat-label">' + l + '</span></div></div>';
+    }
+  }
+
+  function renderLens(A) {
+    var host = document.getElementById('lens');
+    var note = document.getElementById('lens-note');
+    if (!A.items.length) { host.innerHTML = ''; note.textContent = ''; return; }
+    var maxLen = Math.max.apply(null, A.lens) || 1;
+    var medPct = A.medLen / maxLen;
+    var bars = A.items.map(function (x) {
+      var pct = Math.max(4, Math.round((x.len / maxLen) * 100));
+      return '<div class="lens-col"><div class="lens-bar" style="block-size:' + pct + '%"></div>' +
+             '<div class="lens-cap">' + f2(x.len) + '</div></div>';
+    }).join('');
+    host.innerHTML = '<div class="lens-med" style="inset-block-end:' + Math.round(96 * medPct) + 'px"><span>الوسيط ' + f2(A.medLen) + '</span></div>' + bars;
+    var big = A.items.reduce(function (a, b) { return b.len > a.len ? b : a; }, A.items[0]);
+    note.innerHTML = 'أطول لقطة ' + f2(big.len) + ' شاشة، والوسيط ' + f2(A.medLen) + ': النسبة ' + f1(A.medLen ? big.len / A.medLen : 0) +
+      '×. تباين الأطوال في الصفحة ' + f2(A.cvLen) + '، وفي صفحة AirPods المقيسة 1.38. كلما اقترب الرقم من الصفر تقاربت الأطوال، وقلّ ما تقوله الصفحة بأطوالها.';
+  }
+
+  /* ---------- verdicts ---------- */
+  function bandMarkup(o) {
+    if (!o.band) return '';
+    var dom = Math.max(o.band.hi, o.bandActual, 0.1) * 1.18;
+    var l = (o.band.lo / dom) * 100;
+    var w = ((o.band.hi - o.band.lo) / dom) * 100;
+    var m = (o.bandActual / dom) * 100;
+    return '<div class="vband">' +
+      '<div class="vband-track">' +
+        '<span class="vband-ref" style="left:' + l.toFixed(1) + '%;width:' + Math.max(w, 1).toFixed(1) + '%"></span>' +
+        '<span class="vband-mark" data-v="' + o.v + '" style="left:' + m.toFixed(1) + '%"></span>' +
+      '</div>' +
+      '<div class="vband-labels"><span>المرجع ' + o.ref + ' شاشة</span><span>' + o.bandLabel + ' ' + f2(o.bandActual) + ' شاشة</span></div>' +
+    '</div>';
+  }
+
+  function renderVerdicts(A) {
+    var host = document.getElementById('vcards');
+    host.innerHTML = A.items.map(function (it) {
+      var o = judge(it, A);
+      var role = it.yard ? (it.yard.id + '. ' + it.yard.name) : 'بلا صف مسطرة';
+      var facts = [
+        'الطول <bdi dir="ltr">' + f2(it.len) + '</bdi> شاشة',
+        '<bdi dir="ltr">' + n0(it.vh) + 'vh</bdi>',
+        '<bdi dir="ltr">' + f1(it.felt) + '</bdi> ثانية محسوبة',
+        'الكثافة <bdi dir="ltr">' + f1(it.density) + '</bdi>',
+        '<bdi dir="ltr">' + CUTCODE[it.cut] + '</bdi>',
+        it.inferred ? 'الصف مُستنتج من نوع القطع' : ''
+      ].filter(function (x) { return x; }).map(function (x) { return '<span>' + x + '</span>'; }).join('');
+      return '<article class="vcard" data-v="' + o.v + '">' +
+        '<div class="vhead"><h3>' + it.n + '. ' + esc(it.name) + '</h3>' +
+          '<span class="vtag">' + o.badge + '</span>' +
+          '<span class="vrole">' + role + '</span></div>' +
+        bandMarkup(o) +
+        '<p class="vreason">' + o.reason + '</p>' +
+        '<p class="vq">سؤال المسطرة: «' + (it.yard ? it.yard.q : 'لا سؤال') + '» <b>' + o.answer + '</b></p>' +
+        (o.note ? '<p class="t-small" style="margin-block-start:var(--sp-2)">' + o.note + '</p>' : '') +
+        '<p class="vfacts">' + facts + '</p>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ---------- the curve ---------- */
+  function renderChart(A) {
+    var host = document.getElementById('chart');
+    if (!A.items.length) { host.innerHTML = '<p class="t-small">لا لقطات لترسم.</p>'; return; }
+    var W = Math.max(280, Math.round(host.clientWidth || 600));
+    var H = 252, padT = 28, padB = 34, padL = 34, padR = 46;
+    var total = A.total || 1;
+    var maxD = Math.max(2, Math.ceil(Math.max.apply(null, A.dens) + 0.4));
+    var base = H - padB;
+    function x(v) { return padL + (1 - v / total) * (W - padL - padR); }
+    function y(d) { return base - (d / maxD) * (H - padT - padB); }
+
+    var pts = [];
+    A.items.forEach(function (it) { pts.push([x(it.from), y(it.density)]); pts.push([x(it.to), y(it.density)]); });
+    var line = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+    var area = line + ' L' + x(total).toFixed(1) + ' ' + base + ' L' + x(0).toFixed(1) + ' ' + base + ' Z';
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="منحنى كثافة الأحداث على ' + total +
+      'vh: ' + A.items.length + ' لقطات، أعلى كثافة ' + f1(Math.max.apply(null, A.dens)) + '، الوسيط ' + f1(A.medDen) + '">';
+
+    for (var t = 0; t <= maxD; t += 2) {
+      s += '<line class="ch-grid" x1="' + padL + '" y1="' + y(t).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y(t).toFixed(1) + '"/>';
+      s += '<text class="ch-axis" x="' + (padL - 8) + '" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end" style="direction:ltr">' + t + '</text>';
+    }
+    s += '<path class="ch-area" d="' + area + '"/><path class="ch-line" d="' + line + '"/>';
+    s += '<line class="ch-med" x1="' + padL + '" y1="' + y(A.medDen).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y(A.medDen).toFixed(1) + '"/>';
+    s += '<text class="ch-med-label" x="' + (W - padR - 2) + '" y="' + (y(A.medDen) - 6).toFixed(1) + '" text-anchor="end" style="direction:ltr">median ' + f1(A.medDen) + '</text>';
+
+    A.items.forEach(function (it, i) {
+      if (i === A.items.length - 1) return;
+      var cx = x(it.to);
+      s += '<line class="ch-cut" x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + base + '"/>';
+      s += '<rect class="ch-chip" x="' + (cx - 20).toFixed(1) + '" y="' + (padT - 22) + '" width="40" height="16" rx="8"/>';
+      s += '<text class="ch-chip-t" x="' + cx.toFixed(1) + '" y="' + (padT - 10) + '" text-anchor="middle" style="direction:ltr">' + (i + 2) + ' ' + CUTCODE[A.items[i + 1].cut] + '</text>';
+    });
+    A.items.forEach(function (it) {
+      s += '<circle class="ch-dot" cx="' + x((it.from + it.to) / 2).toFixed(1) + '" cy="' + y(it.density).toFixed(1) + '" r="3.5"/>';
+    });
+
+    s += '<line class="ch-grid" x1="' + padL + '" y1="' + base + '" x2="' + (W - padR) + '" y2="' + base + '"/>';
+    s += '<text class="ch-axis" x="' + x(0).toFixed(1) + '" y="' + (base + 17) + '" text-anchor="middle" style="direction:ltr">0</text>';
+    s += '<text class="ch-axis" x="' + x(total).toFixed(1) + '" y="' + (base + 17) + '" text-anchor="middle" style="direction:ltr">' + total + 'vh</text>';
+    s += '<text class="ch-axis-ar" x="' + ((padL + W - padR) / 2).toFixed(1) + '" y="' + (base + 17) + '" text-anchor="middle">التمرير</text>';
+    s += '</svg>';
+    host.innerHTML = s;
+  }
+
+  /* ---------- the reading ---------- */
+  function renderReads(A) {
+    var host = document.getElementById('reads');
+    var fin = document.getElementById('final');
+    if (!A.items.length) { host.innerHTML = ''; fin.textContent = ''; return; }
+    var items = A.items, dens = A.dens;
+    var half = Math.ceil(items.length / 2);
+    var a1 = mean(items.slice(0, half).map(function (d) { return d.density; }));
+    var a2 = mean(items.slice(half).map(function (d) { return d.density; }));
+    var ups = 0, downs = 0, jump = { d: 0, i: 0 }, drop = { d: 0, i: 0 };
+    for (var i = 1; i < items.length; i++) {
+      var d = dens[i] - dens[i - 1];
+      if (d > 0) ups++; else if (d < 0) downs++;
+      if (d > jump.d) jump = { d: d, i: i };
+      if (d < drop.d) drop = { d: d, i: i };
+    }
+    var fast = items.reduce(function (a, b) { return b.density > a.density ? b : a; });
+    var slow = items.reduce(function (a, b) { return b.density < a.density ? b : a; });
+    var big = items.reduce(function (a, b) { return b.len > a.len ? b : a; });
+    var refSum = 0;
+    YARD.forEach(function (y) { if (y.lo !== null) refSum += (y.lo + y.hi) / 2; });
+    var ap = REF.airpods, apMax = Math.max.apply(null, ap), apMed = median(ap);
+
+    var dirTxt = a2 > a1 * 1.12 ? 'الصفحة تتسارع' : (a2 < a1 * 0.88 ? 'الصفحة تتباطأ' : 'الصفحة تمشي مستوية');
+    var reads = [];
+
+    reads.push(read('الاتجاه العام',
+      'كثافة نصفها الأول ' + f1(a1) + ' حدثاً لكل 100vh، ونصفها الثاني ' + f1(a2) + ': ' + dirTxt + '. ' +
+      'وبين لقطة وأخرى فيها ' + ups + ' صعود و' + downs + ' هبوط، فهي تتحرك في موجات لا في اتجاه واحد.'));
+
+    reads.push(read('أسرع نقطة',
+      'اللقطة ' + fast.n + ' («' + esc(fast.name) + '») أسرع ما في الصفحة: ' + f1(fast.density) + ' حدثاً لكل 100vh، ' +
+      'أي ' + f1(fast.density * fast.vh / 100) + ' أحداث في ' + f1(fast.felt) + ' ثانية محسوبة، ' +
+      f1(A.medDen ? fast.density / A.medDen : 0) + '× وسيط الصفحة. هذه هي اللحظة التي يجب أن يكون فيها الكادر قد ضاق فعلاً.'));
+
+    reads.push(read('أبطأ نقطة',
+      'اللقطة ' + slow.n + ' («' + esc(slow.name) + '») أبطأ ما فيها: ' + f1(slow.density) + ' حدثاً لكل 100vh في ' +
+      f1(slow.felt) + ' ثانية محسوبة. ' +
+      (slow.density < 2.6 ? 'وهي أقرب ما في الصفحة إلى السكون، لكنها ليست سكوناً: السكون حدثان أو أقل في شاشة كاملة، مع وقت يمر.' : 'وليست سكوناً: السكون يحتاج حدثين أو أقل مع وقت يمر.')));
+
+    if (jump.d > 0 || drop.d < 0) {
+      var jTxt = jump.d > 0
+        ? 'أكبر قفزة بين اللقطة ' + (jump.i) + ' واللقطة ' + (jump.i + 1) + ': من ' + f1(dens[jump.i - 1]) + ' إلى ' + f1(dens[jump.i]) + ' (+' + Math.round(jump.d / (dens[jump.i - 1] || 1) * 100) + '%).'
+        : 'لا قفزة صاعدة في الصفحة.';
+      var dTxt = drop.d < 0
+        ? 'وأكبر هبوط بين اللقطة ' + (drop.i) + ' واللقطة ' + (drop.i + 1) + ': من ' + f1(dens[drop.i - 1]) + ' إلى ' + f1(dens[drop.i]) + ' (' + Math.round(drop.d / (dens[drop.i - 1] || 1) * 100) + '%).'
+        : 'ولا هبوط فيها.';
+      reads.push(read('أكبر حركة في الكثافة', jTxt + ' ' + dTxt + ' القفزة والهبوط هما ما يشعر به الزائر قطعاً، حتى لو لم يتغيّر طول اللقطتين.'));
+    }
+
+    reads.push(read('شكل الأطوال',
+      'أطول لقطة هي ' + big.n + ' («' + esc(big.name) + '») بطول ' + f2(big.len) + ' شاشة، والوسيط ' + f2(A.medLen) + ': ' +
+      f1(A.medLen ? big.len / A.medLen : 0) + '×. في صفحة AirPods المقيسة النسبة ' + f1(apMax / apMed) + '× (' + f2(apMax) + ' مقابل وسيط ' + f2(apMed) + ')، ' +
+      'وتباين الأطوال هنا ' + f2(A.cvLen) + ' مقابل ' + f2(cv(ap)) + ' هناك. ' +
+      (A.medLen && big.len / A.medLen < 1.6
+        ? 'أي أن أطوال الصفحة متقاربة: عندما تتساوى الوحدات يفقد الطول قدرته على الإخبار، لأن الزائر لا يعرف ماذا ينتظر.'
+        : 'أي أن في الصفحة وحدة أطول من غيرها بما يكفي لتُقرأ كوحدة، لا كنقطة في قائمة.')));
+
+    reads.push(read('الزمن مقابل المرجع',
+      'مجموع المرجع ' + f1(refSum * PACE) + ' ثانية محسوبة، والصفحة تعطي ' + f1(A.felt) + ': الإجمالي متقارب. ' +
+      'الفرق في التوزيع: المرجع يضع ' + f2(2.2) + ' شاشة في اللقطة الطويلة وحدها، والصفحة تعطي أطول لقطة فيها ' +
+      f2(big.len) + ' شاشة، أي ' + f1(big.felt) + ' ثانية مقابل ' + f1(2.0 * PACE) + ' إلى ' + f1(2.4 * PACE) + '.'));
+
+    reads.push(read('الاتجاه الزمني',
+      'بوتيمكين يقصّر لقطاته مع النزول: متوسط الثلث الأول ' + REF.potemkin[0] + ' ثانية، والثاني ' + REF.potemkin[1] + '، والثالث ' + REF.potemkin[2] + '، أي ' +
+      f1(REF.potemkin[0] / REF.potemkin[2]) + '× بين الثلث الأول والأخير. الصفحة تبدأ بمتوسط ' +
+      f1(mean(items.slice(0, half).map(function (x) { return x.len; }))) + ' شاشة للقطة وتنتهي بمتوسط ' +
+      f1(mean(items.slice(half).map(function (x) { return x.len; }))) + '. ' +
+      (Math.abs(mean(items.slice(0, half).map(function (x) { return x.len; })) - mean(items.slice(half).map(function (x) { return x.len; }))) < 0.15
+        ? 'لا اتجاه: الصفحة تبدأ وتنتهي بالإيقاع نفسه.'
+        : 'فيها اتجاه يُقاس.')));
+
+    host.innerHTML = reads.join('');
+
+    var js = items.map(function (it) { return judge(it, A); });
+    var lenOk = js.filter(function (o) { return o.lenOk === true; }).length;
+    var noLen = js.filter(function (o) { return o.lenOk === null; }).length;
+    var condOk = js.filter(function (o) { return o.condOk; }).length;
+    var both = js.filter(function (o) { return o.lenOk === true && o.condOk; }).length;
+    var longShot = items.filter(function (it) { return it.role === 4; })[0];
+    var last = items[items.length - 1];
+    var t = 'الطول داخل مدى مرجعه في ' + lenOk + ' من ' + items.length + (noLen ? ' (و' + noLen + ' بلا طول مرجعي)' : '') +
+      '، والشرط يكتمل في ' + condOk + '، والاثنان معاً في ' + both + '. ';
+    if (longShot && longShot.len < 2.0 - TOL) {
+      t += 'اللقطة التي يجب أن تحمل الصفحة هي رقم ' + longShot.n + ' («' + longShot.name + '»): ' + f2(longShot.len) +
+        ' شاشة مقابل 2.0 إلى 2.4 في المرجع، أي ' + f1((2.2 - longShot.len) * PACE) + ' ثانية محسوبة أقل من وسطه. ';
+    }
+    if (A.medLen && big.len / A.medLen < 1.6) {
+      t += 'وأطوال الصفحة متقاربة (' + f1(big.len / A.medLen) + '× بين الأطول والوسيط)، فما ينقص ليس صورة ولا نصاً: وحدة واحدة طويلة تُنتظر، ولقطتان تقصران لتُشتريا بها.';
+    } else {
+      t += 'وفيها وحدة أطول من غيرها بما يكفي لتُقرأ كرحلة، والسؤال بعدها هل تقع في موضعها.';
+    }
+    if (last && last.role === 7 && last.len < 1.0 - TOL) {
+      t += ' والسكون الأخير ' + f1(last.felt) + ' ثانية محسوبة، وهو أقصر من أن يُترك فيه قرار.';
+    }
+    fin.textContent = t;
+
+    function read(h, p) { return '<div class="read"><h3>' + h + '</h3><p>' + p + '</p></div>'; }
+  }
+
+  /* ---------- status ---------- */
+  function renderStatus(A) {
+    var el = document.getElementById('status');
+    var p = problems();
+    if (p.length) {
+      el.dataset.state = 'bad';
+      el.textContent = p.slice(0, 3).join(' ');
+      return;
+    }
+    el.dataset.state = 'ok';
+    el.innerHTML = '<span>' + state.shots.length + ' لقطات</span><span><bdi dir="ltr">' + n0(A.total) + 'vh</bdi></span>' +
+      '<span><bdi dir="ltr">' + f2(A.screens) + '</bdi> شاشة</span><span>' + A.cuts + ' قطع</span><span>متصلة بلا فراغ</span>';
+  }
+
+  function update() {
+    inferRoles(state.shots);
+    var A = analyse();
+    renderStatus(A);
+    renderStats(A);
+    renderLens(A);
+    renderVerdicts(A);
+    renderChart(A);
+    renderReads(A);
+    document.getElementById('pace-note').innerHTML = 'السرعة <bdi dir="ltr">1.4</bdi> ثانية لكل <bdi dir="ltr">100vh</bdi>، والسماحية <bdi dir="ltr">0.1</bdi> شاشة على كل حد.';
+  }
+
+  /* ---------- wiring ---------- */
+  function seed() {
+    state.shots = SEED.map(function (s) { return Object.assign({}, s); });
+    renderEditor(); update();
+  }
+  function empty() {
+    state.shots = [{ name: 'لقطة 1', from: 0, to: 100, cut: 'none', density: 3, role: 1 }];
+    renderEditor(); update();
+  }
+  function parseText(txt) {
+    var el = document.getElementById('status');
+    try {
+      var data = JSON.parse(txt);
+      state.shots = normalize(data);
+      renderEditor(); update();
+      el.dataset.state = 'ok';
+      el.textContent = 'قُرئت ' + state.shots.length + ' لقطات.';
+    } catch (err) {
+      el.dataset.state = 'bad';
+      el.textContent = 'لم أقرأ القائمة: ' + (err && err.message ? err.message : 'صيغة غير مفهومة.');
+    }
+  }
+
+  document.getElementById('btn-seed').addEventListener('click', seed);
+  document.getElementById('btn-empty').addEventListener('click', empty);
+  document.getElementById('btn-copy').addEventListener('click', function () {
+    var txt = JSON.stringify({ pace: PACE, shots: state.shots }, null, 2);
+    var el = document.getElementById('status');
+    var done = function () { el.dataset.state = 'ok'; el.textContent = 'نُسخت القائمة إلى الحافظة.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () {
+        document.getElementById('paste').value = txt;
+        el.dataset.state = 'bad'; el.textContent = 'لم أستطع النسخ إلى الحافظة، فوضعت القائمة في مربع اللصق.';
+      });
+    } else {
+      document.getElementById('paste').value = txt;
+      el.dataset.state = 'bad'; el.textContent = 'لم أستطع النسخ إلى الحافظة، فوضعت القائمة في مربع اللصق.';
+    }
+  });
+  document.getElementById('btn-parse').addEventListener('click', function () {
+    parseText(document.getElementById('paste').value);
+  });
+  document.getElementById('file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { parseText(String(r.result)); };
+    r.readAsText(f);
+  });
+  var paste = document.getElementById('paste');
+  paste.addEventListener('dragover', function (e) { e.preventDefault(); });
+  paste.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { parseText(String(r.result)); };
+    r.readAsText(f);
+  });
+
+  var list = document.getElementById('slist');
+  list.addEventListener('input', onEdit);
+  list.addEventListener('change', onEdit);
+
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { renderChart(analyse()); }, 120);
+  });
+
+  renderEditor();
+  update();
+})();
+</script>
+</body>
+</html>

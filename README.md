@@ -9,7 +9,7 @@ page or measured in a browser; where a value is a judgment call it is labelled
 - **Above the fold:** [`tokens/critical.css`](tokens/critical.css) — inline it, then load the bundle non-blocking. Check it against the tokens with `node tools/check-critical.mjs`.
 - **Tokens:** [`tokens/tokens.css`](tokens/tokens.css) (CSS) · [`tokens/tokens.json`](tokens/tokens.json) (machine-readable)
 - **Layers:** `base` · `components` · `forms` · `feedback` · `compositions` · `motion` · `motion-presets` · `motion-rtl` · `a11y` · `print` (print loads with `media="print"`)
-- **Pages:** [guide](index.html) · [component gallery](kitchen.html) · [motion library](motion.html) · [the measured record](audit.html) · [proof page](proof.html)
+- **Pages:** [guide](index.html) · [component gallery](kitchen.html) · [motion library](motion.html) · [rhythm checker](rhythm.html) · [the measured record](audit.html) · [proof page](proof.html)
 - **Email:** [`templates/email.html`](templates/email.html)
 - **Versioning:** `main` is the working branch. Tags are the stable surface; [`CHANGELOG.md`](CHANGELOG.md) says what changed. Current tag: `v0.3.0`, cut after the audit pass ran on the motion page (axe 0 violations in 30 runs, 147 focus stops all with a ring, 0 elements hidden with motion reduced or scripting off).
 
