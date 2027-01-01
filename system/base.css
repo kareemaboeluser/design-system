@@ -98,8 +98,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Numbers: Latin by default (phase 3: Arabic-Indic digits are 7% of measured
    digits; 53 of 68 sites use none). Tabular wherever digits stack. */
-.num { font-family: var(--font-latin); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.num { font-family: var(--font-latin); font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
 .num-plain { font-variant-numeric: tabular-nums; }
+/* Only values that must read left-to-right as a whole (phone, email, URL). */
+.num-ltr { direction: ltr; unicode-bidi: isolate; text-align: start; }
 
 /* RTL rule 2: isolate every Latin fragment inside Arabic text. */
 [dir="rtl"] :where(.ltr, code, kbd, samp) { unicode-bidi: isolate; }
@@ -138,7 +140,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Grid: 4 columns is the measured median; 12 only when a page needs it. */
 .grid { display: grid; gap: var(--grid-gap); }
-.grid-2 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.grid-2 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .grid-3 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .grid-4 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 
@@ -150,7 +152,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @media (min-width: 1024px) {
   .split { grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-9); }
-  .split-reverse > :first-child { order: 2; }
+  /* Mirror by template, not by order: order inside a grid re-places items and
+     collides on narrow columns (caught at 1280 on the proof page). */
+  .split-reverse { grid-template-columns: 0.95fr 1.05fr; }
 }
 
 .visually-hidden {
