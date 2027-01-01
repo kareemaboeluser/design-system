@@ -9,8 +9,8 @@ themselves.
 <!-- moving target, fine for the demo pages here -->
 <link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/system/system.css">
 
-<!-- pinned, for a client site -->
-<link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/v0.2.0/system/system.css">
+<!-- pinned, for a client site: the tag is served from raw, not from Pages -->
+<link rel="stylesheet" href="https://raw.githubusercontent.com/kareemaboeluser/design-system/v0.3.0/system/bundle.css">
 ```
 
 A tag is cut only when the three checks pass: axe at 0 violations across every
@@ -64,6 +64,9 @@ scripting off or with motion reduced.
   visible ring.
 - Reduced motion: 18 motion elements, **0 animating, 0 hidden**.
 - Scripting off: the motion page renders whole.
+- `…/design-system/v0.2.0/…` on Pages is a 404 and always was: Pages serves the
+  branch, not the tags. The pinning example now uses the tag on
+  raw.githubusercontent, which was checked.
 - Two violations the pass found and closed: the scroll-linked demo box was
   scrollable but not reachable by keyboard (`tabindex="0"`, `role="region"`),
   and muted text on the tinted card was 4.45:1 in dark (stepped up to

@@ -13,6 +13,14 @@ page or measured in a browser; where a value is a judgment call it is labelled
 - **Email:** [`templates/email.html`](templates/email.html)
 - **Versioning:** `main` is the working branch. Tags are the stable surface; [`CHANGELOG.md`](CHANGELOG.md) says what changed. Current tag: `v0.3.0`, cut after the audit pass ran on the motion page (axe 0 violations in 30 runs, 147 focus stops all with a ring, 0 elements hidden with motion reduced or scripting off).
 
+**Pinning a client site to a tag:** GitHub Pages serves the branch only, so `…/design-system/v0.3.0/system/bundle.css` is a 404 (checked 2 Jan 2027, for v0.2.0 as well). A pinned file is served from the tag on raw.githubusercontent:
+
+```html
+<link rel="stylesheet" href="https://raw.githubusercontent.com/kareemaboeluser/design-system/v0.3.0/system/bundle.css">
+```
+
+That URL is immutable and cacheable, but it is `text/plain` and sends no long cache headers, so for a real client site the better move is to copy `tokens/` and `system/` into the project and pin nothing.
+
 ## Adopt it
 
 ```html
