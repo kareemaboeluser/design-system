@@ -141,6 +141,7 @@
   .verdict-line p { margin: 0; font-size: var(--fs-3); line-height: 1.7; }
   .defs { display: grid; gap: var(--sp-3); }
   @media (min-width: 760px) { .defs { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .reads { grid-template-columns: 1fr 1fr; } .reads > .read:last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .def { border-block-start: 1px solid var(--line-100); padding-block-start: var(--sp-2); }
   .def dt { font-weight: var(--fw-semi); font-size: var(--fs-2); }
   .def dd { margin: var(--sp-1) 0 0; font-size: var(--fs-1); line-height: 1.65; color: var(--text-secondary); }
@@ -872,7 +873,7 @@
         '<bdi dir="ltr">' + n0(it.vh) + 'vh</bdi>',
         '<bdi dir="ltr">' + f1(it.felt) + '</bdi> ثانية محسوبة',
         'الكثافة <bdi dir="ltr">' + f1(it.density) + '</bdi>',
-        '<bdi dir="ltr">' + CUTCODE[it.cut] + '</bdi>',
+        it.cut === 'none' ? 'بلا قطع' : '<bdi dir="ltr">' + CUTCODE[it.cut] + '</bdi>',
         it.inferred ? 'الصف مُستنتج من نوع القطع' : ''
       ].filter(function (x) { return x; }).map(function (x) { return '<span>' + x + '</span>'; }).join(' ');
       return '<article class="vcard" data-v="' + o.v + '">' +
@@ -1045,7 +1046,7 @@
       return;
     }
     el.dataset.state = 'ok';
-    el.innerHTML = '<span>' + state.shots.length + ' لقطات</span> <span><bdi dir="ltr">' + n0(A.total) + 'vh</bdi></span>' +
+    el.innerHTML = '<span>' + state.shots.length + ' لقطات</span> <span><bdi dir="ltr">' + n0(A.total) + 'vh</bdi></span> ' +
       '<span><bdi dir="ltr">' + f2(A.screens) + '</bdi> شاشة</span> <span>' + A.cuts + ' قطع</span> <span>متصلة بلا فراغ</span>';
   }
 
