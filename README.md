@@ -5,7 +5,7 @@ One system for every site built here. Derived from measurement, not taste: every
 - Tokens: [`tokens/tokens.css`](tokens/tokens.css) (CSS custom properties) · [`tokens/tokens.json`](tokens/tokens.json) (machine-readable)
 - Components: [`system/components.css`](system/components.css)
 - Motion: [`system/motion.css`](system/motion.css) + [`system/motion.js`](system/motion.js)
-- Documentation page: [`index.html`](index.html) · Component gallery: [`kitchen.html`](kitchen.html)
+- Documentation page: [`index.html`](index.html) · Component gallery: [`kitchen.html`](kitchen.html) · Proof page: [`proof.html`](proof.html)
 
 ## Adopt it in one step
 
@@ -122,6 +122,17 @@ Deliberately still, because moving them is what makes a site feel cheap:
 - Fonts: IBM Plex Sans Arabic, Tajawal, Noto Sans Arabic, Inter — all **SIL Open Font License 1.1**, free for client sites, licence must be credited.
 - No icons are bundled: the system uses inline SVG so no icon licence travels with it.
 - Commercial families measured in the corpus (29LT Bukra, TheSans Arabic, GE SS Two) are not used anywhere in this system.
+
+## Review pass (1 Jan 2027)
+
+The proof page was opened at 390 and 1280 and inspected pixel by pixel. Four defects were found and fixed in the system, not in the page:
+
+1. Numbers inside cards drifted to the far edge, because `direction: ltr` was set on the value. The bidi algorithm already keeps digits left-to-right; the property only moved them. Removed from `.stat-value`, `.num` and table cells.
+2. The accordion chevron pointed right when closed and left when open in Arabic, because it was built from a border triangle that follows the inline axis. Replaced with a rotating SVG mask: down when closed, up when open, in both directions.
+3. `.split-reverse` mirrored with `order`, which collided the two columns on the doctor section at 1280. Mirrored by template instead.
+4. `.grid-2` could not fit two columns inside a narrow split, so four stat cards stacked into a 700px column. Minimum track reduced from 18rem to 13rem.
+
+Also added in this pass: `system/ui.js` (drawer and tabs, keyboard-aware, Escape closes, arrow keys follow reading direction), and a mobile nav drawer on the docs and proof pages.
 
 ## Rules for using it
 
