@@ -1,0 +1,169 @@
+/* ==========================================================================
+   base.css — reset, RTL rules, type, layout primitives
+   Depends on tokens/tokens.css
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;   /* Arabic must not be auto-inflated on iOS */
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  hanging-punctuation: first last;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ar);
+  font-size: var(--fs-2);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-normal);
+  letter-spacing: var(--ls-ar);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-synthesis-weight: none;      /* Arabic weights are not faked */
+}
+
+/* RTL rule 1: direction once, on the root. Everything below is logical. */
+[dir="rtl"] { text-align: start; }
+
+img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+img { background-color: var(--surface-100); }  /* no white flash while loading */
+
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { margin: 0; padding-inline-start: 1.25em; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Focus: one ring, always visible, never removed. 3px offset clears Arabic
+   descenders and the ring stays outside the glyphs. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+::selection { background: var(--accent-soft); color: var(--ink-900); }
+
+/* ---------------------------------------------------------------- TYPE */
+
+.t-display, .t-h1, .t-h2, .t-h3, .t-h4 {
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+  letter-spacing: var(--ls-ar);
+}
+.t-display { font-size: clamp(2.125rem, 1.6rem + 2.1vw, 2.75rem); line-height: var(--lh-tight); }
+.t-h1 { font-size: clamp(2rem, 1.55rem + 1.9vw, 2.75rem); }
+.t-h2 { font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.125rem); line-height: var(--lh-snug); }
+.t-h3 { font-size: var(--fs-5); line-height: var(--lh-snug); }
+.t-h4 { font-size: var(--fs-4); font-weight: var(--fw-semi); line-height: 1.4; }
+
+.t-lede { font-size: var(--fs-3); line-height: var(--lh-body); color: var(--text-secondary); max-inline-size: var(--measure-ui); }
+.t-body { font-size: var(--fs-2); line-height: var(--lh-body); }
+.t-small { font-size: var(--fs-1); line-height: 1.5; color: var(--text-secondary); }
+.t-micro { font-size: var(--fs-micro); line-height: 1.45; color: var(--text-muted); }
+.t-eyebrow {
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semi);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+/* Diacritics need vertical room (phase 3: 0.58% of letters, mostly Qur'an,
+   poetry, hadith). Use on those blocks only. */
+.t-vocalised { line-height: var(--lh-loose); }
+
+/* Prose: the reading column. 45ch editorial, 60ch UI (phase 3). */
+.prose { max-inline-size: var(--measure-text); }
+.prose > * + * { margin-block-start: var(--sp-4); }
+.prose p { line-height: var(--lh-body); text-wrap: pretty; }
+.prose h2 { margin-block-start: var(--sp-7); font-size: var(--fs-6); line-height: var(--lh-snug); font-weight: var(--fw-bold); }
+.prose h3 { margin-block-start: var(--sp-6); font-size: var(--fs-5); font-weight: var(--fw-bold); }
+.prose ul, .prose ol { padding-inline-start: 1.4em; }
+.prose li + li { margin-block-start: var(--sp-2); }
+.prose blockquote {
+  margin-inline: 0;
+  padding-inline-start: var(--sp-4);
+  border-inline-start: 2px solid var(--accent);
+  color: var(--text-secondary);
+}
+.prose :where(strong, b) { font-weight: var(--fw-bold); }
+.prose :where(code, kbd, samp) { font-family: var(--font-mono); font-size: 0.92em; }
+.prose.wide { max-inline-size: var(--measure-ui); }
+
+/* Numbers: Latin by default (phase 3: Arabic-Indic digits are 7% of measured
+   digits; 53 of 68 sites use none). Tabular wherever digits stack. */
+.num { font-family: var(--font-latin); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.num-plain { font-variant-numeric: tabular-nums; }
+
+/* RTL rule 2: isolate every Latin fragment inside Arabic text. */
+[dir="rtl"] :where(.ltr, code, kbd, samp) { unicode-bidi: isolate; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* RTL rule 5/6: icons that flip and icons that never do. */
+.icon { inline-size: 1.25em; block-size: 1.25em; flex: none; stroke-width: 1.75; }
+[dir="rtl"] .icon-flip { transform: scaleX(-1); }   /* arrows, chevrons, send */
+.icon-noflip { transform: none !important; }        /* check, clock, play, + - */
+
+/* Long links and emails must break, not overflow (RTL rule 10). */
+.wrap-any { overflow-wrap: anywhere; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ------------------------------------------------------------- LAYOUT */
+
+.container {
+  inline-size: 100%;
+  max-inline-size: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.container-ar { max-inline-size: var(--container-ar); }
+.container-narrow { max-inline-size: var(--container-narrow); }
+
+.section { padding-block: var(--section-y); }
+.section-tight { padding-block: calc(var(--section-y) * 0.6); }
+.section-subtle { background: var(--bg-subtle); }
+
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+.stack-sm { display: flex; flex-direction: column; gap: var(--sp-2); }
+.stack-lg { display: flex; flex-direction: column; gap: var(--sp-6); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.cluster-tight { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+
+/* Grid: 4 columns is the measured median; 12 only when a page needs it. */
+.grid { display: grid; gap: var(--grid-gap); }
+.grid-2 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.grid-3 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.grid-4 { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+
+.split {
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .split { grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-9); }
+  .split-reverse > :first-child { order: 2; }
+}
+
+.visually-hidden {
+  position: absolute; inline-size: 1px; block-size: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; inset-block-start: -100%;
+  inset-inline-start: var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--ink-900); color: var(--paper);
+  border-radius: var(--r-control); z-index: var(--z-toast);
+}
+.skip-link:focus { inset-block-start: var(--sp-4); }
