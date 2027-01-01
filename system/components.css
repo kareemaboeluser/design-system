@@ -279,15 +279,18 @@
 .nav { display: none; gap: var(--sp-5); }
 .nav a { text-decoration: none; font-size: var(--fs-1); color: var(--text-secondary); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--ink-900); }
-@media (min-width: 768px) {
-  .nav { display: flex; }
-  .nav-toggle { display: none; }
-}
 .nav-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   inline-size: 2.75rem; block-size: 2.75rem;
   background: none; border: 1px solid var(--border); border-radius: var(--r-control);
   cursor: pointer;
+}
+/* AFTER the base rule, not before it. A media query adds no specificity, so a
+   desktop rule placed above the base rule loses to it and the hamburger stays
+   on screen next to a full navigation. Found on the motion page at 1280. */
+@media (min-width: 768px) {
+  .nav { display: flex; }
+  .nav-toggle { display: none; }
 }
 .drawer {
   position: fixed; inset: 0; z-index: var(--z-drawer);

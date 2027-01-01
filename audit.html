@@ -6,6 +6,8 @@
 <title>القياس — ما قيس وما لم يقس</title>
 <link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="system/system.css">
+<noscript><style>[data-reveal],[data-reveal-stagger]>*,[data-reveal-scroll]{opacity:1!important;transform:none!important;animation:none!important}</style></noscript>
+
 <script src="system/motion.js" defer></script>
 <script src="system/ui.js" defer></script>
 <style>
@@ -207,6 +209,41 @@
     <p class="t-small" style="margin-block-start: var(--sp-3)">
       المقاطع المتبقية كلها أرقام لاتينية داخل جمل عربية، وهي حالة لا تحتاج عزلاً لأن الأرقام تُقرأ يساراً يميناً بحكم خوارزمية الاتجاه أصلاً؛
       القاعدة في النظام: <span class="q">&lt;bdi&gt;</span> لكل مقطع لاتيني يحتوي حروفاً، والأرقام وحدها لا تحتاجها.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-regress" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-regress">ثلاثة أخطاء أُبلغ عنها، وكيف صارت قياساً</h2>
+    <p class="t-body">
+      كل خطأ منها كان سيصيب كل موقع يُبنى على النظام، وكل واحد منها صار الآن فحصاً يعمل في كل دورة،
+      لا ملاحظة تُنسى.
+    </p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table">
+        <caption>الحالة قبل الإصلاح وبعده</caption>
+        <thead><tr><th>الخطأ</th><th>ما كان يحدث</th><th>القياس الآن</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">زر القائمة على سطح المكتب</th>
+            <td>قاعدة <span class="q">.nav-toggle</span> الأساسية كانت بعد كتلة <span class="q">@media (min-width: 768px)</span>، واستعلام الوسائط لا يضيف خصوصية، فالقاعدة المتأخرة تفوز وتبقى أيقونة القائمة بجانب تنقل كامل.</td>
+            <td class="ok">عند 1280: القائمة ظاهرة والزر مخفي في كل صفحة</td>
+          </tr>
+          <tr>
+            <th scope="row">حلقة التركيز على سطح داكن</th>
+            <td>الحلقة لون المميز، وهو 2.35:1 على الشريط الداكن في الوضع الفاتح و1.00:1 لو أخذت لون الورق — أي حلقة غير مرئية.</td>
+            <td class="ok">180 عنصراً تفاعلياً في 4 صفحات × وضعين: كل حلقة ≥ 3:1 على السطح الذي تُرسم عليه</td>
+          </tr>
+          <tr>
+            <th scope="row">الظهور بلا جافاسكربت</th>
+            <td><span class="q">[data-reveal]</span> يبدأ شفافاً وينتظر السكربت؛ بلا سكربت تبقى الصفحة فارغة، والتعليق في الملف كان يدّعي العكس.</td>
+            <td class="ok">52 عنصر ظهور في 3 صفحات، بجافاسكربت معطّل: صفر عنصر غير مرئي</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t-small" style="margin-block-start: var(--sp-3)">
+      الطريقة: حلقة التركيز تُرسم خارج صندوق الحدود (بإزاحة 2 بكسل)، فالسطح الذي تُقاس عليه هو خلفية أول أب غير شفاف، لا خلفية العنصر نفسه.
+      القياس الأول أخطأ في ذلك وأبلغ عن 22 فشلاً وهمياً؛ القياس الصحيح يبدأ من الأب.
     </p>
   </section>
 

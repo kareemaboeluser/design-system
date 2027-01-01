@@ -28,6 +28,25 @@
    component that sets outline: none keeps a ring through box-shadow. */
 :where([data-focus-shadow]):focus-visible { outline: none; box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring); }
 
+/* ------------------------------------------------- FOCUS ON ANY SURFACE
+   --focus-ring is the accent, which is right on the page surface and wrong on
+   an inverted band: the light theme's accent is 2.41:1 against the ink band,
+   and the dark theme's paper is 1.00:1 against it. So every surface that
+   inverts declares its own ring, and the audit checks the ring against the
+   local background on every focusable element, in every theme, failing below
+   3:1 — this is measured, not assumed. */
+.section-dark,
+.cta-band,
+.bleed-content { --focus-ring: var(--paper); }
+/* In the dark theme those bands are raised surfaces rather than inverted ones,
+   so the accent ring is the legible one again. */
+[data-theme="dark"] :is(.section-dark, .cta-band, .bleed-content),
+[data-theme="auto"] :is(.section-dark, .cta-band, .bleed-content),
+[data-contrast="high"] :is(.section-dark, .cta-band, .bleed-content) { --focus-ring: var(--accent); }
+@media (forced-colors: active) {
+  .section-dark, .cta-band, .bleed-content { --focus-ring: Highlight; }
+}
+
 /* ----------------------------------------------------------- SKIP LINKS
    Two targets on a real page: the content, and the navigation. The first tab
    press on a keyboard lands here, off-screen until focused, then visible. */

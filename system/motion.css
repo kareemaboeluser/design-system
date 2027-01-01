@@ -186,3 +186,26 @@
 /* A same-document transition helper: ui.js calls this around a DOM swap. */
 ::view-transition-group(page-content) { animation-duration: var(--dur-4); }
 .page-content { view-transition-name: page-content; }
+
+/* ==========================================================================
+   NO JAVASCRIPT
+   A reveal starts at opacity 0 and is switched on by motion.js. With
+   scripting off, motion.js never runs and every revealed element stays
+   invisible — the page looks empty, and the comment above ("the page never
+   depends on JS to be readable") was only true of the reduced-motion path.
+   `scripting: none` is the platform's own way to ask that question, so the
+   system answers it itself instead of making every page add a <noscript>.
+   Older engines that lack the feature still need the one-line <noscript> in
+   the page head; it is in every page here and in the README.
+   ========================================================================== */
+@media (scripting: none) {
+  [data-reveal],
+  [data-reveal-stagger] > *,
+  [data-reveal-scroll],
+  [data-parallax] > img {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
