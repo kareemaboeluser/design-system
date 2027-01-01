@@ -20,8 +20,28 @@ scripting off or with motion reduced.
 
 ## Unreleased
 
+**Fixed**
+
+- `system/cinema.js` v1.1.1 — `fill` now lands on the box that actually holds
+  the shot's content, found by walking the single-child chain down from the
+  layer (`.frame > .door`), instead of on the layer itself, where it styled
+  nothing. Its `align-content` is doubled in the selector so a page's own
+  `align-content: center` on that box no longer outranks it; the row template
+  stays at one class so a page can still take the rows over at a breakpoint.
+  On the pediatrics page the closing shot's bottom space went from 131px to
+  25px at 390 (25px is its own padding), with the desktop card unchanged.
+  `measure()` reads the same box. `checkerList()` now carries `slack` and
+  `gap` as a percentage of the frame, which is what the rhythm checker's new
+  «فسحة» verdict eats.
+
 **Added**
 
+- `system/rhythm.html` — a second verdict category, «فسحة», kept apart from
+  the transition verdict: per shot it reads how much of the frame is left
+  under the last block and the largest empty band between two blocks, flags
+  anything over 20% and 25%, and prints both numbers for every shot. It never
+  changes a length, a cut, an event count or a density, and it says so when a
+  list carries no measurements.
 - `system/cinema.js` v1.1.0 — a shot can declare `fill: true`, and the engine
   gives the leftover frame height to the shot's first child instead of leaving
   it as dead space at the bottom: the image grows, the rest keeps its height,

@@ -71,7 +71,7 @@
 <main id="main">
 
   <section class="section container">
-    <p class="q">cinema.js · v1.1.0</p>
+    <p class="q">cinema.js · v1.1.1</p>
     <h1>السينما: قائمة لقطات تُشغّل الصفحة</h1>
     <p class="lead">
       في المرحلة السادسة كانت القواعد ورقًا، وفي السابعة صارت صفحة واحدة مكتوبة بالكود.
@@ -194,8 +194,12 @@
   el: '#s7'
 }</pre>
     <p class="muted">
-      المحرك يضيف <span class="mono">.cn-fill</span> على الطبقة بصفوف
-      <span class="mono">minmax(0,1fr) auto auto</span>: العنصر الأول يتمدد، وبقية العناصر بارتفاعها، وآخر عنصر يغلق الإطار.
+      المحرك ينزل من طبقة اللقطة إلى الصندوق الذي يحمل المحتوى (سلسلة الأبناء الوحيدين: الطبقة ثم <span class="mono">.frame</span> ثم
+      <span class="mono">.door</span>) ويضع عليه <span class="mono">data-cn-box</span> بصفوف
+      <span class="mono">minmax(0,1fr) auto auto</span> و<span class="mono">align-content:stretch</span>:
+      العنصر الأول يتمدد، وبقية العناصر بارتفاعها، وآخر عنصر يغلق الإطار. الصندوق هو الذي يوزّع لا الطبقة، لأن الصفحة هي التي تكتب
+      <span class="mono">.door</span> كشبكة. و<span class="mono">align-content</span> مكرّر في المحدّد ليتجاوز
+      <span class="mono">align-content:center</span> الذي تكتبه الصفحة على صندوقها، وإلا بقيت الصفوف في الوسط وبقي الفائض تحتها.
       لا يتغير بالـ <span class="mono">fill</span> شيء في الطول ولا في عدد الأحداث ولا في الكثافة: هو توزيع داخل
       الكادر لا حركة. والصفحة التي تريد كادرًا بعمودين على الشاشات العريضة تكتب صفها الواحد في CSS كما تفعل صفحة الأطفال،
       لأن العمودين قرار تكوين لا قرار محرك.
@@ -267,7 +271,7 @@ cinema.currentVh()</pre>
 <footer class="site-footer">
   <div class="container footer-row">
     <span>نظام التصميم · صفحة السينما</span>
-    <span class="q">cinema.js v1.1.0 · 5 shots · 4 cuts</span>
+    <span class="q">cinema.js v1.1.1 · 5 shots · 4 cuts</span>
   </div>
 </footer>
 

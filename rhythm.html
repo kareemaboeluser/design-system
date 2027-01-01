@@ -137,6 +137,13 @@
   .read h3 { font-size: var(--fs-2); margin: 0 0 var(--sp-1); }
   .read p { margin: 0; font-size: var(--fs-2); line-height: 1.7; }
   .read .fig { font-family: var(--font-mono); font-size: var(--fs-1); color: var(--accent); }
+  .vtag-space { background: transparent; border: 1px solid var(--line); color: var(--ink-2); }
+  .vtag-space[data-s="flag"] { border-color: var(--warn, #a8621b); color: var(--warn, #a8621b); }
+  .sp-table { inline-size: 100%; border-collapse: collapse; margin-block-start: var(--sp-4); font-size: var(--fs-2); }
+  .sp-table th, .sp-table td { text-align: start; padding: var(--sp-2) var(--sp-2); border-block-end: 1px solid var(--line); }
+  .sp-table th { font-weight: 600; color: var(--ink-2); font-size: var(--fs-1); }
+  .sp-table tr[data-s="flag"] td { background: color-mix(in oklab, var(--warn, #a8621b) 7%, transparent); }
+  .sp-num { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; }
   .verdict-line { border-inline-start: 3px solid var(--accent); background: var(--accent-soft); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin-block-start: var(--sp-5); }
   .verdict-line p { margin: 0; font-size: var(--fs-3); line-height: 1.7; }
   .defs { display: grid; gap: var(--sp-3); }
@@ -309,6 +316,8 @@
           يقبل الأداة مصفوفة لقطات، أو كائناً فيه <span class="q">shots</span>. لكل لقطة:
           <span class="q">name</span> و<span class="q">from</span> و<span class="q">to</span> و<span class="q">cut</span>
           (واحد من <span class="q">none hc mc ca ds</span>) و<span class="q">density</span> و<span class="q">role</span> (1 إلى 7، اختياري).
+          ولحكم الفسحة رقمان اختياريان من القياس: <span class="q">slack</span> و<span class="q">gap</span>،
+          كنسبة مئوية من ارتفاع الكادر (فائض تحت آخر كتلة، وأكبر فراغ بين كتلتين). بلا هذين الرقمين لا تحكم الأداة في الفسحة، وتقول ذلك.
         </p>
         <div class="field" style="margin-block-start: var(--sp-2)">
           <label class="field-label" for="paste">JSON</label>
@@ -343,6 +352,27 @@
       وسؤال المسطرة وجوابه من الأرقام. اللقطة التي لا يكون شرطها مكتملاً تأخذ حكماً ثالثاً: شرطها ناقص.
     </p>
     <div class="vcards" id="vcards" style="margin-block-start: var(--sp-5)"></div>
+  </section>
+
+  <section aria-labelledby="h-space" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-space">فسحة · الفائض داخل الكادر</h2>
+    <p class="t-body">
+      حكم ثانٍ، منفصل عن حكم الانتقال: كل لقطة كادر بشاشة كاملة، ومحتواها قد لا يملأه.
+      الرقمان يقيسان ذلك على الصفحة المبنيّة: <b>الفائض</b> ما يُترك تحت آخر كتلة ظاهرة، و<b>الفراغ</b> أكبر مسافة
+      بين كتلتين. الحدّان: <bdi dir="ltr">20%</bdi> تحت آخر كتلة، و<bdi dir="ltr">25%</bdi> للفراغ الداخلي.
+      تجاوز أحدهما يرفع العلم، ولا يغيّر طول لقطة ولا حدثاً ولا كثافة.
+    </p>
+    <p class="t-small" id="space-note"></p>
+    <table class="sp-table" id="space-table">
+      <thead><tr>
+        <th scope="col">اللقطة</th>
+        <th scope="col">الفائض تحت آخر كتلة</th>
+        <th scope="col">أكبر فراغ داخلي</th>
+        <th scope="col">حكم الفسحة</th>
+      </tr></thead>
+      <tbody id="space-body"></tbody>
+    </table>
+    <div class="verdict-line"><p id="space-final"></p></div>
   </section>
 
   <section aria-labelledby="h-curve" style="margin-block-start: var(--sp-9)">
@@ -515,11 +545,15 @@
       var density = num(o.density !== undefined ? o.density : o.events_per_100vh);
       if (density === null) density = 3;
       var role = num(o.role !== undefined ? o.role : (o.row !== undefined ? o.row : o.yardstick));
+      var slack = num(o.slack !== undefined ? o.slack : o.slackPct);
+      var gap = num(o.gap !== undefined ? o.gap : o.gapPct);
       cursor = to;
       return {
         name: String(name), from: from, to: to, cut: cut,
         density: Math.max(0, density),
-        role: (role && role >= 1 && role <= 7) ? Math.round(role) : null
+        role: (role && role >= 1 && role <= 7) ? Math.round(role) : null,
+        slack: slack === null ? null : Math.max(0, slack),
+        gap: gap === null ? null : Math.max(0, gap)
       };
     });
   }
@@ -550,6 +584,8 @@
         i: i, n: i + 1, name: s.name, from: s.from, to: s.to, vh: s.to - s.from,
         len: len, felt: len * PACE, density: s.density, cut: s.cut,
         role: s.role, inferred: s.inferred,
+        slack: s.slack === undefined ? null : s.slack,
+        gap: s.gap === undefined ? null : s.gap,
         yard: s.role ? YARD[s.role - 1] : null
       };
     });
@@ -729,6 +765,42 @@
     return out;
   }
 
+  /* ---------- the second verdict: فسحة ----------
+     A shot is one screen, and its content does not have to fill it. This
+     category reads only the two measurements taken on the built page: how much
+     of the frame is left under the last block, and the largest empty band
+     between two blocks. It never touches length, cut, events or density, and
+     it never overrules the transition verdict: a shot can be مطابق in
+     transition and flagged here at the same time, because they answer
+     different questions. */
+  var SPACE = { slackMax: 20, gapMax: 25 };
+
+  function spaceVerdict(it) {
+    var has = it.slack !== null && it.slack !== undefined;
+    var hasG = it.gap !== null && it.gap !== undefined;
+    if (!has && !hasG) {
+      return {
+        s: 'none', badge: 'بلا قياس',
+        text: 'لا رقمان للفسحة في هذه القائمة، فلا تحكم الأداة فيها. القياس يأتي من الصفحة المبنيّة: slack وgap كنسبة من الكادر.'
+      };
+    }
+    var why = [];
+    if (has && it.slack > SPACE.slackMax) why.push('تحت آخر كتلة <bdi dir="ltr">' + f1(it.slack) + '%</bdi> من الكادر');
+    if (hasG && it.gap > SPACE.gapMax) why.push('وأكبر فراغ داخلي <bdi dir="ltr">' + f1(it.gap) + '%</bdi>');
+    if (!why.length) {
+      return {
+        s: 'ok', badge: 'بلا فسحة',
+        text: 'المحتوى يوزّع الكادر: ' + (has ? 'الفائض تحته <bdi dir="ltr">' + f1(it.slack) + '%</bdi>' : 'الفائض غير مقيس') +
+          '، وأكبر فراغ داخلي ' + (hasG ? '<bdi dir="ltr">' + f1(it.gap) + '%</bdi>' : 'غير مقيس') + '.'
+      };
+    }
+    return {
+      s: 'flag', badge: 'فسحة',
+      text: 'الحد ' + SPACE.slackMax + '% تحت آخر كتلة و' + SPACE.gapMax + '% للفراغ الداخلي. هنا ' + why.join('، ') +
+        '. الحكم هنا ليس على الشكل: قد يكون الفراغ تكويناً مقصوداً. الأداة تقول إن الكادر لا يوزّع محتواه، وصاحب الصفحة يقول إن كان ذلك قراراً.'
+    };
+  }
+
   /* ---------- editor ---------- */
   function cutOptions(cur) {
     return ['none', 'hc', 'mc', 'ca', 'ds'].map(function (k) {
@@ -876,17 +948,49 @@
         it.cut === 'none' ? 'بلا قطع' : '<bdi dir="ltr">' + CUTCODE[it.cut] + '</bdi>',
         it.inferred ? 'الصف مُستنتج من نوع القطع' : ''
       ].filter(function (x) { return x; }).map(function (x) { return '<span>' + x + '</span>'; }).join(' ');
+      var sp = spaceVerdict(it);
       return '<article class="vcard" data-v="' + o.v + '">' +
         '<div class="vhead"><h3>' + it.n + '. ' + esc(it.name) + '</h3>' +
           '<span class="vtag">' + o.badge + '</span>' +
+          '<span class="vtag vtag-space" data-s="' + sp.s + '">' + sp.badge + '</span>' +
           '<span class="vrole">' + role + '</span></div>' +
         bandMarkup(o) +
         '<p class="vreason">' + o.reason + '</p>' +
         '<p class="vq">سؤال المسطرة: «' + (it.yard ? it.yard.q : 'لا سؤال') + '» <b>' + o.answer + '</b></p>' +
         (o.note ? '<p class="t-small" style="margin-block-start:var(--sp-2)">' + o.note + '</p>' : '') +
         '<p class="vfacts">' + facts + '</p>' +
+        '<p class="t-small" style="margin-block-start:var(--sp-2)"><b>فسحة:</b> ' + sp.text + '</p>' +
       '</article>';
     }).join('');
+  }
+
+  function renderSpace(A) {
+    var body = document.getElementById('space-body');
+    var note = document.getElementById('space-note');
+    var fin = document.getElementById('space-final');
+    if (!body) return;
+    if (!A.items.length) { body.innerHTML = ''; note.textContent = ''; fin.textContent = ''; return; }
+    var flagged = [], measured = 0;
+    body.innerHTML = A.items.map(function (it) {
+      var sp = spaceVerdict(it);
+      if (sp.s !== 'none') measured++;
+      if (sp.s === 'flag') flagged.push(it.n);
+      var sl = (it.slack === null || it.slack === undefined) ? '—' : f1(it.slack) + '%';
+      var gp = (it.gap === null || it.gap === undefined) ? '—' : f1(it.gap) + '%';
+      return '<tr data-s="' + sp.s + '">' +
+        '<th scope="row">' + it.n + '. ' + esc(it.name) + '</th>' +
+        '<td><span class="sp-num">' + sl + '</span></td>' +
+        '<td><span class="sp-num">' + gp + '</span></td>' +
+        '<td>' + sp.badge + '</td>' +
+      '</tr>';
+    }).join('');
+    note.innerHTML = measured
+      ? 'مقيسة ' + measured + ' لقطة من ' + A.items.length + '. الرقمان من الصفحة المبنيّة عند موضع استراحة كل لقطة، كنسبة من ارتفاع الكادر.'
+      : 'لا رقم فسحة في هذه القائمة: القائمة ستوري بورد، والقياس يأتي من الصفحة المبنيّة.';
+    fin.innerHTML = flagged.length
+      ? 'اللقطات المعلَّمة: ' + flagged.join('، ') + '. الأداة لا تقول إنها خطأ: تقول إن الكادر يحمل محتوى أقل مما يستطيع. ' +
+        'قد يكون ذلك تكويناً مقصوداً في لقطة تقول جملة واحدة، والقرار ليس هنا.'
+      : 'لا لقطة تتجاوز الحدّين.';
   }
 
   /* ---------- the curve ---------- */
@@ -1057,6 +1161,7 @@
     renderStats(A);
     renderLens(A);
     renderVerdicts(A);
+    renderSpace(A);
     renderChart(A);
     renderReads(A);
     document.getElementById('pace-note').innerHTML = 'السرعة <bdi dir="ltr">1.4</bdi> ثانية لكل <bdi dir="ltr">100vh</bdi>، والسماحية <bdi dir="ltr">0.1</bdi> شاشة على كل حد.';
