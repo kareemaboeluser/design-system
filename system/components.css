@@ -198,8 +198,10 @@
   line-height: 1.55;
 }
 .alert-title { font-weight: var(--fw-semi); margin-block-end: var(--sp-1); }
-.alert-error { border-color: color-mix(in oklab, var(--danger) 30%, white); background: var(--danger-soft); color: var(--danger); }
-.alert-success { border-color: color-mix(in oklab, var(--success) 30%, white); background: color-mix(in oklab, var(--success) 8%, white); color: var(--success); }
+/* Mixed against the surface token, not against white: a mix with white makes a
+   bright box on a dark page, which is the failure the dark theme exists to avoid. */
+.alert-error { border-color: color-mix(in oklab, var(--danger) 32%, var(--bg)); background: var(--danger-soft); color: var(--danger); }
+.alert-success { border-color: color-mix(in oklab, var(--success) 32%, var(--bg)); background: color-mix(in oklab, var(--success) 9%, var(--bg)); color: var(--success); }
 
 /* ---------------------------------------------------------- SECTION HEAD */
 .section-head { display: flex; flex-direction: column; gap: var(--sp-3); max-inline-size: var(--measure-ui); margin-block-end: var(--sp-6); }
