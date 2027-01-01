@@ -1077,8 +1077,14 @@
       var data = JSON.parse(txt);
       state.shots = normalize(data);
       renderEditor(); update();
-      el.dataset.state = 'ok';
-      el.textContent = 'قُرئت ' + state.shots.length + ' لقطات.';
+      var pr = problems();
+      if (pr.length) {
+        el.dataset.state = 'bad';
+        el.textContent = 'قُرئت ' + state.shots.length + ' لقطات، لكن: ' + pr.slice(0, 3).join(' ');
+      } else {
+        el.dataset.state = 'ok';
+        el.textContent = 'قُرئت ' + state.shots.length + ' لقطات.';
+      }
     } catch (err) {
       el.dataset.state = 'bad';
       el.textContent = 'لم أقرأ القائمة: ' + (err && err.message ? err.message : 'صيغة غير مفهومة.');
