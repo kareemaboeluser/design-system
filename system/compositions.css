@@ -188,33 +188,34 @@ body.has-action-bar { padding-block-end: 5.5rem; }
    .section-dark and .cta-band are "inverted" bands: ink background, paper
    text. On a dark page that inversion lands the wrong way round — a bright
    band with grey paragraphs. In the dark theme they become raised bands
-   instead, which is the same idea (a change of surface) without the glare. */
-[data-theme="dark"] .section-dark,
-[data-theme="auto"] .section-dark {
+   instead, which is the same idea (a change of surface) without the glare.
+
+   Both forms are written out: the band inside a dark scope, and the band that
+   IS the dark scope (<div data-theme="dark" class="section-dark">). The
+   descendant selector does not reach the second one, and the light theme's
+   rules would then paint dark text on a dark surface — which is exactly what
+   the review at 1280 caught. */
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band),
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) {
   background: var(--surface-50);
   color: var(--text);
 }
-[data-theme="dark"] .section-dark :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display),
-[data-theme="auto"] .section-dark :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display) { color: var(--text); }
-[data-theme="dark"] .section-dark :is(p, .t-body, .t-lede, li),
-[data-theme="auto"] .section-dark :is(p, .t-body, .t-lede, li) { color: var(--text-secondary); }
-[data-theme="dark"] .section-dark :is(.t-eyebrow, .t-small, .t-micro),
-[data-theme="auto"] .section-dark :is(.t-eyebrow, .t-small, .t-micro) { color: var(--text-muted); }
-[data-theme="dark"] .section-dark .card,
-[data-theme="auto"] .section-dark .card { background: var(--surface-100); border-color: var(--line-200); color: var(--text); }
-[data-theme="dark"] .section-dark .card :is(.card-text, .t-small),
-[data-theme="auto"] .section-dark .card :is(.card-text, .t-small) { color: var(--text-secondary); }
-[data-theme="dark"] .section-dark .badge,
-[data-theme="auto"] .section-dark .badge { background: var(--surface-100); color: var(--text-secondary); }
-[data-theme="dark"] .section-dark .btn-secondary,
-[data-theme="auto"] .section-dark .btn-secondary { --btn-fg: var(--text); --btn-border: var(--border-strong); }
-
-[data-theme="dark"] .cta-band,
-[data-theme="auto"] .cta-band { background: var(--surface-100); color: var(--text); }
-[data-theme="dark"] .cta-band .t-h2,
-[data-theme="auto"] .cta-band .t-h2 { color: var(--text); }
-[data-theme="dark"] .cta-band p,
-[data-theme="auto"] .cta-band p { color: var(--text-secondary); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display),
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display) { color: var(--text); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) :is(p, .t-body, .t-lede, li),
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) :is(p, .t-body, .t-lede, li) { color: var(--text-secondary); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) :is(.t-eyebrow, .t-small, .t-micro),
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) :is(.t-eyebrow, .t-small, .t-micro) { color: var(--text-muted); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) .card,
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) .card { background: var(--surface-100); border-color: var(--line-200); color: var(--text); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) .card :is(.card-text, .t-small),
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) .card :is(.card-text, .t-small) { color: var(--text-secondary); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) .badge,
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) .badge { background: var(--surface-100); color: var(--text-secondary); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) .btn-secondary,
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) .btn-secondary { --btn-fg: var(--text); --btn-border: var(--border-strong); }
+:is([data-theme="dark"], [data-theme="auto"]) :is(.section-dark, .cta-band) .btn-secondary:hover,
+:is([data-theme="dark"], [data-theme="auto"]):is(.section-dark, .cta-band) .btn-secondary:hover { background: var(--surface-100); }
 
 /* ==========================================================================
    APP SCAFFOLD — the shape of a working page, not a marketing page.
@@ -372,6 +373,9 @@ body.has-action-bar { padding-block-end: 5.5rem; }
 @media (max-width: 640px) {
   /* Stacked form: each row becomes a small card of label/value pairs. */
   .table-dense[data-stack] { display: block; }
+  /* A caption on a display:block table collapses to a narrow column and wraps
+     one word per line at 390 (caught in review). Give it the full width. */
+  .table-dense[data-stack] caption { display: block; inline-size: auto; padding: var(--sp-3); text-align: start; }
   .table-dense[data-stack] thead { display: none; }
   .table-dense[data-stack] tbody, .table-dense[data-stack] tr, .table-dense[data-stack] td, .table-dense[data-stack] th { display: block; }
   .table-dense[data-stack] tr { border-block-end: 1px solid var(--border); padding: var(--sp-3); }
@@ -413,3 +417,15 @@ body.has-action-bar { padding-block-end: 5.5rem; }
   color: var(--text-secondary);
 }
 .result-ref b { font-size: var(--fs-3); font-variant-numeric: tabular-nums; unicode-bidi: isolate; color: var(--text); }
+
+/* The same element can carry both: <div data-theme="dark" class="section-dark">.
+   The descendant rules above do not reach it, so it would paint the light
+   theme's ink band with the dark theme's paper text. One rule for that case. */
+[data-theme="dark"].section-dark,
+[data-theme="auto"].section-dark { background: var(--surface-50); color: var(--text); }
+[data-theme="dark"].section-dark :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display),
+[data-theme="auto"].section-dark :is(h1, h2, h3, h4, .t-h1, .t-h2, .t-h3, .t-display) { color: var(--text); }
+[data-theme="dark"].section-dark :is(p, .t-body, .t-lede, li),
+[data-theme="auto"].section-dark :is(p, .t-body, .t-lede, li) { color: var(--text-secondary); }
+[data-theme="dark"].cta-band,
+[data-theme="auto"].cta-band { background: var(--surface-100); color: var(--text); }
