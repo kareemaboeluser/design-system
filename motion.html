@@ -43,6 +43,13 @@
   .drag-card { inline-size: 15rem; }
   .rtl-toggle { margin-block-start: var(--sp-3); }
   .measure { font-family: var(--font-mono); font-size: 11px; direction: ltr; unicode-bidi: isolate; }
+  .statgrid { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px) { .statgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .demo-grid2 { display: grid; gap: var(--sp-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tokenlist { border: 1px solid var(--line-100); border-radius: var(--r-lg); background: var(--paper); }
+  .tokenrow { display: grid; gap: 3px; padding: var(--sp-3) var(--sp-4); border-block-end: 1px solid var(--line-100); }
+  .tokenrow:last-child { border-block-end: 0; }
+  .tokenrow code { font-family: var(--font-mono); font-size: var(--fs-1); font-weight: 600; color: var(--accent); white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
 </style>
 </head>
 <body>
@@ -76,7 +83,7 @@
     </p>
   </div>
 
-  <div class="grid grid-4" data-reveal-stagger>
+  <div class="statgrid" data-reveal-stagger>
     <div class="card card-flat"><div class="stat"><span class="stat-value">400<span style="font-size:1rem">ms</span></span><span class="stat-label">الظهور، والوسيط المقيس 475</span></div></div>
     <div class="card card-flat"><div class="stat"><span class="stat-value">60.6<span style="font-size:1rem">%</span></span><span class="stat-label">من الحركة في 150/200/300</span></div></div>
     <div class="card card-flat"><div class="stat"><span class="stat-value">80<span style="font-size:1rem">ms</span></span><span class="stat-label">تأخير البطاقات، والخطوط 60</span></div></div>
@@ -176,7 +183,7 @@ new IntersectionObserver(function (es) {
           <div>خامس سطر: الإجراء التالي.</div>
         </div>
         <p class="t-eyebrow" style="margin-block: var(--sp-4) var(--sp-2)">بطاقات — 80ms</p>
-        <div class="grid grid-4" data-motion="stagger-card" id="st2">
+        <div class="demo-grid2" data-motion="stagger-card" id="st2">
           <div class="card card-flat"><div class="card-title">أ</div><div class="card-text">بطاقة</div></div>
           <div class="card card-flat"><div class="card-title">ب</div><div class="card-text">بطاقة</div></div>
           <div class="card card-flat"><div class="card-title">ج</div><div class="card-text">بطاقة</div></div>
@@ -471,16 +478,22 @@ motionLibrary.vt(function () { swap(); });</pre>
       </p>
     </div>
 
-    <div class="table-wrap" data-reveal>
-      <table class="table">
-        <caption>التوكنز الثلاثة اللي بيقرأها النظام كله</caption>
-        <thead><tr><th>التوكن</th><th>إنجليزي</th><th>عربي</th><th>بيتحكم في إيه</th></tr></thead>
-        <tbody>
-          <tr><th scope="row"><span class="spec">--dir-sign</span></th><td class="num">+1</td><td class="num">-1</td><td>مسافة أي حركة على محور السطر</td></tr>
-          <tr><th scope="row"><span class="spec">--origin-inline</span></th><td class="num spec">0% 50%</td><td class="num spec">100% 50%</td><td>بداية السطر كنقطة أصل التحويل</td></tr>
-          <tr><th scope="row"><span class="spec">--mirror-sign</span></th><td class="num">1</td><td class="num">1 إلا على <span class="spec">.icon-flip</span></td><td>قلب الرمز — ومفيش حاجة تانية بتتقلب</td></tr>
-        </tbody>
-      </table>
+    <div class="tokenlist" data-reveal>
+      <div class="tokenrow">
+        <code>--dir-sign</code>
+        <div class="t-small">مسافة أي حركة على محور السطر. بيتضرب فيها كل إزاحة أفقية.</div>
+        <div class="t-micro">إنجليزي <b class="num">+1</b> · عربي <b class="num">-1</b></div>
+      </div>
+      <div class="tokenrow">
+        <code>--origin-inline</code>
+        <div class="t-small">بداية السطر كنقطة أصل التحويل — للشرايط والملء والمسح.</div>
+        <div class="t-micro">إنجليزي <b class="num">0% 50%</b> · عربي <b class="num">100% 50%</b></div>
+      </div>
+      <div class="tokenrow">
+        <code>--mirror-sign</code>
+        <div class="t-small">قلب الرمز. مابيتغيرش أبداً إلا على <span class="spec">.icon-flip</span>، فمفيش حاجة تانية بتتقلب.</div>
+        <div class="t-micro">إنجليزي <b class="num">1</b> · عربي <b class="num">1</b> إلا الرمز الاتجاهي <b class="num">-1</b></div>
+      </div>
     </div>
 
     <h3 class="t-h3" style="margin-block: var(--sp-7) var(--sp-3)">شغالة بالعربي، والزرار بيقلب الاتجاه</h3>
