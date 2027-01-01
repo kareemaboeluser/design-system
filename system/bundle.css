@@ -3,7 +3,7 @@
    Print rules are not in here: they live in system/print.css and are loaded
    with media="print", so a phone never pays for them.
    Sources: tokens/tokens.css, tokens/fonts.css, system/base.css, system/components.css, system/forms.css, system/feedback.css, system/compositions.css, system/motion.css, system/motion-presets.css, system/motion-rtl.css, system/a11y.css
-   Built: 2027-01-01T09:27:01.461Z */
+   Built: 2027-01-01T09:33:19.413Z */
 
 /* ===== tokens/tokens.css ===== */
 /* ==========================================================================
@@ -1487,10 +1487,12 @@ legend { padding: 0; font-size: var(--fs-3); font-weight: var(--fw-bold); line-h
   border-radius: var(--r-full);
   background: var(--paper);
   box-shadow: var(--e-1);
-  transition: inset-inline-start var(--dur-3) var(--ease-out);
+  transform: translateX(0);
+  transition: transform var(--dur-3) var(--ease-out);
 }
 .switch input:checked + .switch-track { background: var(--accent); }
-.switch input:checked + .switch-track::after { inset-inline-start: calc(100% - 1.25rem - 2px); }
+.switch input:checked + .switch-track::after { transform: translateX(calc(1.5rem - 4px)); }
+.switch:dir(rtl) input:checked + .switch-track::after { transform: translateX(calc(-1.5rem + 4px)); }
 .switch input:focus-visible + .switch-track { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: var(--focus-offset); }
 .switch input:disabled + .switch-track { opacity: .5; }
 .switch-label { font-size: var(--fs-2); }
