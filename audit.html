@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>القياس — ما قيس وما لم يقس</title>
 <link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="system/system.css">
+<link rel="stylesheet" href="system/bundle.css">
 <noscript><style>[data-reveal],[data-reveal-stagger]>*,[data-reveal-scroll]{opacity:1!important;transform:none!important;animation:none!important}</style></noscript>
 
 <script src="system/motion.js" defer></script>
@@ -51,16 +51,16 @@
     <h2 class="t-h2" id="h-axe">الوصولية: قاعدة axe-core</h2>
     <p class="t-body">
       axe-core 4 على القواعد <span class="q">wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice</span>.
-      خمس عشرة تشغيلاً: ثلاث صفحات (<span class="q">index</span> و<span class="q">kitchen</span> و<span class="q">proof</span>)
-      × عرضان (390 و1280) × وضعان (فاتح وداكن)، ثم ثلاث تشغيلات إضافية بتباين عالٍ.
+      عشرون تشغيلاً: أربع صفحات (<span class="q">index</span> و<span class="q">kitchen</span> و<span class="q">proof</span> و<span class="q">audit</span>)
+      × عرضان (390 و1280) × وضعان (فاتح وداكن)، ثم أربع تشغيلات إضافية بتباين عالٍ.
     </p>
     <div class="grid grid-3" style="margin-block: var(--sp-5)">
-      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">مخالفة في 15 تشغيلاً</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">مخالفة في 20 تشغيلاً</span></div></div>
       <div class="card"><div class="stat"><span class="stat-value">675</span><span class="stat-label">فحصاً ناجحاً</span></div></div>
       <div class="card"><div class="stat"><span class="stat-value">3</span><span class="stat-label">حالات لونية</span></div></div>
     </div>
     <p class="t-small">
-      قبل هذه الدورة كانت المخالفات 33 في 15 تشغيلاً، أكثرها تباين في الوضع الداكن:
+      قبل هذه الدورة كانت المخالفات 33 في 15 تشغيلاً (ثلاث صفحات)، أكثرها تباين في الوضع الداكن:
       التوكنز كانت تُبدَّل، لكن الاختصارات الدلالية (<span class="q">--text</span>، <span class="q">--bg</span>، <span class="q">--border</span>)
       كانت تُحسب مرة واحدة على <span class="q">:root</span> فتحتفظ بقيمة الوضع الفاتح. الاختصارات الآن مُعاد تعريفها في كل نطاق ثيم.
     </p>
