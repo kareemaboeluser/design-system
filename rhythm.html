@@ -359,7 +359,7 @@
     <p class="t-body">
       حكم ثانٍ، منفصل عن حكم الانتقال: كل لقطة كادر بشاشة كاملة، ومحتواها قد لا يملأه.
       الرقمان يقيسان ذلك على الصفحة المبنيّة: <b>الفائض</b> ما يُترك تحت آخر كتلة ظاهرة، و<b>الفراغ</b> أكبر مسافة
-      بين كتلتين. الحدّان: <bdi dir="ltr">20%</bdi> تحت آخر كتلة، و<bdi dir="ltr">25%</bdi> للفراغ الداخلي.
+      بين كتلتين. الحدّان: <bdi dir="ltr">20%</bdi> تحت آخر كتلة، و<bdi dir="ltr">20%</bdi> للفراغ الداخلي.
       تجاوز أحدهما يرفع العلم، ولا يغيّر طول لقطة ولا حدثاً ولا كثافة.
     </p>
     <p class="t-small" id="space-note"></p>
@@ -773,7 +773,7 @@
      it never overrules the transition verdict: a shot can be مطابق in
      transition and flagged here at the same time, because they answer
      different questions. */
-  var SPACE = { slackMax: 20, gapMax: 25 };
+  var SPACE = { slackMax: 20, gapMax: 20 };
 
   function spaceVerdict(it) {
     var has = it.slack !== null && it.slack !== undefined;
