@@ -549,6 +549,30 @@
     sync();
   });
 
+  /* ------------------------------------------------- SCROLLABLE TABLES
+     A table wider than its container scrolls with a finger but not with a
+     keyboard. Rather than ask every page to remember tabindex, this adds it
+     only to the wrappers that actually overflow, and removes it when they
+     stop. Without JS the table still scrolls by touch and the content is in
+     the accessibility tree; this closes the keyboard gap. */
+  function markScrollables() {
+    document.querySelectorAll('.table-wrap, .table-dense-wrap, .rail').forEach(function (w) {
+      var overflows = w.scrollWidth > w.clientWidth + 2;
+      if (overflows) {
+        if (!w.hasAttribute('tabindex')) { w.tabIndex = 0; w.dataset.scrollable = 'true'; }
+        if (!w.hasAttribute('role')) w.setAttribute('role', 'region');
+        if (!w.hasAttribute('aria-label')) {
+          var cap = w.querySelector('caption');
+          w.setAttribute('aria-label', cap ? cap.textContent.trim() : 'جدول قابل للتمرير');
+        }
+      } else if (w.dataset.scrollable) {
+        w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); delete w.dataset.scrollable;
+      }
+    });
+  }
+  markScrollables();
+  window.addEventListener('resize', function () { clearTimeout(window.__scrollMark); window.__scrollMark = setTimeout(markScrollables, 200); });
+
   /* ------------------------------------------------- VIEW TRANSITIONS
      UI.swap(fn) runs a DOM change inside a view transition when the browser
      has one, and immediately when it does not. */

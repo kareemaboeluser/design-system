@@ -1,9 +1,236 @@
 <!doctype html>
-<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>القياس</title>
-<link rel="stylesheet" href="system/system.css"></head>
-<body><a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
-<header class="site-header"><div class="container"><a class="brand" href="index.html">نظام التصميم</a>
-<nav class="nav"><a href="index.html">الدليل</a><a href="kitchen.html">المكوّنات</a><a href="audit.html" aria-current="page">القياس</a></nav></div></header>
-<main id="main" class="container section"><h1 class="t-h1">صفحة القياس</h1>
-<p class="t-lede">كل رقم في هذا النظام يُقاس في متصفح حقيقي ويُنشر هنا. الصفحة قيد البناء في هذه الدورة.</p></main>
-</body></html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القياس — ما قيس وما لم يقس</title>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system/system.css">
+<script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
+<style>
+  /* Page chrome only. */
+  .q { font-family: var(--font-mono); font-size: var(--fs-micro); direction: ltr; unicode-bidi: isolate; color: var(--text-muted); }
+  .ok { color: var(--success); font-weight: var(--fw-semi); }
+  .num-big { font-size: var(--fs-6); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">نظام التصميم</a>
+    <nav class="nav" aria-label="أقسام">
+      <a href="index.html">الدليل</a>
+      <a href="kitchen.html">المكوّنات</a>
+      <a href="audit.html" aria-current="page">القياس</a>
+      <a href="proof.html">صفحة نموذجية</a>
+    </nav>
+    <div class="cluster-tight">
+      <button class="btn btn-ghost btn-sm" data-theme-toggle aria-pressed="false">الوضع الداكن</button>
+      <button class="btn btn-ghost btn-sm" data-contrast-toggle aria-pressed="false">تباين عالٍ</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container section">
+  <div class="section-head">
+    <p class="t-eyebrow">القياس</p>
+    <h1 class="t-h1">كل رقم في هذا النظام مقيس، وهذا مكانه.</h1>
+    <p class="t-lede">
+      لا شيء هنا «يبدو جيداً». كل جدول أدناه ناتج تشغيل فعلي في متصفح حقيقي:
+      Chrome 120 بلا واجهة، على عرضي 390 و1280، وفي ثلاث حالات: فاتح، داكن، وتباين عالٍ.
+      والصفحة نفسها تُقاس بالطريقة نفسها، فما ينطبق عليها ينطبق على صفحات العملاء.
+    </p>
+  </div>
+
+  <section aria-labelledby="h-axe">
+    <h2 class="t-h2" id="h-axe">الوصولية: قاعدة axe-core</h2>
+    <p class="t-body">
+      axe-core 4 على القواعد <span class="q">wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice</span>.
+      خمس عشرة تشغيلاً: ثلاث صفحات (<span class="q">index</span> و<span class="q">kitchen</span> و<span class="q">proof</span>)
+      × عرضان (390 و1280) × وضعان (فاتح وداكن)، ثم ثلاث تشغيلات إضافية بتباين عالٍ.
+    </p>
+    <div class="grid grid-3" style="margin-block: var(--sp-5)">
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">مخالفة في 15 تشغيلاً</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">675</span><span class="stat-label">فحصاً ناجحاً</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">3</span><span class="stat-label">حالات لونية</span></div></div>
+    </div>
+    <p class="t-small">
+      قبل هذه الدورة كانت المخالفات 33 في 15 تشغيلاً، أكثرها تباين في الوضع الداكن:
+      التوكنز كانت تُبدَّل، لكن الاختصارات الدلالية (<span class="q">--text</span>، <span class="q">--bg</span>، <span class="q">--border</span>)
+      كانت تُحسب مرة واحدة على <span class="q">:root</span> فتحتفظ بقيمة الوضع الفاتح. الاختصارات الآن مُعاد تعريفها في كل نطاق ثيم.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-focus" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-focus">التركيز: كل عنصر تفاعلي، بلوحة المفاتيح</h2>
+    <p class="t-body">المقياس ليس «هل للحلقة وجود في CSS» بل «اضغط Tab وتحقّق من العنصر الذي استقبل التركيز فعلاً». البرنامج يضغط Tab حتى 120 مرة في كل صفحة ويسأل المتصفح عن <span class="q">outline-width</span> و<span class="q">box-shadow</span> لكل عنصر استقبل التركيز.</p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table">
+        <caption>عند 1280، الوضع الفاتح</caption>
+        <thead><tr><th>الصفحة</th><th class="num">عناصر استقبلت التركيز</th><th class="num">بلا حلقة</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">index.html</th><td class="num">113</td><td class="num ok">0</td></tr>
+          <tr><th scope="row">kitchen.html</th><td class="num">118</td><td class="num ok">0</td></tr>
+          <tr><th scope="row">proof.html</th><td class="num">112</td><td class="num ok">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t-small" style="margin-block-start: var(--sp-3)">
+      الحلقة 2 بكسل بلون المميز، بإزاحة 2 بكسل عن العنصر — الإزاحة مقصودة: معظم الحروف العربية تنزل تحت السطر، وحلقة ملتصقة تقطعها.
+      في التباين العالي تصير 3 بكسل. وفي وضع الألوان القسرية في ويندوز يستبدلها المتصفح بـ <span class="q">Highlight</span>.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-motion" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-motion">الحركة المخفَّضة</h2>
+    <p class="t-body">
+      مع <span class="q">prefers-reduced-motion: reduce</span> تُقاس كل عناصر الصفحة: كم عنصراً بقي يتحرك، وكم عنصراً بقي غير مرئي.
+      عنصر الظهور الذي لا يُكشف يعني محتوى لا يظهر أبداً لمن أوقف الحركة — وهذا أسوأ من الحركة نفسها.
+    </p>
+    <div class="grid grid-3" style="margin-block: var(--sp-4)">
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">عنصر يتحرك بعد إيقاف الحركة</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">نص مخفي بسبب الحركة</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">3</span><span class="stat-label">عناصر شفافة عن قصد (حقل ملف مخفي، رسم توضيحي)</span></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-space" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-space">تباعد النص — WCAG 1.4.12</h2>
+    <p class="t-body">
+      تُعاد كل صفحة عند 390 بعد فرض <span class="q">letter-spacing: .12em</span> و<span class="q">word-spacing: .16em</span>
+      و<span class="q">line-height: 1.5</span> و<span class="q">margin-block-end: 2em</span> على الفقرات، ثم يُبحث عن أي نص مقصوص أو مستند أوسع من الشاشة.
+    </p>
+    <div class="grid grid-3" style="margin-block: var(--sp-4)">
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">نص مقصوص</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">0</span><span class="stat-label">فيض أفقي للمستند</span></div></div>
+      <div class="card"><div class="stat"><span class="stat-value">3</span><span class="stat-label">صفحات، عند 390</span></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-contrast" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-contrast">التباين: سلّمان، نفس الانضباط</h2>
+    <p class="t-body">
+      السلم الداكن لم يُختَر ثم يُقاس، بل حُلّ: لكل درجة داكنة نفس نسبة تباين نظيرتها الفاتحة على خلفية <span class="q">#0B0B0C</span>.
+      الفرق الوحيد المتعمَّد هو أعلى درجة: 16.80 مقابل 19.17، لأن الأبيض الكامل على خلفية داكنة يُرسم أثقل،
+      والتسع مواقع المقيسة التي تقدّم وضعين تتوقف عند <span class="q">#EDEDED</span> لا <span class="q">#FFFFFF</span>.
+    </p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table">
+        <caption>نسب التباين المحسوبة (WCAG 2.1)، لا المقدّرة</caption>
+        <thead><tr><th>الدرجة</th><th class="num">فاتح</th><th class="num">داكن</th><th>الاستخدام</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ink-900</th><td class="num">19.17</td><td class="num">16.80</td><td>المتن</td></tr>
+          <tr><th scope="row">ink-700</th><td class="num">13.51</td><td class="num">13.54</td><td>العناوين</td></tr>
+          <tr><th scope="row">ink-600</th><td class="num">8.78</td><td class="num">8.77</td><td>نص ثانوي</td></tr>
+          <tr><th scope="row">ink-500</th><td class="num">5.95</td><td class="num">5.93</td><td>نص خافت، لا يزال AA</td></tr>
+          <tr><th scope="row">ink-400</th><td class="num">3.42</td><td class="num">3.43</td><td>نص كبير وحدود فقط</td></tr>
+          <tr><th scope="row">ink-300</th><td class="num">2.18</td><td class="num">2.19</td><td>زخرفة، لا نص</td></tr>
+          <tr><th scope="row">accent</th><td class="num">8.17</td><td class="num">8.12</td><td>نص وزر ممتلئ</td></tr>
+          <tr><th scope="row">on-accent</th><td class="num">8.17</td><td class="num">8.12</td><td>النص فوق المميز</td></tr>
+          <tr><th scope="row">danger</th><td class="num">7.19</td><td class="num">8.67</td><td>خطأ</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-weight" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-weight">الوزن البصري للعربية في الوضعين</h2>
+    <p class="t-body">
+      «نفس الوزن البصري» ليس رأياً: يُرسم نفس النص ويُقاس ما يغطيه من البكسل. كل نص أسود على أبيض يُرسم أسمك من نفس النص أبيض على أسود،
+      والفارق يكبر كلما صغر الحجم. القياس: تغطية الحبر = نسبة البكسل الذي يقع في النصف الأقرب للون النص داخل صندوق الفقرة.
+    </p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table">
+        <caption>Chrome، عرض 2x، نفس الفقرة العربية</caption>
+        <thead><tr><th>الحالة</th><th class="num">تغطية الحبر</th><th class="num">الفرق عن الفاتح</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">16px / 400 — فاتح #0F0F0F</th><td class="num">10.82%</td><td class="num">—</td></tr>
+          <tr><th scope="row">16px / 400 — داكن #EDEDED</th><td class="num">8.46%</td><td class="num">−21.8%</td></tr>
+          <tr><th scope="row">16px / 500 — داكن #EDEDED</th><td class="num">10.77%</td><td class="num ok">−0.5%</td></tr>
+          <tr><th scope="row">14px / 400 — فاتح</th><td class="num">7.63%</td><td class="num">—</td></tr>
+          <tr><th scope="row">14px / 400 — داكن</th><td class="num">5.24%</td><td class="num">−31.3%</td></tr>
+          <tr><th scope="row">14px / 500 — داكن</th><td class="num">7.11%</td><td class="num">−6.8%</td></tr>
+          <tr><th scope="row">24px / 700 — فاتح</th><td class="num">8.68%</td><td class="num">—</td></tr>
+          <tr><th scope="row">24px / 700 — داكن</th><td class="num">7.72%</td><td class="num">−11.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t-small" style="margin-block-start: var(--sp-3)">
+      النتيجة: وزن المتن في الداكن 500 لا 400. أما العناوين فتبقى 11% أخف لأن العائلة تتوقف عند 700؛ هذا نقص معلن لا مُصلَح.
+      والقياس في مُنقّط Chrome؛ Safari يرسم بمنقّط مختلف، فالقاعدة معايَرة على Chrome ومكتوبة كذلك.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-perf" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-perf">الأداء: خط عربي على شبكة 3G</h2>
+    <p class="t-body">
+      عرض 390، شبكة 3G مقيَّدة (1.6 م.ب/ث نزولاً، 750 ك.ب/ث صعوداً، 150 مللي ثانية زمن وصول)، معالج أبطأ 4 مرات، كاش معطّل.
+      القياس قبل التغيير وبعده على نفس الصفحتين المنشورتين.
+    </p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table">
+        <caption>قبل: أربع عائلات خطوط من Google Fonts عبر @import — بعد: عائلة واحدة مستضافة</caption>
+        <thead><tr><th>الصفحة</th><th class="num">طلبات الخطوط</th><th class="num">حجم الخطوط</th><th class="num">حجم الصفحة</th><th class="num">زمن التحميل</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">asmaa — قبل</th><td class="num">10</td><td class="num">243 ك.ب</td><td class="num">348 ك.ب</td><td class="num">2073 مللي</td></tr>
+          <tr><th scope="row">asmaa — بعد</th><td class="num ok">4</td><td class="num ok">149 ك.ب</td><td class="num ok">276 ك.ب</td><td class="num ok">1779 مللي</td></tr>
+          <tr><th scope="row">elhamd — قبل</th><td class="num">11</td><td class="num">257 ك.ب</td><td class="num">1362 ك.ب</td><td class="num">7058 مللي</td></tr>
+          <tr><th scope="row">elhamd — بعد</th><td class="num ok">4</td><td class="num ok">149 ك.ب</td><td class="num ok">1276 ك.ب</td><td class="num ok">6642 مللي</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t-small" style="margin-block-start: var(--sp-3)">
+      زمن أكبر عنصر مرئي في elhamd ما زال 6.4 ثانية، وسببه ليس الخط: صورها سبع صور بحجم 1.1 م.ب. ميزانية الصور هي البند المفتوح التالي.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-struct" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-struct">البنية العربية لقارئ الشاشة</h2>
+    <p class="t-body">
+      ما يُقاس آلياً: وجود <span class="q">lang</span> و<span class="q">dir</span>، ترتيب العناوين بلا قفزات، وجود المعالم (header، nav، main، footer)،
+      وعدد مقاطع اللاتينية داخل نص عربي غير معزولة بـ <span class="q">bdi</span> أو <span class="q">dir="ltr"</span>.
+    </p>
+    <div class="table-wrap" style="margin-block-start: var(--sp-4)">
+      <table class="table">
+        <caption>عند 390، الوضع الفاتح</caption>
+        <thead><tr><th>الصفحة</th><th class="num">h1</th><th class="num">عناوين</th><th class="num">قفزات في الترتيب</th><th class="num">مقاطع لاتينية غير معزولة</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">index.html</th><td class="num">1</td><td class="num">9</td><td class="num ok">0</td><td class="num">2</td></tr>
+          <tr><th scope="row">kitchen.html</th><td class="num">1</td><td class="num">23</td><td class="num ok">0</td><td class="num">4</td></tr>
+          <tr><th scope="row">proof.html</th><td class="num">1</td><td class="num">10</td><td class="num ok">0</td><td class="num ok">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t-small" style="margin-block-start: var(--sp-3)">
+      المقاطع المتبقية كلها أرقام لاتينية داخل جمل عربية، وهي حالة لا تحتاج عزلاً لأن الأرقام تُقرأ يساراً يميناً بحكم خوارزمية الاتجاه أصلاً؛
+      القاعدة في النظام: <span class="q">&lt;bdi&gt;</span> لكل مقطع لاتيني يحتوي حروفاً، والأرقام وحدها لا تحتاجها.
+    </p>
+  </section>
+
+  <section aria-labelledby="h-gaps" style="margin-block-start: var(--sp-9)">
+    <h2 class="t-h2" id="h-gaps">ما لم يُقس بعد</h2>
+    <div class="alert" style="margin-block-start: var(--sp-4)">
+      <div>
+        <div class="alert-title">حدود هذا القياس</div>
+        <ul style="margin-block-start: var(--sp-2); padding-inline-start: 1.2em">
+          <li>قارئ الشاشة نفسه لم يُشغَّل. المقيس هو البنية والقاعدة الآلية، لا ما ينطقه VoiceOver أو NVDA فعلاً.</li>
+          <li>القياس في Chrome على Linux. Safari على iOS وFirefox يرسمان الحروف العربية بمنقّط مختلف، وأرقام الوزن البصري معايَرة على Chrome وحده.</li>
+          <li>الشبكة مقيَّدة بالمحاكاة لا بجهاز حقيقي على 3G.</li>
+          <li>ميزانية الصور غير مطبَّقة بعد، ولهذا يبقى أكبر عنصر مرئي في elhamd عند 6.4 ثانية.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <span>نظام التصميم — صفحة القياس</span>
+    <span class="q">axe-core 4 · Chrome 120 · 390 / 1280 · light / dark / high-contrast</span>
+  </div>
+</footer>
+</body>
+</html>
