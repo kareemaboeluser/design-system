@@ -118,12 +118,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ------------------------------------------------------------- LAYOUT */
 
-.container {
+/* One base, three widths. The padding lives on the shared rule, so any of the
+   three classes works alone: using .container-ar by itself used to drop the
+   gutter entirely and clip content at the screen edge on a phone. */
+.container,
+.container-ar,
+.container-narrow {
   inline-size: 100%;
-  max-inline-size: var(--container);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+.container { max-inline-size: var(--container); }
 .container-ar { max-inline-size: var(--container-ar); }
 .container-narrow { max-inline-size: var(--container-narrow); }
 
