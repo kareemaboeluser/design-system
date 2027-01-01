@@ -6,6 +6,7 @@
 <title>معرض المكوّنات</title>
 <link rel="stylesheet" href="system/system.css">
 <script src="system/motion.js" defer></script>
+<script src="system/ui.js" defer></script>
 <style>.spec{font-family:var(--font-mono);font-size:var(--fs-micro);direction:ltr;unicode-bidi:isolate;color:var(--text-muted)}</style>
 </head>
 <body>
@@ -101,13 +102,17 @@
 
   <h2 class="t-h3" style="margin-block: var(--sp-7) var(--sp-4)">التبويبات والأكورديون</h2>
   <div data-reveal>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true">الخدمات</button>
-      <button class="tab" role="tab" aria-selected="false">الأسعار</button>
-      <button class="tab" role="tab" aria-selected="false">الأسئلة</button>
-      <button class="tab" role="tab" aria-selected="false" disabled>قريباً</button>
+    <div data-tabs>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">الخدمات</button>
+        <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false">الأسعار</button>
+        <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false">الأسئلة</button>
+        <button class="tab" role="tab" aria-selected="false" disabled>قريباً</button>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="p1" aria-labelledby="t1"><p class="t-body">لوحة الخدمات.</p></div>
+      <div class="tab-panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden><p class="t-body">لوحة الأسعار.</p></div>
+      <div class="tab-panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden><p class="t-body">لوحة الأسئلة.</p></div>
     </div>
-    <div class="tab-panel"><p class="t-body">لوحة التبويب المختار.</p></div>
     <div class="accordion" style="margin-block-start: var(--sp-6)">
       <div class="accordion-item">
         <details open><summary>هل الجلسة مؤلمة؟</summary><div class="accordion-body">الوصف يظهر هنا، بعمود 45 حرفاً في السطر.</div></details>
@@ -140,6 +145,6 @@
     <button class="btn" style="--btn-bg:#fff;--btn-fg:#0F0F0F">واتساب</button>
   </div>
 </main>
-<footer class="site-footer"><div class="container footer-row"><span>معرض المكوّنات</span><span class="spec">390 · 1280</span></footer>
+<footer class="site-footer"><div class="container footer-row"><span>معرض المكوّنات</span><span class="spec">390 · 1280</span></div></footer>
 </body>
 </html>
