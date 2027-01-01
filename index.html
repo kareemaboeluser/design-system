@@ -1,0 +1,175 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام التصميم — التوكنز والدليل</title>
+<link rel="stylesheet" href="system/system.css">
+<script src="system/motion.js" defer></script>
+<style>
+  /* Page chrome only. Nothing here is part of the system. */
+  .doc-nav { position: sticky; inset-block-start: 4rem; }
+  .swatch { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--sp-2); }
+  .swatch > div { border-radius: var(--r-md); padding: var(--sp-3); font-size: var(--fs-micro); min-block-size: 4.5rem; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line-100); }
+  .spec { font-family: var(--font-mono); font-size: var(--fs-micro); direction: ltr; unicode-bidi: isolate; color: var(--text-muted); }
+  .rowline { display: flex; align-items: baseline; gap: var(--sp-3); border-block-end: 1px solid var(--line-100); padding-block: var(--sp-3); }
+  .rowline > .spec { margin-inline-start: auto; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">نظام التصميم</a>
+    <nav class="nav" aria-label="أقسام">
+      <a href="#type">الخط</a>
+      <a href="#space">المسافات</a>
+      <a href="#color">اللون</a>
+      <a href="#motion">الحركة</a>
+      <a href="kitchen.html">المكوّنات</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero container">
+    <p class="t-eyebrow">مرحلة 4 · نظام واحد لكل موقع</p>
+    <h1 class="t-display">كل رقم هنا مقروء من صفحة حقيقية.</h1>
+    <p class="t-lede">
+      نظام تصميم مبني على قياس، لا على ذوق: 45 مرجعاً متشرّحاً، و95 موقعاً مقيساً،
+      و137 موقعاً عربياً قيس خطها على عرضين، و22 تحميل صفحة قاست المسافات والحدود والظل.
+      ما لم يُقس مكتوب أنه ذوق، وما زال مؤقتاً مكتوب أنه مؤقت.
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href="kitchen.html">شاهد المكوّنات</a>
+      <a class="btn btn-secondary" href="#adopt">كيف يُستخدم في مشروع</a>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="type">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">الخط</p>
+        <h2 class="t-h2">سلم واحد، مبني على 16 بكسل</h2>
+        <p class="t-body">المتن 16 بكسل على 38 من 68 موقعاً عربياً. الوسيط نفسه 16، والربع الأدنى 14. تباعد الأسطر 1.6، لأن الوسيط المقيس 1.5 والربع الأعلى 1.6.</p>
+      </div>
+      <div data-reveal>
+        <div class="rowline"><span style="font-size:var(--fs-8);font-weight:700;line-height:1.2">44</span><span class="t-small">h1 — ضعفان ونصف المتن، وهو الوسيط المقيس</span><span class="spec">--fs-8 · 44px · lh 1.2</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-7);font-weight:700;line-height:1.25">34</span><span class="t-small">h2</span><span class="spec">--fs-7 · 34px · lh 1.25</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-6);font-weight:700;line-height:1.3">28</span><span class="t-small">h2 صغير</span><span class="spec">--fs-6 · 28px · lh 1.3</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-5);font-weight:700;line-height:1.35">24</span><span class="t-small">h3</span><span class="spec">--fs-5 · 24px · lh 1.35</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-4);font-weight:600;line-height:1.5">20</span><span class="t-small">عنوان فرعي صغير</span><span class="spec">--fs-4 · 20px · lh 1.5</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-3);line-height:1.6">18</span><span class="t-small">نص تمهيدي</span><span class="spec">--fs-3 · 18px · lh 1.6</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-2);line-height:1.6">16</span><span class="t-small">المتن</span><span class="spec">--fs-2 · 16px · lh 1.6</span></div>
+        <div class="rowline"><span style="font-size:var(--fs-1);line-height:1.5">14</span><span class="t-small">تسميات وجداول</span><span class="spec">--fs-1 · 14px · lh 1.5</span></div>
+      </div>
+      <div class="prose" style="margin-block-start: var(--sp-7)">
+        <p>الوزن 400 يحمل 93% من كل حرف عربي مقيس، و700 يحمل 3.4%، و800 و900 معاً 0.4%. التسلسل يأتي من الحجم، والوزن يزيد خطوة واحدة على الأكثر. تباعد الحروف صفر على 67 من 68 موقعاً، ويفصل الاتصالات العربية إن استُخدم.</p>
+        <p>عمود القراءة 45 حرفاً في السطر للتحريري، و60 للواجهات، ولا شيء فوق 90. المواقع التي تترك العمود يتمدد تبلغ 99 في الصحة و117 في الرياضة.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="space">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">المسافات والحدود</p>
+        <h2 class="t-h2">أساس 4، وإيقاع 8</h2>
+        <p class="t-body">من 22 صفحة: الحشو 16 بكسل (551 مرة) و8 (479) و4 (468) و12 (338) و24 (230). الفواصل 8 بكسل (1,295 مرة) و4 (655) و16 (338).</p>
+      </div>
+      <div class="grid grid-4" data-reveal-stagger>
+        <div class="card card-flat"><div class="stat"><span class="stat-value">4</span><span class="stat-label">أساس المسافة — بكسل</span></div></div>
+        <div class="card card-flat"><div class="stat"><span class="stat-value">8</span><span class="stat-label">إيقاع الفواصل</span></div></div>
+        <div class="card card-flat"><div class="stat"><span class="stat-value">8</span><span class="stat-label">نصف قطر الحقل — 482 استعمالاً</span></div></div>
+        <div class="card card-flat"><div class="stat"><span class="stat-value">1200</span><span class="stat-label">سقف الحاوية — بكسل</span></div></div>
+      </div>
+      <div class="rowline" style="margin-block-start: var(--sp-6)"><span class="t-small">الظل: خط شعري + ظل واحد ناعم</span><span class="spec">--e-2 · ring .02 + 2px 6px .04 + 4px 8px .10</span></div>
+      <div class="grid grid-3" style="margin-block-start: var(--sp-4)">
+        <div class="card" style="box-shadow: var(--e-1)">--e-1</div>
+        <div class="card" style="box-shadow: var(--e-2)">--e-2</div>
+        <div class="card" style="box-shadow: var(--e-3)">--e-3</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="color">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">اللون</p>
+        <h2 class="t-h2">سلّم واحد، ونسبة تباين محسوبة</h2>
+        <p class="t-body">الأسطح البيضا هي الافتراضي (348 استعمالاً)، والنص قريب من الأسود، والحدود 217. النسب محسوبة، لا مقدّرة.</p>
+      </div>
+      <div class="swatch" data-reveal>
+        <div style="background:var(--ink-900);color:#fff">ink-900<span>19.17:1</span></div>
+        <div style="background:var(--ink-700);color:#fff">ink-700<span>13.51:1</span></div>
+        <div style="background:var(--ink-600);color:#fff">ink-600<span>8.78:1</span></div>
+        <div style="background:var(--ink-500);color:#fff">ink-500<span>5.95:1</span></div>
+        <div style="background:var(--ink-400);color:#fff">ink-400<span>3.42:1 · كبير فقط</span></div>
+        <div style="background:var(--line-200);color:#111">line-200<span>حدود</span></div>
+        <div style="background:var(--surface-50);color:#111">surface-50<span>سطح ثانوي</span></div>
+        <div style="background:var(--accent);color:#fff">accent<span>8.17:1</span></div>
+      </div>
+      <div class="alert" style="margin-block-start: var(--sp-5)">
+        <div>
+          <div class="alert-title">اللون الوحيد الذي يُبدَّل لكل عميل</div>
+          <div>accent وaccent-hover وaccent-soft. الثلاثة فقط، والباقي ثابت. اللون نفسه ذوق، والتباين مقيس.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="motion">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">الحركة</p>
+        <h2 class="t-h2">ثلاث مدد، لا سبع</h2>
+        <p class="t-body">المكتبة تقيس 200 و300 مللي ثانية كأكثر المدد تكراراً (15 مرجعاً لكل منهما). المواقع المصمَّمة تترك 5 مدد في الصفحة، والعادية 7. هذا النظام يستخدم ثلاثاً: 150 للتحويم، و200 للحالة، و500 للظهور.</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card"><div class="card-title">150ms</div><div class="card-text">تحويم، لون، حدود. اللمس يجب أن يرد فوراً.</div></div>
+        <div class="card"><div class="card-title">200ms</div><div class="card-text">الحالة الافتراضية: فتح وطيّ، تبديل تبويب، حركة بطاقة.</div></div>
+        <div class="card"><div class="card-title">500ms</div><div class="card-text">ظهور عنصر مرة واحدة عند دخوله الشاشة. لا شيء يتكرر.</div></div>
+      </div>
+      <div class="prose" style="margin-block-start: var(--sp-6)">
+        <p><strong>ما لا يتحرك:</strong> المتن، والعناوين، والأسعار، وصفوف الجداول، والصور عند التحميل، وروابط التنقل، وكل ما هو مرئي عند فتح الصفحة. هذه هي الأشياء التي تجعل الموقع يبدو رخيصاً حين تتحرك.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-subtle" id="adopt">
+    <div class="container">
+      <div class="section-head">
+        <p class="t-eyebrow">الاستخدام</p>
+        <h2 class="t-h2">سطر واحد، وأي مشروع يشتغل</h2>
+      </div>
+      <div class="prose wide">
+        <pre class="card card-flat spec" style="direction:ltr;text-align:left;overflow-x:auto;white-space:pre">&lt;html dir="rtl" lang="ar"&gt;
+&lt;link rel="stylesheet" href="https://kareemaboeluser.github.io/design-system/system/system.css"&gt;
+&lt;script src="https://kareemaboeluser.github.io/design-system/system/motion.js" defer&gt;&lt;/script&gt;</pre>
+        <p>التوكنز وحدها في <span class="spec">tokens/tokens.css</span>، والنسخة المقروءة آلياً في <span class="spec">tokens/tokens.json</span>. لتغيير هوية عميل: ثلاثة متغيرات فقط.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band" data-reveal>
+        <div>
+          <h2 class="t-h2">المكوّنات، بكل حالاتها</h2>
+          <p>أزرار، وحقول، وبطاقات، وجداول، وتبويبات، وأكورديون، وهيدر بقائمة جوال — كل واحدة في سبع حالات، ومفحوصة على 390.</p>
+        </div>
+        <a class="btn" style="--btn-bg:#fff;--btn-fg:#0F0F0F" href="kitchen.html">افتح المعرض</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <span>نظام التصميم — مرحلة 4</span>
+    <span>الخطوط: SIL OFL 1.1 · الكود: MIT</span>
+  </div>
+</footer>
+</body>
+</html>
