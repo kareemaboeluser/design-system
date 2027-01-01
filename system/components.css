@@ -66,6 +66,9 @@
 }
 .btn-ghost:hover { background: var(--surface-50); }
 .btn-danger { --btn-bg: var(--danger); }
+/* The accent CTA: the default button is ink, so a site that wanted its accent
+   on the primary action used to write the colour by hand. */
+.btn-accent { --btn-bg: var(--accent); --btn-fg: var(--on-accent); }
 .btn-sm { min-block-size: 2.25rem; padding-block: var(--sp-2); font-size: var(--fs-1); }
 .btn-lg { min-block-size: 3.25rem; padding-inline: var(--sp-6); font-size: var(--fs-3); }
 .btn-block { inline-size: 100%; }
@@ -148,8 +151,19 @@
 .card-flat { background: var(--bg-subtle); border-color: transparent; }
 .card-title { font-size: var(--fs-4); font-weight: var(--fw-bold); line-height: 1.4; }
 .card-text { font-size: var(--fs-1); line-height: 1.55; color: var(--text-secondary); }
-.card-media { margin: calc(var(--sp-5) * -1) calc(var(--sp-5) * -1) 0; border-start-start-radius: var(--r-card); border-start-end-radius: var(--r-card); overflow: hidden; aspect-ratio: 16 / 10; }
-.card-media img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.card-media {
+  margin: calc(var(--sp-5) * -1) calc(var(--sp-5) * -1) 0;
+  border-start-start-radius: var(--r-card); border-start-end-radius: var(--r-card);
+  overflow: hidden;
+  aspect-ratio: var(--media-ratio, 16 / 10);
+}
+/* A dish wants 4/3 and the plate kept in frame; a portrait wants 3/4. Set the
+   ratio and the crop focus per card instead of fighting one fixed ratio. */
+.card-media-4x3 { --media-ratio: 4 / 3; }
+.card-media-3x4 { --media-ratio: 3 / 4; }
+.card-media-square { --media-ratio: 1 / 1; }
+.card-media-wide { --media-ratio: 21 / 9; }
+.card-media img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--media-focus, 50% 50%); }
 
 /* Stat block: the number is the point, the label is the note. */
 .stat { display: flex; flex-direction: column; gap: var(--sp-1); }
@@ -238,6 +252,15 @@
 .table caption { text-align: start; padding: var(--sp-3) var(--sp-4); color: var(--text-muted); font-size: var(--fs-1); }
 .table th, .table td { padding: var(--sp-3) var(--sp-4); text-align: start; border-block-end: 1px solid var(--line-100); }
 .table th { font-weight: var(--fw-semi); color: var(--ink-700); background: var(--bg-subtle); white-space: nowrap; }
+/* Row headers carry no tint and no nowrap: an hours table whose first cell is a
+   th[scope=row] used to render as a half-shaded, broken-looking row. */
+.table th[scope="row"], .table tbody th {
+  background: transparent;
+  white-space: normal;
+  font-weight: var(--fw-semi);
+  color: var(--ink-700);
+}
+.table tbody th { border-block-end: 1px solid var(--line-100); }
 .table tr:last-child td { border-block-end: 0; }
 /* RTL rule 9: column order mirrors, digits stay LTR and tabular inside cells. */
 .table td.num, .table th.num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; text-align: end; }
@@ -275,7 +298,16 @@
 [dir="rtl"] .drawer { transform: translateX(-100%); }   /* RTL rule 8: the drawer enters from the inline end */
 .drawer[data-open="true"] { transform: translateX(0); }
 .drawer nav { display: flex; flex-direction: column; gap: var(--sp-4); }
-.drawer nav a { font-size: var(--fs-3); text-decoration: none; }
+.drawer nav { display: flex; flex-direction: column; }
+.drawer nav a {
+  display: block;
+  font-size: var(--fs-3);
+  text-decoration: none;
+  padding-block: var(--sp-3);
+  border-block-end: 1px solid var(--line-100);
+}
+.drawer nav a:last-child { border-block-end: 0; }
+.drawer nav a:hover { color: var(--accent); }
 
 /* ----------------------------------------------------------------- HERO */
 .hero { padding-block: clamp(3rem, 2rem + 6vw, 7rem); }
