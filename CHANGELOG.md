@@ -22,6 +22,23 @@ scripting off or with motion reduced.
 
 **Added**
 
+- `system/cinema.js` v1.3.0 — the shot becomes a camera instead of a plate.
+  Three mechanisms ride the shot's existing span and add no event:
+  **depth** (the shot's blocks are layers moving at different rates, taken
+  from the measured ladder 0.02 to 0.69 of the camera's travel, linear, no
+  easing; a text block is always one layer, never several, because giving the
+  lines inside one block different rates collapses the typography; layers
+  settle into their drawn position as the shot completes, so nothing collides
+  with the fixed banner and the composition is exact at the boundary),
+  **camera** (the frame scales 3% linearly across the shot, so the frame never
+  sits still), and **travel** (an event that only faded in now comes from a
+  distance and settles). `measure()` returns a `camera` array: per shot the
+  layer count, the rates used, the fastest and slowest travel in px, the
+  adjacent-layer px per frame, the scale delta and the minimum px per frame.
+  No shot length, event count or density changes.
+
+**Added**
+
 - `system/cinema.js` v1.2.0 — the boundary is played, not swapped. A shot
   takes a `seam` block and `buildSeam()` plays its cut with four mechanisms,
   each switchable per seam: **overlap** (both layers on screen for a window
