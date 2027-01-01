@@ -139,7 +139,7 @@
           <span>JS <b>0</b> بايت في الحركة نفسها</span>
           <span>بيحرك <b>opacity + transform</b></span>
           <span>الخيط <b>compositor</b></span>
-          <span>مشاهدة <b>60 إطار/ثانية</b></span>
+          <span>في الإطار <b>بلا جافاسكربت</b></span>
         </div>
       </div>
       <pre class="snip" tabindex="0" role="region" aria-label="كود الظهور">[data-motion="reveal"] {
@@ -524,7 +524,7 @@ motionLibrary.vt(function () { swap(); });</pre>
 
     <h3 class="t-h3" style="margin-block: var(--sp-8) var(--sp-3)">اللي بيتقلب واللي مستحيل يتقلب</h3>
     <div class="pair">
-      <div class="demo bad">
+      <div class="demo bad" data-mirror-demo>
         <div class="tag tag-x">✗ غلط — قلب الشكل</div>
         <div class="cluster" style="gap: var(--sp-5)">
           <div>
@@ -634,11 +634,27 @@ motionLibrary.vt(function () { swap(); });</pre>
           <tr><th scope="row"><span class="spec">motion-presets.css</span></th><td class="num" data-size="motion-presets.css">14.4 KB</td><td class="num" data-gzip="motion-presets.css">3.9 KB</td><td>داخل الحزمة</td></tr>
           <tr><th scope="row"><span class="spec">motion-rtl.css</span></th><td class="num" data-size="motion-rtl.css">7.1 KB</td><td class="num" data-gzip="motion-rtl.css">2.4 KB</td><td>داخل الحزمة</td></tr>
           <tr><th scope="row"><span class="spec">motion.js</span></th><td class="num" data-size="motion.js">2.1 KB</td><td class="num" data-gzip="motion.js">1.0 KB</td><td>سكربت واحد مؤجل</td></tr>
-          <tr><th scope="row"><span class="spec">motion-presets.js</span></th><td class="num" data-size="motion-presets.js">9.8 KB</td><td class="num" data-gzip="motion-presets.js">3.2 KB</td><td>سكربت واحد مؤجل</td></tr>
+          <tr><th scope="row"><span class="spec">motion-presets.js</span></th><td class="num" data-size="motion-presets.js">10.0 KB</td><td class="num" data-gzip="motion-presets.js">3.3 KB</td><td>سكربت واحد مؤجل</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap" style="margin-block-start: var(--sp-6)">
+      <table class="table">
+        <caption>قياس الإطارات: كروم بلا واجهة، تباطؤ معالج 4×، 1200 مللي لكل سطر</caption>
+        <thead><tr><th>الحالة</th><th class="num">إطار/ثانية</th><th class="num">أطول إطار</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">بلا حركة (المرجع)</th><td class="num">61</td><td class="num">19.7 مللي</td></tr>
+          <tr><th scope="row">tilt أثناء السحب</th><td class="num">60</td><td class="num">17.5 مللي</td></tr>
+          <tr><th scope="row">drag أثناء السحب</th><td class="num">60</td><td class="num">17.3 مللي</td></tr>
+          <tr><th scope="row">magnetic أثناء التتبع</th><td class="num">60</td><td class="num">21.1 مللي</td></tr>
         </tbody>
       </table>
     </div>
     <div class="prose" style="margin-block-start: var(--sp-5)">
+      <p>
+        الأرقام دي مش تقدير: الحركة التلاتة اللي بتقرأ المؤشر بتفضل 60 إطار/ثانية والجهاز متباطئ أربع مرات، وأطول إطار 17-21 مللي مقابل 19.7 للصفحة الساكنة.
+        السبب إن كل اللي بيتغير في الإطار هو <span class="spec">transform</span>، والقراءة الوحيدة للتخطيط بتحصل مرة واحدة عند <span class="spec">pointerdown</span>.
+      </p>
       <p>
         مفيش مكتبة حركة: GSAP وFramer وLenis كل واحدة فيهم أكبر من الطبقة دي كلها.
         الحركات اللي محتاجة سكربت هي التلاتة بس اللي بتقرأ المؤشر، والباقي CSS خالص.

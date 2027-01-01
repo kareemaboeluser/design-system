@@ -222,6 +222,8 @@
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       if (el.classList && el.classList.contains('icon-flip')) continue;
+      /* the page's own "this is the bug" demo is not a bug */
+      if (el.closest && el.closest('[data-mirror-demo]')) continue;
       var t = getComputedStyle(el).transform;
       if (!t || t === 'none') continue;
       var m = /^matrix\(([^)]+)\)/.exec(t);
